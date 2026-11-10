@@ -42,7 +42,7 @@ export const Periods: CollectionConfig = {
       name: 'missions',
       type: 'array',
       label: 'Misi',
-      fields: [{ name: 'text', type: 'textarea', required: true }],
+      fields: [{ name: 'text', type: 'textarea', label: 'Isi misi', required: true }],
     },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo kabinet' },
   ],

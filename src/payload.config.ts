@@ -5,9 +5,10 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { id } from '@payloadcms/translations/languages/id'
-import { buildConfig, type CollectionConfig, type GlobalConfig } from 'payload'
+import { buildConfig, type CollectionConfig, type Field, type GlobalConfig } from 'payload'
 import sharp from 'sharp'
 
+import { AdminLogs } from './collections/AdminLogs'
 import { Achievements } from './collections/Achievements'
 import { Albums } from './collections/Albums'
 import { Articles } from './collections/Articles'
@@ -34,6 +35,8 @@ import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
 import { ADMIN_HELP } from './content/admin-help'
+import { withAudit, withGlobalAudit } from './lib/audit'
+import { LEXICAL_ID } from './content/admin-i18n'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -42,30 +45,47 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
  * satu kalimat fungsi, ditambah tautan "?" yang membuka alur dan cara kerja bila panduannya punya rincian.
  */
 const help = (topic: string) => ({ path: '/components/admin/HelpButton#HelpButton', clientProps: { topic } })
+/**
+ * Petunjuk bawaan untuk kolom yang sering membingungkan pengurus baru. Hanya dipasang bila kolom belum punya
+ * keterangan sendiri.
+ */
+const FIELD_HINTS: Record<string, string> = {
+  order: 'Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.',
+}
+function withHints(fields: Field[]): Field[] {
+  return fields.map((f) => {
+    if ('fields' in f && Array.isArray(f.fields)) return { ...f, fields: withHints(f.fields) } as Field
+    if (f.type === 'tabs') return { ...f, tabs: f.tabs.map((t) => ({ ...t, fields: withHints(t.fields) })) }
+    if ('name' in f && FIELD_HINTS[f.name] && !(f.admin as { description?: unknown } | undefined)?.description) return { ...f, admin: { ...f.admin, description: FIELD_HINTS[f.name] } } as Field
+    return f
+  })
+}
+
 function withHelp(c: CollectionConfig): CollectionConfig {
   const h = ADMIN_HELP[c.slug]
-  if (!h) return c
   const components = c.admin?.components ?? {}
   return {
     ...c,
+    fields: withHints(c.fields),
     admin: {
       ...c.admin,
-      description: c.admin?.description ?? h.summary,
-      components: {
-        ...components,
-        Description: components.Description ?? help(c.slug),
-      },
+      // Tab "API" (JSON mentah) tidak berguna bagi pengurus dan sering membingungkan.
+      hideAPIURL: true,
+      ...(h && { description: c.admin?.description ?? h.summary }),
+      components: h ? { ...components, Description: components.Description ?? help(c.slug) } : components,
     },
   }
 }
+
 function withGlobalHelp(g: GlobalConfig): GlobalConfig {
   const h = ADMIN_HELP[g.slug]
-  if (!h) return g
+  if (!h) return { ...g, admin: { ...g.admin, hideAPIURL: true } }
   const components = g.admin?.components ?? {}
   return {
     ...g,
     admin: {
       ...g.admin,
+      hideAPIURL: true,
       description: g.admin?.description ?? h.summary,
       components: { ...components, elements: { ...components.elements, Description: components.elements?.Description ?? help(g.slug) } },
     },
@@ -138,10 +158,13 @@ export default buildConfig({
     // Sistem
     Users,
     Media,
-  ].map(withHelp),
-  globals: [SiteSettings].map(withGlobalHelp),
+    AdminLogs,
+  ]
+    .map(withHelp)
+    .map(withAudit),
+  globals: [SiteSettings].map(withGlobalHelp).map(withGlobalAudit),
   // Antarmuka admin berbahasa Indonesia (pengguna tetap bisa mengganti bahasa di halaman Akun).
-  i18n: { supportedLanguages: { id }, fallbackLanguage: 'id' },
+  i18n: { supportedLanguages: { id }, fallbackLanguage: 'id', translations: { id: { lexical: LEXICAL_ID } } },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

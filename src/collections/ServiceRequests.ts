@@ -71,7 +71,7 @@ export const ServiceRequests: CollectionConfig = {
   },
   fields: [
     { name: 'trackingCode', type: 'text', label: 'Kode pelacakan', unique: true, index: true, admin: { readOnly: true } },
-    { name: 'service', type: 'relationship', relationTo: 'services', required: true },
+    { name: 'service', type: 'relationship', relationTo: 'services', label: 'Layanan', required: true },
     { name: 'applicantName', type: 'text', label: 'Nama pemohon', required: true },
     { name: 'applicantEmail', type: 'email', label: 'Email', required: true },
     { name: 'applicantPhone', type: 'text', label: 'Telepon / WA' },
@@ -99,7 +99,7 @@ export const ServiceRequests: CollectionConfig = {
           label: 'Barang yang dipinjam',
           admin: { description: 'Saat status diubah ke "Disetujui", catatan Peminjaman dibuat otomatis untuk tiap barang.' },
           fields: [
-            { name: 'item', type: 'relationship', relationTo: 'inventory', required: true },
+            { name: 'item', type: 'relationship', relationTo: 'inventory', label: 'Barang', required: true },
             { name: 'quantity', type: 'number', label: 'Jumlah', required: true, min: 1 },
           ],
         },
@@ -128,9 +128,9 @@ export const ServiceRequests: CollectionConfig = {
       label: 'Riwayat status',
       admin: { readOnly: true },
       fields: [
-        { name: 'status', type: 'text' },
-        { name: 'at', type: 'date' },
-        { name: 'note', type: 'text' },
+        { name: 'status', type: 'text', label: 'Status' },
+        { name: 'at', type: 'date', label: 'Waktu' },
+        { name: 'note', type: 'text', label: 'Catatan' },
       ],
     },
   ],

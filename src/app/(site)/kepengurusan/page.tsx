@@ -8,6 +8,7 @@ import { Empty } from '@/components/ui/Empty'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { type CabinetMember, getCabinet, getSiteSettings, resolvePeriod } from '@/lib/data'
 import { roleLabel } from '@/lib/format'
+import { photoKey } from '@/lib/group-photo'
 
 export const metadata: Metadata = { title: 'Kepengurusan' }
 
@@ -17,6 +18,9 @@ function toShowcase(m: CabinetMember) {
     name: m.person.name,
     role: roleLabel(m.position, m.department?.name),
     photoUrl: m.photo?.url ?? null,
+    photoKey: photoKey(m.photo),
+    photoSize: m.photo?.width && m.photo?.height ? { w: m.photo.width, h: m.photo.height } : null,
+    focus: m.focus,
     instagram: m.person.instagram ?? null,
     poster: m.poster,
   }

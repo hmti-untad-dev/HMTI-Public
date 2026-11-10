@@ -2,14 +2,21 @@
 
 import { useMemo, useState } from 'react'
 
+import type { Focus } from '@/lib/focus'
 import { pad } from '@/lib/format'
+import { groupLayout } from '@/lib/group-photo'
 import { PixelPortrait } from '../ui/PixelPortrait'
+import { GroupSpotlight } from './GroupSpotlight'
 
 export type ShowcaseMember = {
   id: number
   name: string
   role: string
   photoUrl: string | null
+  /** Sidik foto (lib/group-photo): pengurus dengan sidik sama berbagi satu foto bersama. */
+  photoKey: string | null
+  photoSize: { w: number; h: number } | null
+  focus: Focus | null
   instagram: string | null
   /** Foto sudah berupa poster bernama: teks bawaan tidak ditumpuk di atasnya. */
   poster: boolean
@@ -47,6 +54,22 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
   const members = group?.members ?? []
   const current = members[Math.min(index, members.length - 1)]
   const globalIndex = current ? flat.findIndex((m) => m.id === current.id) + 1 : 0
+
+  // Foto bersama: pengurus lain di periode ini dengan foto yang sama dan wajah yang sudah ditandai.
+  const shared = useMemo(() => {
+    if (!current?.photoKey || !current.photoSize || !current.focus || current.poster) return null
+    const same = flat.filter((m) => m.photoKey === current.photoKey && m.focus && !m.poster)
+    if (same.length < 2) return null
+    return groupLayout(same, current.photoSize.w, current.photoSize.h)
+  }, [flat, current])
+
+  function pick(id: number) {
+    const target = flat.find((m) => m.id === id)
+    if (!target) return
+    const targetGroup = groups.find((g) => g.key === target.groupKey)
+    setGroupKey(target.groupKey)
+    setIndex(targetGroup ? targetGroup.members.findIndex((m) => m.id === id) : 0)
+  }
 
   function selectGroup(key: string) {
     setGroupKey(key)
@@ -87,15 +110,28 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
 
             {/* Poster */}
             <figure className="relative mt-8 aspect-[4/5] overflow-hidden border border-line bg-scrim">
-              <PixelPortrait src={current.photoUrl} name={current.name} replayKey={current.id} />
+              <PixelPortrait
+                src={current.photoUrl}
+                name={current.name}
+                // Foto bersama: berpindah orang hanya memindah sorotan, foto tidak dimuat ulang.
+                replayKey={shared ? (current.photoKey ?? current.id) : current.id}
+                focus={shared ? shared.focus : current.focus}
+              />
               {!current.poster && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/90 via-transparent to-scrim/30" />}
+              {shared && <GroupSpotlight spots={shared.spots} currentId={current.id} onPick={pick} />}
               {!current.poster && (
                 <>
                   <p className="pointer-events-none absolute left-9 top-8 font-mono text-xs tracking-widest text-white/85">
                     <span className="text-lg">/ {pad(globalIndex)}</span>
                   </p>
-                  <p className="pointer-events-none absolute right-9 top-8 bg-scrim/70 px-3 py-1.5 font-mono text-xs uppercase tracking-[0.25em] text-white">
-                    {current.role}
+                  <p className="pointer-events-none absolute right-9 top-8 max-w-[60%] bg-scrim/70 px-3 py-1.5 font-mono text-xs uppercase tracking-[0.25em] text-white">
+                    {shared ? (
+                      <>
+                        Foto bersama<span className="hidden sm:inline"> · {shared.spots.length} orang</span>
+                      </>
+                    ) : (
+                      current.role
+                    )}
                   </p>
                   <figcaption className="pointer-events-none absolute inset-x-9 bottom-8">
                     <p className="font-serif text-4xl italic leading-none text-white sm:text-5xl">{current.name}</p>

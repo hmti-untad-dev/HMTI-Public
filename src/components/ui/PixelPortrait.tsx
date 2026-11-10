@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { type Focus, focusCrop } from '@/lib/focus'
+
 type Props = {
   /** URL foto. Kosong: potret dibuat dari inisial nama (siluet ASCII) sampai foto asli diunggah. */
   src: string | null
@@ -10,6 +12,8 @@ type Props = {
   tag?: string
   /** Ganti nilainya untuk memutar ulang efek "resolve" (mis. saat orang yang ditampilkan berganti). */
   replayKey?: string | number
+  /** Titik fokus dan perbesaran (foto berisi beberapa orang). */
+  focus?: Focus | null
   /** Paksa mode ASCII (tombol di luar komponen, untuk layar sentuh/keyboard). */
   pinned?: boolean
   className?: string
@@ -40,7 +44,7 @@ function loadImage(src: string) {
 }
 
 /** Gambar sumber (foto ber-crop "cover", atau inisial) dan versi ASCII-nya. */
-async function buildSource(src: string | null, name: string, w: number, h: number, scale: number): Promise<Source> {
+async function buildSource(src: string | null, name: string, w: number, h: number, scale: number, focus?: Focus | null): Promise<Source> {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
@@ -50,10 +54,9 @@ async function buildSource(src: string | null, name: string, w: number, h: numbe
   if (src) {
     try {
       const img = await loadImage(src)
-      const r = Math.max(w / img.naturalWidth, h / img.naturalHeight)
-      const dw = img.naturalWidth * r
-      const dh = img.naturalHeight * r
-      ctx.drawImage(img, (w - dw) / 2, (h - dh) * 0.3, dw, dh) // sedikit ke atas agar wajah tidak terpotong
+      // Tanpa fokus: crop "cover" sedikit ke atas agar wajah tidak terpotong. Dengan fokus: orang yang dipilih di tengah.
+      const { dx, dy, dw, dh } = focusCrop(img.naturalWidth, img.naturalHeight, w, h, focus)
+      ctx.drawImage(img, dx, dy, dw, dh)
       drawn = true
     } catch {
       /* foto gagal dimuat: jatuh ke potret inisial */
@@ -117,7 +120,7 @@ async function buildSource(src: string | null, name: string, w: number, h: numbe
  * saat kursor/fokus berada di atasnya, pemindai menyapu dan mengubahnya menjadi ASCII. Semua digambar di canvas
  * (aria-hidden); nama tetap tersedia lewat atribut `aria-label` pada pembungkus. Gerak dikurangi: langsung tajam.
  */
-export function PixelPortrait({ src, name, tag, replayKey, pinned = false, className = '' }: Props) {
+export function PixelPortrait({ src, name, tag, replayKey, focus, pinned = false, className = '' }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const source = useRef<Source | null>(null)
@@ -206,7 +209,7 @@ export function PixelPortrait({ src, name, tag, replayKey, pinned = false, class
       const h = Math.max(32, Math.round(el.clientHeight * scale))
       c.width = w
       c.height = h
-      const s = await buildSource(src, name, w, h, scale)
+      const s = await buildSource(src, name, w, h, scale, focus)
       if (cancelled) return
       source.current = s
       const st = state.current
@@ -232,7 +235,7 @@ export function PixelPortrait({ src, name, tag, replayKey, pinned = false, class
       state.current.raf = 0
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, src, name, replayKey])
+  }, [visible, src, name, replayKey, focus?.x, focus?.y, focus?.zoom]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Arahkan pemindai sesuai hover/fokus/tombol.
   useEffect(() => {

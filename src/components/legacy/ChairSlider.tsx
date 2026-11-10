@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from 'react'
 
+import type { Focus } from '@/lib/focus'
 import { PixelPortrait } from '../ui/PixelPortrait'
 
-export type ChairCard = { id: number; name: string; year: number; cabinetName: string | null; photoUrl: string | null; poster: boolean; current: boolean; empty: boolean }
+export type ChairCard = { id: number; name: string; year: number; cabinetName: string | null; photoUrl: string | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
 
 /**
  * Slider para Ketua Umum dari periode ke periode. Gulir-geser native (scroll-snap) supaya mulus di HP dan ringan,
@@ -48,7 +49,7 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
                 </div>
               ) : (
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-scrim">
-                  <PixelPortrait src={c.photoUrl} name={c.name} tag={`KETUA_${c.year}`} />
+                  <PixelPortrait src={c.photoUrl} name={c.name} focus={c.focus} tag={`KETUA_${c.year}`} />
                   {c.current && (
                     <span className="absolute bottom-2 right-2 bg-link px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-surface">Saat ini</span>
                   )}

@@ -24,6 +24,7 @@
     "@payloadcms/richtext-lexical": "3.92.1",
     "@payloadcms/translations": "3.92.1",
     "@payloadcms/ui": "3.92.1",
+    "@vladmandic/face-api": "1.7.15",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "graphql": "^16.8.1",

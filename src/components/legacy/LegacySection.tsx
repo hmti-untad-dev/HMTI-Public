@@ -15,7 +15,7 @@ export async function LegacySection({ id = 'jejak', tone }: { id?: string; tone?
   const slots = Array.from({ length: lastYear - 2014 + 1 }, (_, i) => 2014 + i).map((year) => {
     const c = chairs.find((x) => x.year === year)
     return c
-      ? { id: c.id, name: c.name, year, cabinetName: c.cabinetName, photoUrl: c.photo?.sizes?.card?.url ?? c.photo?.url ?? null, poster: c.poster, current: c.current, empty: false }
+      ? { id: c.id, name: c.name, year, cabinetName: c.cabinetName, photoUrl: c.photo?.sizes?.card?.url ?? c.photo?.url ?? null, focus: c.focus, poster: c.poster, current: c.current, empty: false }
       : { id: -year, name: year === 2014 ? 'Ketua Umum pertama' : 'Nama menyusul', year, cabinetName: null, photoUrl: null, poster: false, current: false, empty: true }
   })
   return (

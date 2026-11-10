@@ -20,6 +20,7 @@ export function PersonCard({ member, index, total, className = '', compact = fal
         <PixelPortrait
           src={member.photo?.sizes?.card?.url ?? member.photo?.url ?? null}
           name={member.person.name}
+          focus={member.focus}
           tag={index !== undefined ? `ID_${pad(index)}` : 'ID'}
         />
       </div>

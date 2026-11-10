@@ -33,7 +33,18 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
   people: {
     summary: 'Data orang (pengurus, pembina, pengawas): nama, foto, angkatan, akun sosial. Jabatan per tahun diatur di Keanggotaan, bukan di sini.',
     shownAt: [{ label: 'Kepengurusan', href: '/kepengurusan' }],
-    notes: ['NIM dan kontak hanya terlihat oleh pengurus yang login, tidak pernah keluar ke situs publik.', 'Satu orang cukup dibuat sekali walau menjabat beberapa periode.'],
+    steps: [
+      'Pilih periode di tab atas daftar untuk melihat orang yang menjabat di kabinet itu, atau "Semua".',
+      'Unggah foto. Bila fotonya berisi lebih dari satu orang (mis. poster berdua), wajah di foto dideteksi otomatis dan diberi nomor dari kiri.',
+      'Di Fokus foto, klik nomor wajah orang ini (atau klik langsung di foto), lalu atur perbesaran. Pratinjau menunjukkan potret yang akan tampil di situs.',
+      'Simpan. Orang lain yang memakai foto yang sama mengatur fokusnya sendiri di datanya masing-masing.',
+    ],
+    notes: [
+      'Foto bersama: pilih foto yang sama untuk 2-3 orang (dari Media, atau unggah ulang berkas yang sama), lalu tiap orang mengklik wajahnya sendiri. Di halaman Kepengurusan foto tampil utuh, nama tiap orang muncul di samping wajahnya, dan orang yang dipilih disorot.',
+      'Wajah yang sudah ditandai orang lain diberi nama dan garis putus-putus, jadi mudah melihat wajah mana yang masih kosong.',
+      'NIM dan kontak hanya terlihat oleh pengurus yang login, tidak pernah keluar ke situs publik.',
+      'Satu orang cukup dibuat sekali walau menjabat beberapa periode. Jabatannya terlihat di bagian "Jabatan per periode".',
+    ],
   },
   departments: {
     summary: 'Departemen himpunan beserta deskripsinya. Nama lama (sebelum diganti) dipakai otomatis saat menampilkan periode lama.',
@@ -44,11 +55,17 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     summary: 'Siapa menjabat apa di periode mana. Satu baris = satu orang di satu periode dengan satu jabatan.',
     shownAt: [{ label: 'Kepengurusan', href: '/kepengurusan' }],
     steps: [
+      'Daftar langsung terbuka pada periode aktif. Pindah kabinet lewat tab periode di atas tabel, atau pilih "Semua".',
       'Pastikan orangnya sudah ada di Anggota.',
       'Buat baris baru: pilih orang, periode, jabatan, dan departemen (kosongkan departemen untuk BPH).',
       'Atur Urutan untuk menentukan posisi di halaman Kepengurusan (angka kecil tampil lebih dulu).',
     ],
-    notes: ['Centang "Foto berupa poster" bila fotonya sudah memuat nama dan jabatan, supaya teks tidak ditumpuk dua kali.'],
+    notes: [
+      'Centang "Foto berupa poster" bila fotonya sudah memuat nama dan jabatan, supaya teks tidak ditumpuk dua kali.',
+      'Foto khusus periode yang berisi beberapa orang punya Fokus foto sendiri; tanpa foto khusus, fokus dari data Anggota yang dipakai.',
+      'Foto bersama (sorotan) berlaku bila 2 orang atau lebih di periode yang sama memakai foto yang sama dan wajahnya sudah ditandai.',
+      'Tombol "Kelompokkan" di daftar bisa mengelompokkan baris per departemen atau jabatan.',
+    ],
   },
 
   // ---------- Kegiatan ----------
@@ -112,7 +129,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
   researches: { summary: 'Hasil riset, temuan, dan artikel keilmuan dari Rinoya, Humas, dan Intelektual.', shownAt: [{ label: 'Riset', href: '/riset' }] },
   faqs: { summary: 'Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.', shownAt: [{ label: 'Beranda: FAQ', href: '/#faq' }] },
   documents: {
-    summary: 'Dokumen resmi (AD/ART, GBHO, proposal) yang bisa dibaca pengunjung tanpa diunduh.',
+    summary: 'Dokumen yang bisa dibaca pengunjung tanpa diunduh, mis. proposal sponsor. Jenis AD/ART dan GBHO tidak dipajang di situs.',
     shownAt: [{ label: 'Tentang: Dokumen', href: '/tentang#dokumen' }],
   },
   partners: {
@@ -181,6 +198,14 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     notes: [
       'superadmin: semua. humas: berita, galeri, kegiatan. sekretaris: kepengurusan dan penyuratan. inventaris: barang dan peminjaman. bisnis: layanan jasa.',
       'Admin hanya dibuka lewat alamat /admin; tidak ada tombol masuk di situs.',
+    ],
+  },
+  'admin-logs': {
+    summary: 'Catatan otomatis siapa membuat, mengubah, menghapus, atau masuk ke admin, kapan, dan kolom apa yang berubah. Hanya superadmin yang bisa melihatnya.',
+    notes: [
+      'Log tidak bisa diubah atau dihapus, termasuk oleh superadmin, supaya bisa dipercaya.',
+      'Isian dari pengunjung situs (formulir layanan, kontak) tidak tercatat di sini karena bukan aksi admin.',
+      'Klik judul kolom Aksi atau Bagian, atau pakai Filter, untuk menyaring mis. hanya penghapusan.',
     ],
   },
   'site-settings': {

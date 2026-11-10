@@ -123,11 +123,6 @@ export function Footer({ settings }: { settings: SiteSetting }) {
           </p>
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             <li>
-              <Link href="/tentang#dokumen" className="hover:text-ink">
-                AD/ART dan GBHO
-              </Link>
-            </li>
-            <li>
               <Link href="/aspirasi" className="hover:text-ink">
                 Aspirasi
               </Link>

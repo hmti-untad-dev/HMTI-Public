@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
+import { type Focus, hasFocus } from '@/lib/focus'
 import type { ActiveLoan, PublicItem } from '@/lib/inventory'
 import type { Department, Media, Membership, Period, Person } from '@/payload-types'
 
@@ -56,8 +57,16 @@ export type CabinetMember = {
   position: Membership['position']
   department: Department | null
   photo: Media | null
+  /** Fokus foto orang ini (untuk foto berisi beberapa orang), atau null. */
+  focus: Focus | null
   /** Foto berupa poster yang sudah memuat nama dan jabatan. */
   poster: boolean
+}
+
+/** Fokus yang berlaku: fokus keanggotaan bila foto khusus periode dipakai, selain itu fokus dari data Anggota. */
+function focusOf(m: Pick<Membership, 'photoOverride' | 'photoFocus'>, person: Person): Focus | null {
+  const f = mediaOf(m.photoOverride) ? m.photoFocus : person.photoFocus
+  return hasFocus(f) ? f : null
 }
 
 /** Kepengurusan satu periode: BPH (tanpa departemen) + anggota per departemen. */
@@ -89,6 +98,7 @@ export async function getCabinet(period: Period | null) {
       position: m.position,
       department,
       photo: mediaOf(m.photoOverride) ?? mediaOf(m.person.photo),
+      focus: focusOf(m, m.person),
       poster: Boolean(m.photoIsPoster && mediaOf(m.photoOverride)),
     })
   }
@@ -169,7 +179,7 @@ export const getQuotes = cache(async () => {
   return docs
 })
 
-export type Chair = { id: number; name: string; year: number; cabinetName: string | null; photo: Media | null; poster: boolean; current: boolean }
+export type Chair = { id: number; name: string; year: number; cabinetName: string | null; photo: Media | null; focus: Focus | null; poster: boolean; current: boolean }
 
 /** Semua Ketua Umum dari data keanggotaan (jabatan "ketua" di tiap periode), urut dari periode tertua. */
 export const getChairs = cache(async (): Promise<Chair[]> => {
@@ -190,6 +200,7 @@ export const getChairs = cache(async (): Promise<Chair[]> => {
         year: period.year,
         cabinetName: period.cabinetName ?? null,
         photo,
+        focus: focusOf(m, person),
         poster: Boolean(m.photoIsPoster && mediaOf(m.photoOverride)),
         current: active?.id === period.id,
       }

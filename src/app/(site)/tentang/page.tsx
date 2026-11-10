@@ -16,7 +16,6 @@ import {
   ALASAN_PEMBENTUKAN,
   ARSIP_AWAL,
   ASAS,
-  DOKUMEN_PUBLIK,
   INTRO,
   JARGON_AWAL,
   JENJANG,
@@ -58,6 +57,11 @@ export default async function AboutPage() {
   const misi = period?.missions?.length ? period.missions.map((m) => m.text) : MISI_GBHO
   const marsSrc = mediaOf(settings.about?.anthem)?.url ?? '/audio/mars-hmti.mp3'
   const email = settings.contact?.email
+  // AD/ART dan GBHO sengaja tidak dipajang; bagian Dokumen hanya muncul bila ada dokumen lain dari CMS.
+  const docs = cmsDocs.flatMap((d) => {
+    const file = mediaOf(d.file)
+    return file?.url && d.type !== 'adart' && d.type !== 'gbho' ? [{ title: d.title, href: file.url, meta: 'PDF' }] : []
+  })
 
   return (
     <>
@@ -76,7 +80,7 @@ export default async function AboutPage() {
           { id: 'keanggotaan', label: 'Keanggotaan' },
           { id: 'struktur', label: 'Struktur' },
           { id: 'mars', label: 'Mars' },
-          { id: 'dokumen', label: 'Dokumen' },
+          ...(docs.length ? [{ id: 'dokumen', label: 'Dokumen' }] : []),
           { id: 'jti', label: 'Jurusan' },
         ]}
       />
@@ -292,19 +296,13 @@ export default async function AboutPage() {
         <MarsPlayer src={marsSrc} title={MARS_JUDUL} composer={MARS_PENCIPTA} youtube={MARS_YOUTUBE} bait={MARS_BAIT} cues={MARS_CUES} end={MARS_SELESAI} />
       </Section>
 
-      <Section id="dokumen" tone="alt" title="Dokumen">
-        <DocumentList
-          docs={[
-            ...DOKUMEN_PUBLIK.map((d) => ({ title: d.title, href: d.href, meta: `PDF ${d.size}` })),
-            ...cmsDocs.flatMap((d) => {
-              const file = mediaOf(d.file)
-              return file?.url ? [{ title: d.title, href: file.url, meta: 'PDF' }] : []
-            }),
-          ]}
-        />
-      </Section>
+      {docs.length > 0 && (
+        <Section id="dokumen" tone="alt" title="Dokumen">
+          <DocumentList docs={docs} />
+        </Section>
+      )}
 
-      <Section id="jti" title="Jurusan dan program studi">
+      <Section id="jti" tone={docs.length ? undefined : "alt"} title="Jurusan dan program studi">
         <p className="max-w-2xl text-lg text-ink-muted">
           HMTI UNTAD bernaung di program studi S1 Teknik Informatika, Jurusan Teknologi Informasi, Fakultas Teknik. Informasi
           akademik resmi seperti kurikulum, dosen, dan fasilitas ada di situs jurusan.

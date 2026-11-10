@@ -91,6 +91,7 @@ export interface Config {
     memberships: Membership;
     users: User;
     media: Media;
+    'admin-logs': AdminLog;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -122,6 +123,7 @@ export interface Config {
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'admin-logs': AdminLogsSelect<false> | AdminLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -291,6 +293,9 @@ export interface BestPhoto {
    */
   caption: string;
   year: number;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -340,6 +345,9 @@ export interface Testimonial {
    */
   edition?: (number | null) | Edition;
   kind?: ('testimoni' | 'tokoh') | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -504,6 +512,9 @@ export interface Program {
       }[]
     | null;
   featured?: boolean | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -529,6 +540,9 @@ export interface Department {
   formerNameUntil?: number | null;
   description?: string | null;
   icon?: (number | null) | Media;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -617,12 +631,15 @@ export interface Faq {
   id: number;
   question: string;
   answer: string;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Dokumen resmi (AD/ART, GBHO, proposal) yang bisa dibaca pengunjung tanpa diunduh.
+ * Dokumen yang bisa dibaca pengunjung tanpa diunduh, mis. proposal sponsor. Jenis AD/ART dan GBHO tidak dipajang di situs.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documents".
@@ -651,6 +668,9 @@ export interface Partner {
    * Edisi yang didukung mitra ini; tampil di halaman edisi tersebut.
    */
   editions?: (number | Edition)[] | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -708,13 +728,22 @@ export interface Service {
     [k: string]: unknown;
   } | null;
   active?: boolean | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
   /**
-   * Dipakai form dinamis di /layanan/[slug] (diimplementasikan di milestone Layanan).
+   * Isian yang diminta dari pemohon di halaman layanan ini. Urutan di sini = urutan di formulir.
    */
   formFields?:
     | {
+        /**
+         * Huruf kecil tanpa spasi, mis. nama_kegiatan. Jangan diubah setelah ada permintaan masuk.
+         */
         name: string;
+        /**
+         * Mis. "Nama kegiatan".
+         */
         label: string;
         type?: ('text' | 'textarea' | 'email' | 'tel' | 'date' | 'file') | null;
         required?: boolean | null;
@@ -923,6 +952,9 @@ export interface ChatMessage {
 export interface Loan {
   id: number;
   item: number | InventoryItem;
+  /**
+   * Terisi otomatis bila peminjaman dibuat dari Permintaan Layanan.
+   */
   request?: (number | null) | ServiceRequest;
   quantity: number;
   from: string;
@@ -939,12 +971,41 @@ export interface Loan {
  */
 export interface Person {
   id: number;
+  /**
+   * Nama lengkap seperti yang ingin tampil di situs.
+   */
   name: string;
+  /**
+   * Foto tegak (potret) paling rapi. Foto berdua/bertiga boleh: pilih wajah orang ini di Fokus foto di bawah.
+   */
   photo?: (number | null) | Media;
+  /**
+   * Untuk foto berisi lebih dari satu orang: pilih wajah orang ini agar potretnya hanya menampilkan dia.
+   */
+  photoFocus?: {
+    x?: number | null;
+    y?: number | null;
+    zoom?: number | null;
+  };
+  /**
+   * Tahun masuk, mis. 2023.
+   */
   angkatan?: number | null;
+  /**
+   * Tidak tampil di situs.
+   */
   nim?: string | null;
+  /**
+   * Tidak tampil di situs.
+   */
   phone?: string | null;
+  /**
+   * Tautan profil atau @nama. Tampil sebagai ikon di Kepengurusan.
+   */
   instagram?: string | null;
+  /**
+   * Tautan profil LinkedIn (opsional).
+   */
   linkedin?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -957,15 +1018,33 @@ export interface Person {
  */
 export interface Membership {
   id: number;
+  title?: string | null;
+  /**
+   * Ketik nama untuk mencari. Belum ada? Tambahkan dulu di Anggota.
+   */
   person: number | Person;
   period: number | Period;
+  position: 'ketua' | 'ketua1' | 'ketua2' | 'sekum' | 'bendum' | 'koordinator' | 'anggota' | 'pembina' | 'pengawas';
   /**
-   * Kosongkan untuk BPH (pengurus harian).
+   * Kosongkan untuk BPH, BPO, dan Pembina.
    */
   department?: (number | null) | Department;
-  position: 'ketua' | 'ketua1' | 'ketua2' | 'sekum' | 'bendum' | 'koordinator' | 'anggota' | 'pembina' | 'pengawas';
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
   order?: number | null;
+  /**
+   * Opsional. Kosongkan untuk memakai foto dari data Anggota.
+   */
   photoOverride?: (number | null) | Media;
+  /**
+   * Untuk foto khusus periode ini yang berisi lebih dari satu orang: pilih wajah orang ini. Tanpa foto khusus, fokus dari data Anggota yang dipakai.
+   */
+  photoFocus?: {
+    x?: number | null;
+    y?: number | null;
+    zoom?: number | null;
+  };
   /**
    * Centang bila fotonya poster yang sudah memuat nama dan jabatan, supaya teks tidak ditumpuk dua kali di halaman Kepengurusan.
    */
@@ -981,9 +1060,12 @@ export interface Membership {
  */
 export interface User {
   id: number;
+  /**
+   * Nama ini muncul di sapaan dasbor dan Log Aktivitas.
+   */
   name?: string | null;
   /**
-   * superadmin: semua akses. humas: berita/galeri/kegiatan. sekretaris: kepengurusan/penyuratan. inventaris: peminjaman. bisnis: jasa.
+   * Menentukan menu yang bisa dibuka. Satu akun boleh punya lebih dari satu role.
    */
   roles: ('superadmin' | 'humas' | 'sekretaris' | 'inventaris' | 'bisnis')[];
   updatedAt: string;
@@ -1005,6 +1087,25 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Catatan otomatis siapa membuat, mengubah, menghapus, atau masuk ke admin, kapan, dan kolom apa yang berubah. Hanya superadmin yang bisa melihatnya.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-logs".
+ */
+export interface AdminLog {
+  id: number;
+  user?: (number | null) | User;
+  userLabel?: string | null;
+  action?: ('buat' | 'ubah' | 'hapus' | 'masuk') | null;
+  entity?: string | null;
+  entityLabel?: string | null;
+  docId?: string | null;
+  title?: string | null;
+  changes?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1125,6 +1226,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'admin-logs';
+        value: number | AdminLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1585,6 +1690,13 @@ export interface PeriodsSelect<T extends boolean = true> {
 export interface PeopleSelect<T extends boolean = true> {
   name?: T;
   photo?: T;
+  photoFocus?:
+    | T
+    | {
+        x?: T;
+        y?: T;
+        zoom?: T;
+      };
   angkatan?: T;
   nim?: T;
   phone?: T;
@@ -1614,12 +1726,20 @@ export interface DepartmentsSelect<T extends boolean = true> {
  * via the `definition` "memberships_select".
  */
 export interface MembershipsSelect<T extends boolean = true> {
+  title?: T;
   person?: T;
   period?: T;
-  department?: T;
   position?: T;
+  department?: T;
   order?: T;
   photoOverride?: T;
+  photoFocus?:
+    | T
+    | {
+        x?: T;
+        y?: T;
+        zoom?: T;
+      };
   photoIsPoster?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1693,6 +1813,22 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-logs_select".
+ */
+export interface AdminLogsSelect<T extends boolean = true> {
+  user?: T;
+  userLabel?: T;
+  action?: T;
+  entity?: T;
+  entityLabel?: T;
+  docId?: T;
+  title?: T;
+  changes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1747,10 +1883,6 @@ export interface SiteSetting {
    */
   motto?: string | null;
   logo?: (number | null) | Media;
-  /**
-   * Kursor tetikus untuk semua pengunjung. Arahkan tetikus ke kotak pilihan untuk mencobanya. Di layar sentuh tidak ada kursor, jadi tidak berpengaruh.
-   */
-  cursor?: ('bawaan' | 'piksel' | 'teemo' | 'allblue') | null;
   hero?: {
     headline?: string | null;
     subheadline?: string | null;
@@ -1783,13 +1915,26 @@ export interface SiteSetting {
     address?: string | null;
     mapUrl?: string | null;
   };
+  /**
+   * Tampil sebagai ikon di footer dan halaman Kontak. Seret untuk mengubah urutan.
+   */
   socials?:
     | {
+        /**
+         * Mis. Instagram, TikTok, YouTube.
+         */
         platform: string;
+        /**
+         * Salin dari bilah alamat, diawali https://
+         */
         url: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Kursor tetikus untuk semua pengunjung. Arahkan tetikus ke kotak pilihan untuk mencobanya. Di layar sentuh tidak ada kursor, jadi tidak berpengaruh.
+   */
+  cursor?: ('bawaan' | 'piksel' | 'teemo' | 'allblue') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1803,7 +1948,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tagline?: T;
   motto?: T;
   logo?: T;
-  cursor?: T;
   hero?:
     | T
     | {
@@ -1835,6 +1979,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  cursor?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

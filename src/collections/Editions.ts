@@ -14,8 +14,8 @@ export const Editions: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', label: 'Judul edisi', required: true },
-    { name: 'program', type: 'relationship', relationTo: 'programs', required: true, index: true },
-    { name: 'period', type: 'relationship', relationTo: 'periods', required: true, index: true },
+    { name: 'program', type: 'relationship', relationTo: 'programs', label: 'Program kerja', required: true, index: true },
+    { name: 'period', type: 'relationship', relationTo: 'periods', label: 'Periode', required: true, index: true },
     {
       name: 'status',
       type: 'select',

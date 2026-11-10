@@ -18,14 +18,15 @@ export const Loans: CollectionConfig = {
     delete: hasRole('inventaris'),
   },
   fields: [
-    { name: 'item', type: 'relationship', relationTo: 'inventory', required: true },
-    { name: 'request', type: 'relationship', relationTo: 'service-requests' },
+    { name: 'item', type: 'relationship', relationTo: 'inventory', label: 'Barang', required: true },
+    { name: 'request', type: 'relationship', relationTo: 'service-requests', label: 'Dari permintaan', admin: { description: 'Terisi otomatis bila peminjaman dibuat dari Permintaan Layanan.' } },
     { name: 'quantity', type: 'number', label: 'Jumlah', required: true, defaultValue: 1, min: 1 },
     { name: 'from', type: 'date', label: 'Dari', required: true },
     { name: 'to', type: 'date', label: 'Sampai', required: true },
     {
       name: 'status',
       type: 'select',
+      label: 'Status',
       defaultValue: 'dijadwalkan',
       options: [
         { label: 'Dijadwalkan', value: 'dijadwalkan' },

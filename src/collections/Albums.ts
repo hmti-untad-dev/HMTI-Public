@@ -23,7 +23,7 @@ export const Albums: CollectionConfig = {
       type: 'array',
       label: 'Foto',
       fields: [
-        { name: 'image', type: 'upload', relationTo: 'media', required: true },
+        { name: 'image', type: 'upload', relationTo: 'media', label: 'Foto', required: true },
         { name: 'caption', type: 'text', label: 'Keterangan foto', admin: { description: 'Tulisan di bawah foto saat dibuka di galeri.' } },
       ],
     },

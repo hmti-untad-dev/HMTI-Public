@@ -72,7 +72,7 @@ export function ContactForm({ source, topics, topic, hint, submitLabel = 'Kirim 
     ) : null
 
   return (
-    <form ref={form} action={formAction} noValidate className="grid gap-5 sm:grid-cols-2">
+    <form ref={form} action={formAction} noValidate className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <input type="hidden" name="source" value={source} />
       {topic && <input type="hidden" name="topic" value={topic} />}
       <label className="block text-sm font-medium">

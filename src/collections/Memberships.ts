@@ -18,7 +18,32 @@ export const Memberships: CollectionConfig = {
   slug: 'memberships',
   typescript: { interface: 'Membership' },
   labels: { singular: 'Keanggotaan', plural: 'Keanggotaan' },
-  admin: { useAsTitle: 'id', defaultColumns: ['person', 'period', 'department', 'position'], group: 'Kepengurusan' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['person', 'position', 'department', 'period', 'order'],
+    group: 'Kepengurusan',
+    // Tab periode di atas daftar; bisa juga dikelompokkan per departemen lewat tombol "Kelompokkan".
+    components: { beforeListTable: ['/components/admin/PeriodTabs#PeriodTabs'] },
+    groupBy: true,
+    pagination: { defaultLimit: 100 },
+  },
+  hooks: {
+    // Judul otomatis "Nama · Jabatan · Tahun" agar mudah dikenali di daftar, pencarian, dan log aktivitas.
+    beforeChange: [
+      async ({ data, req, originalDoc }) => {
+        const personId = data.person ?? originalDoc?.person
+        const periodId = data.period ?? originalDoc?.period
+        const id = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
+        const [person, period] = await Promise.all([
+          personId ? req.payload.findByID({ collection: 'people', id: id(personId), depth: 0, req }).catch(() => null) : null,
+          periodId ? req.payload.findByID({ collection: 'periods', id: id(periodId), depth: 0, req }).catch(() => null) : null,
+        ])
+        const position = POSITIONS.find((p) => p.value === (data.position ?? originalDoc?.position))?.label
+        data.title = [person?.name, position, period?.year].filter(Boolean).join(' · ')
+        return data
+      },
+    ],
+  },
   access: {
     read: anyone,
     create: hasRole('sekretaris'),
@@ -26,18 +51,44 @@ export const Memberships: CollectionConfig = {
     delete: hasRole('sekretaris'),
   },
   fields: [
-    { name: 'person', type: 'relationship', relationTo: 'people', required: true, index: true },
-    { name: 'period', type: 'relationship', relationTo: 'periods', required: true, index: true },
+    { name: 'title', type: 'text', label: 'Judul', admin: { hidden: true } },
     {
-      name: 'department',
-      type: 'relationship',
-      relationTo: 'departments',
-      index: true,
-      admin: { description: 'Kosongkan untuk BPH (pengurus harian).' },
+      type: 'row',
+      fields: [
+        { name: 'person', type: 'relationship', relationTo: 'people', label: 'Orang', required: true, index: true, admin: { width: '60%', description: 'Ketik nama untuk mencari. Belum ada? Tambahkan dulu di Anggota.' } },
+        { name: 'period', type: 'relationship', relationTo: 'periods', label: 'Periode', required: true, index: true, admin: { width: '40%' } },
+      ],
     },
-    { name: 'position', type: 'select', label: 'Jabatan', required: true, options: POSITIONS },
-    { name: 'order', type: 'number', label: 'Urutan', defaultValue: 0 },
-    { name: 'photoOverride', type: 'upload', relationTo: 'media', label: 'Foto khusus periode ini' },
+    {
+      type: 'row',
+      fields: [
+        { name: 'position', type: 'select', label: 'Jabatan', required: true, options: POSITIONS, admin: { width: '35%' } },
+        {
+          name: 'department',
+          type: 'relationship',
+          relationTo: 'departments',
+          label: 'Departemen',
+          index: true,
+          admin: { width: '45%', description: 'Kosongkan untuk BPH, BPO, dan Pembina.' },
+        },
+        { name: 'order', type: 'number', label: 'Urutan', defaultValue: 0, admin: { width: '20%' } },
+      ],
+    },
+    { name: 'photoOverride', type: 'upload', relationTo: 'media', label: 'Foto khusus periode ini', admin: { description: 'Opsional. Kosongkan untuk memakai foto dari data Anggota.' } },
+    {
+      name: 'photoFocus',
+      type: 'group',
+      label: 'Fokus foto',
+      admin: {
+        description: 'Untuk foto khusus periode ini yang berisi lebih dari satu orang: pilih wajah orang ini. Tanpa foto khusus, fokus dari data Anggota yang dipakai.',
+        components: { Field: { path: '/components/admin/FocusPicker#FocusPicker', clientProps: { photoField: 'photoOverride' } } },
+      },
+      fields: [
+        { name: 'x', type: 'number', min: 0, max: 100 },
+        { name: 'y', type: 'number', min: 0, max: 100 },
+        { name: 'zoom', type: 'number', min: 1, max: 6 },
+      ],
+    },
     {
       name: 'photoIsPoster',
       type: 'checkbox',

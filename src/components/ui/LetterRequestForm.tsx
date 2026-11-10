@@ -114,7 +114,7 @@ export function LetterRequestForm({ service, serviceName, hint, loan }: Props) {
   )
 
   return (
-    <form ref={form} action={formAction} noValidate className="grid gap-5 sm:grid-cols-2">
+    <form ref={form} action={formAction} noValidate className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <input type="hidden" name="service" value={service} />
       {text('name', 'Nama pemohon', { required: true, autoComplete: 'name', max: 120 })}
       {text('organization', 'Organisasi / instansi', { required: true, autoComplete: 'organization', max: 160 })}
@@ -282,11 +282,11 @@ function LoanPicker({
   const to = range.to ? dayOfInput(range.to) : from
   const picked = Object.values(qty).filter((n) => n > 0).length
   return (
-    <fieldset className="sm:col-span-2" aria-invalid={invalid || undefined}>
+    <fieldset className="min-w-0 sm:col-span-2" aria-invalid={invalid || undefined}>
       <legend className="text-sm font-medium">
         Barang yang dipinjam <span className="text-ink-muted">(wajib · sisa stok mengikuti tanggal yang dipilih)</span>
       </legend>
-      <ul className={`mt-1.5 grid gap-px border bg-line sm:grid-cols-2 ${invalid ? 'border-danger' : 'border-line'}`}>
+      <ul className={`mt-1.5 grid grid-cols-1 gap-px border bg-line sm:grid-cols-2 ${invalid ? 'border-danger' : 'border-line'}`}>
         {loan.items.map((item) => {
           const free = availableQty(item, loan.loans, from, to)
           const n = Math.min(qty[item.id] ?? 0, free)
