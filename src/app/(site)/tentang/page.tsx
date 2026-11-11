@@ -16,6 +16,7 @@ import {
   ALASAN_PEMBENTUKAN,
   ARSIP_AWAL,
   ASAS,
+  DEWAN_EKSEKUTIF,
   INTRO,
   JARGON_AWAL,
   JENJANG,
@@ -39,6 +40,8 @@ import {
   VISI_AWAL,
   VISI_GBHO,
 } from '@/content/tentang'
+import { COHORTS, KEANGGOTAAN_PER } from '@/content/keanggotaan'
+import { aboutFacts } from '@/components/ui/FactStrip'
 import { JTI_LINKS } from '@/lib/nav'
 import { pad } from '@/lib/format'
 import { DocumentList } from '@/components/ui/DocumentList'
@@ -48,6 +51,17 @@ export const metadata: Metadata = {
   title: 'Tentang',
   description: INTRO,
 }
+
+/** Jumlah orang per jenjang dari buku induk keanggotaan (content/keanggotaan.ts). */
+const sum = (k: 'pasif' | 'muda' | 'biasa' | 'demisioner' | 'purna') => COHORTS.reduce((s, c) => s + c[k], 0)
+const JUMLAH_JENJANG: Record<string, number> = {
+  Pasif: sum('pasif'),
+  Muda: sum('muda'),
+  Biasa: sum('biasa'),
+  Demisioner: sum('demisioner'),
+  Purna: sum('purna'),
+}
+const nf = new Intl.NumberFormat('id-ID')
 
 export default async function AboutPage() {
   const [settings, period, cmsDocs] = await Promise.all([getSiteSettings(), getActivePeriod(), getDocuments()])
@@ -63,9 +77,11 @@ export default async function AboutPage() {
     return file?.url && d.type !== 'adart' && d.type !== 'gbho' ? [{ title: d.title, href: file.url, meta: 'PDF' }] : []
   })
 
+  const facts = aboutFacts(period)
+
   return (
     <>
-      <PageHeader eyebrow="Tentang" title="Tentang HMTI UNTAD">
+      <PageHeader eyebrow="Tentang" title="Tentang HMTI UNTAD" facts={facts}>
         {INTRO}
       </PageHeader>
 
@@ -86,32 +102,37 @@ export default async function AboutPage() {
       />
 
       <Section id="siapa-kami" title="Siapa kami">
-        <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
           <div>
             <div className="max-w-2xl space-y-4 text-lg text-ink-muted">
               {SIAPA_KAMI.map((p) => (
                 <p key={p.slice(0, 24)}>{p}</p>
               ))}
             </div>
-            <p className="mt-6 font-display text-2xl font-bold">{settings.motto || MOTTO}</p>
-            <LabPhoto className="mt-8 max-w-2xl" />
-          </div>
-          <dl className="space-y-4 self-start rounded-card border border-line bg-surface-raised p-5 text-sm">
-            <div>
-              <dt className="text-ink-muted">Sekretariat</dt>
-              <dd className="font-medium">{settings.contact?.address || 'Laboratorium Informatika, Universitas Tadulako'}</dd>
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-ink-muted">Semboyan</p>
+              <p className="mt-2 font-display text-3xl font-bold leading-tight text-link sm:text-4xl">{settings.motto || MOTTO}</p>
             </div>
-            {email && (
-              <div>
-                <dt className="text-ink-muted">Email</dt>
-                <dd className="font-medium">
-                  <a href={`mailto:${email}`} className="text-link hover:underline">
-                    {email}
-                  </a>
-                </dd>
+          </div>
+          <div>
+            <LabPhoto caption={false} />
+            <dl className="grid border-x border-b border-line bg-surface-raised text-sm sm:grid-cols-2">
+              <div className="p-4">
+                <dt className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-ink-muted">Sekretariat</dt>
+                <dd className="mt-1 font-medium">{settings.contact?.address || 'Laboratorium Informatika, Universitas Tadulako'}</dd>
               </div>
-            )}
-          </dl>
+              {email && (
+                <div className="border-t border-line p-4 sm:border-l sm:border-t-0">
+                  <dt className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-ink-muted">Email</dt>
+                  <dd className="mt-1 break-all font-medium">
+                    <a href={`mailto:${email}`} className="text-link hover:underline">
+                      {email}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
         </div>
       </Section>
 
@@ -212,9 +233,9 @@ export default async function AboutPage() {
           </div>
           <div>
             <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-ink-muted">Misi</h3>
-            <ol className="mt-3 space-y-4">
+            <ol className="mt-3 divide-y divide-line border-y border-line">
               {misi.map((m, i) => (
-                <li key={m} className="flex gap-4">
+                <li key={m} className="flex gap-4 py-4">
                   <span className="font-serif text-xl italic text-link">{pad(i + 1)}</span>
                   <span className="text-lg">{m}</span>
                 </li>
@@ -229,47 +250,74 @@ export default async function AboutPage() {
       </Section>
 
       <Section id="asas-tujuan" tone="alt" title="Asas dan tujuan">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="font-display text-xl font-semibold">Asas</h3>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {ASAS.map((a) => (
-                <li key={a} className="rounded-full border border-line bg-surface-raised px-4 py-2 text-sm">
-                  {a}
-                </li>
-              ))}
-            </ul>
-            <h3 className="mt-8 font-display text-xl font-semibold">Nilai aktivitas</h3>
-            <p className="mt-3 max-w-md text-ink-muted">{NILAI.join(', ')}.</p>
-          </div>
+        <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-ink-muted">Asas</h3>
+        <ol className="mt-3 grid border border-line bg-surface-raised sm:grid-cols-3">
+          {ASAS.map((a, i) => (
+            <li key={a} className={`p-6 ${i ? 'border-t border-line sm:border-l sm:border-t-0' : ''}`}>
+              <span className="font-mono text-xs text-link">{pad(i + 1)}</span>
+              <p className="mt-3 font-display text-xl font-bold leading-snug sm:text-2xl">{a}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div>
             <h3 className="font-display text-xl font-semibold">Maksud dan tujuan</h3>
-            <ol className="mt-4 space-y-3 text-ink-muted">
+            <ol className="mt-4 divide-y divide-line border-y border-line">
               {TUJUAN.map((t, i) => (
-                <li key={t} className="flex gap-3">
-                  <span className="font-mono text-sm text-link">{pad(i + 1)}</span>
-                  <span>{t}</span>
+                <li key={t} className="flex gap-4 py-4">
+                  <span className="pt-0.5 font-mono text-sm text-link">{pad(i + 1)}</span>
+                  <span className="text-ink-muted">{t}</span>
                 </li>
               ))}
             </ol>
+          </div>
+          <div>
+            <h3 className="font-display text-xl font-semibold">Nilai aktivitas</h3>
+            <p className="mt-1 text-sm text-ink-muted">Nilai yang mendasari setiap kegiatan HMTI UNTAD.</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {NILAI.map((n) => (
+                <li key={n} className="border border-line bg-surface-raised px-3 py-1.5 text-sm">
+                  {n}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </Section>
 
       <Section id="keanggotaan" title="Jenjang keanggotaan">
-        <Reveal as="ol" stagger className="grid gap-4 md:grid-cols-5">
-          {JENJANG.map((j, i) => (
-            <li key={j.name} className="relative rounded-card border border-line bg-surface-raised p-5">
-              <p className="font-mono text-xs text-ink-muted">{pad(i + 1)}</p>
-              <h3 className="mt-2 font-display text-xl font-semibold">{j.name}</h3>
-              <p className="mt-2 text-sm text-ink-muted">{j.text}</p>
-              {i < JENJANG.length - 1 && (
-                <span aria-hidden="true" className="absolute -right-3 top-1/2 hidden -translate-y-1/2 text-ink-muted md:block">
-                  →
+        <p className="max-w-2xl text-ink-muted">
+          Keanggotaan HMTI UNTAD berjenjang, dari pengenalan himpunan sampai lulus. Angka di tiap jenjang berasal dari buku
+          induk keanggotaan per {KEANGGOTAAN_PER}.
+        </p>
+        <Reveal as="ol" stagger className="mt-10 grid md:grid-cols-5 md:gap-6">
+          {JENJANG.map((j, i) => {
+            const n = JUMLAH_JENJANG[j.name]
+            return (
+              <li key={j.name} className="relative pb-8 pl-14 last:pb-0 md:pb-0 md:pl-0 md:pt-14">
+                {i < JENJANG.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-5 top-10 w-px bg-line md:bottom-auto md:left-10 md:right-[-1.5rem] md:top-5 md:h-px md:w-auto"
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 grid size-10 place-items-center border border-line bg-surface-raised font-mono text-sm text-link"
+                >
+                  {pad(i + 1)}
                 </span>
-              )}
-            </li>
-          ))}
+                <h3 className="pt-1.5 font-display text-xl font-semibold md:pt-0">{j.name}</h3>
+                {n != null && (
+                  <p className="mt-0.5 font-mono text-xs tabular-nums text-link">
+                    {nf.format(n)} orang
+                  </p>
+                )}
+                <p className="mt-2 text-sm text-ink-muted">{j.text}</p>
+              </li>
+            )
+          })}
         </Reveal>
         <div className="mt-12">
           <MembershipStats numbers={false} />
@@ -277,19 +325,42 @@ export default async function AboutPage() {
       </Section>
 
       <Section id="struktur" tone="alt" title="Struktur organisasi">
-        <Reveal as="ul" stagger className="grid gap-4 md:grid-cols-2">
-          {STRUKTUR.map((s) => (
-            <li key={s.name} className="rounded-card border border-line bg-surface-raised p-6">
-              <h3 className="font-display text-xl font-semibold">{s.name}</h3>
-              <p className="mt-2 text-ink-muted">{s.text}</p>
-              {s.href && (
-                <Link href={s.href} className="mt-4 inline-block text-sm font-medium text-link hover:underline">
-                  {s.cta} →
-                </Link>
-              )}
-            </li>
-          ))}
-        </Reveal>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <article className="flex flex-col border border-brand bg-surface-raised p-6 sm:p-8">
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-link">Badan pelaksana</p>
+            <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{DEWAN_EKSEKUTIF.name}</h3>
+            <p className="mt-3 text-ink-muted">{DEWAN_EKSEKUTIF.text}</p>
+            <p className="mt-6 text-sm font-medium">Terdiri dari</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {DEWAN_EKSEKUTIF.members.map((m) => (
+                <li key={m} className="border border-line bg-surface px-3 py-1.5 text-sm">
+                  {m}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-8">
+              <Link
+                href={DEWAN_EKSEKUTIF.href}
+                className="inline-flex min-h-11 items-center gap-2 bg-brand px-5 text-sm font-medium text-on-brand transition-colors hover:bg-brand-strong"
+              >
+                {DEWAN_EKSEKUTIF.cta}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </article>
+          <Reveal as="ul" stagger className="grid gap-4">
+            {STRUKTUR.map((s) => (
+              <li key={s.name} className="border border-line bg-surface-raised p-5 sm:p-6">
+                <p className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-link">{s.relation}</p>
+                <h3 className="mt-2 font-display text-lg font-semibold">
+                  {s.name}
+                  {s.short && <span className="font-normal text-ink-muted"> ({s.short})</span>}
+                </h3>
+                <p className="mt-1.5 text-sm text-ink-muted">{s.text}</p>
+              </li>
+            ))}
+          </Reveal>
+        </div>
       </Section>
 
       <Section id="mars" title={MARS_JUDUL}>

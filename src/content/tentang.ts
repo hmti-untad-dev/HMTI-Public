@@ -42,24 +42,34 @@ export const JENJANG = [
   { name: 'Purna', text: 'Anggota demisioner yang telah menyelesaikan masa studi di program studi S1 Teknik Informatika.' },
 ]
 
+/** Badan pelaksana, tampil sebagai kartu utama di bagian Struktur. */
+export const DEWAN_EKSEKUTIF = {
+  name: 'Dewan Eksekutif',
+  text: 'Badan yang melaksanakan program kerja sesuai GBHO dan SOP. Ketua Umum dipilih untuk masa jabatan satu tahun pada Musyawarah Besar.',
+  members: ['Ketua Umum', 'Ketua I', 'Ketua II', 'Sekretaris Umum', 'Bendahara Umum', 'Koordinator Departemen'],
+  href: '/kepengurusan',
+  cta: 'Lihat pengurus',
+}
+
+/** Badan lain beserta hubungannya dengan Dewan Eksekutif (relation tampil sebagai label di kartu). */
 export const STRUKTUR = [
   {
-    name: 'Dewan Eksekutif',
-    text: 'Badan yang melaksanakan program kerja sesuai GBHO dan SOP. Terdiri dari Ketua Umum, Ketua I, Ketua II, Sekretaris Umum, Bendahara Umum, dan para Koordinator Departemen. Ketua Umum dipilih untuk masa jabatan satu tahun pada Musyawarah Besar.',
-    href: '/kepengurusan',
-    cta: 'Lihat pengurus',
+    name: 'Badan Pengawas Organisasi',
+    short: 'BPO',
+    relation: 'Mengawasi Dewan Eksekutif',
+    text: 'Mengawasi kinerja Dewan Eksekutif, meminta penjelasan atas kebijakannya, dan memeriksa laporan pertanggungjawaban.',
   },
   {
-    name: 'Dewan Perwakilan Angkatan (DPA)',
-    text: 'Dewan yang mewakili angkatannya dalam HMTI UNTAD, memperhatikan masalah di angkatannya, dan dapat mengusulkan rapat evaluasi kepada Dewan Eksekutif. Dipilih oleh panitia bentukan Dewan Eksekutif dan dilantik pada Musyawarah Besar.',
-  },
-  {
-    name: 'Badan Pengawas Organisasi (BPO)',
-    text: 'Badan yang mengawasi kinerja Dewan Eksekutif, meminta penjelasan atas kebijakannya, dan memeriksa laporan pertanggungjawaban.',
+    name: 'Dewan Perwakilan Angkatan',
+    short: 'DPA',
+    relation: 'Mengusulkan evaluasi ke Dewan Eksekutif',
+    text: 'Mewakili angkatannya dalam HMTI UNTAD dan memperhatikan masalah di angkatannya. Dipilih oleh panitia bentukan Dewan Eksekutif dan dilantik pada Musyawarah Besar.',
   },
   {
     name: 'Komunitas binaan',
-    text: 'Programming Tadulako dan Animedia Tadulako: unit kegiatan semi-otonom dengan struktur kerja sendiri yang tetap berada dalam koordinasi HMTI UNTAD, wadah minat dan bakat mahasiswa.',
+    short: null,
+    relation: 'Dalam koordinasi HMTI UNTAD',
+    text: 'Programming Tadulako dan Animedia Tadulako: unit kegiatan semi-otonom dengan struktur kerja sendiri, wadah minat dan bakat mahasiswa.',
   },
 ]
 
