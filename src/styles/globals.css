@@ -2225,3 +2225,34 @@ html.lenis {
     transform: scale(1.08);
   }
 }
+
+/* Lambang Kabinet All Blue (PNG resmi, putih transparan): berputar pelan seperti pusaran; menyala saat sebuah unsur dipilih. */
+.ab-logo.is-lit {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ocean-glow) 55%, transparent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-logo {
+    animation: ab-spin 90s linear infinite;
+  }
+}
+
+/* Kabinet New Era: nebula sudah menipis di sisi judul (lihat PixelSpace); di ponsel teks melebar, jadi langit diredupkan. */
+@media (max-width: 640px) {
+  .ne-sky {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ne-logo {
+    animation: ne-drift 7s ease-in-out infinite;
+  }
+}
+@keyframes ne-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(2%, -2%) rotate(-3deg);
+  }
+}

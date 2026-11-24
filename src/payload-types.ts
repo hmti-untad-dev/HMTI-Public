@@ -344,7 +344,7 @@ export interface Testimonial {
    * Opsional. Bila diisi, kutipan juga tampil di halaman edisi dan program kegiatan itu.
    */
   edition?: (number | null) | Edition;
-  kind?: ('testimoni' | 'tokoh') | null;
+  kind?: ('testimoni' | 'tokoh' | 'dosen') | null;
   /**
    * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
    */
@@ -1034,7 +1034,7 @@ export interface Membership {
    */
   order?: number | null;
   /**
-   * Opsional. Kosongkan untuk memakai foto dari data Anggota.
+   * Isi bila foto orang ini di periode ini berbeda dari periode lain (mis. foto 2025 lain dengan 2026). Kosong: memakai foto di data Anggota, yang tampil di setiap periode tanpa foto khusus.
    */
   photoOverride?: (number | null) | Media;
   /**

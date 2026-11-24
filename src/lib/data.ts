@@ -168,7 +168,7 @@ export const getAchievements = cache(async (opts: { featured?: boolean } = {}) =
 
 export const getTestimonials = cache(async () => {
   const payload = await getClient()
-  const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { not_equals: 'tokoh' } }, sort: 'order', limit: 12, depth: 2 })
+  const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { not_in: ['tokoh', 'dosen'] } }, sort: 'order', limit: 12, depth: 2 })
   return docs
 })
 
@@ -176,6 +176,13 @@ export const getTestimonials = cache(async () => {
 export const getQuotes = cache(async () => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'tokoh' } }, sort: 'order', limit: 10, depth: 1 })
+  return docs
+})
+
+/** Pesan perwakilan dosen pendiri untuk bagian Sejarah di /tentang (Testimoni berjenis "dosen"). */
+export const getFounderMessages = cache(async () => {
+  const payload = await getClient()
+  const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'dosen' } }, sort: 'order', limit: 8, depth: 1 })
   return docs
 })
 

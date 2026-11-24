@@ -42,3 +42,47 @@ export const ALL_BLUE = {
     },
   ],
 } as const
+
+/**
+ * Kabinet New Era (kepengurusan 2025). Kabinet ini tidak merumuskan filosofi tertulis; teks di bawah adalah
+ * rumusan ringan yang dibaca dari bentuk lambangnya (bintang jatuh beraneka warna dengan jejak seperti awan),
+ * dan halaman menyebutkan hal itu. Ganti isinya bila pengurus 2025 kelak menulis filosofi resmi.
+ * Lambang: public/brand/new-era-logo.webp (PNG asli transparan di sebelahnya).
+ */
+export type NewEraElement = 'bintang' | 'warna' | 'jejak'
+
+export const NEW_ERA = {
+  year: 2025,
+  name: 'New Era',
+  note: 'Kabinet New Era tidak merumuskan filosofi tertulis. Makna di bawah ini dibaca dari bentuk lambangnya.',
+  philosophy: [
+    'New Era berarti era baru. Lambangnya berupa bintang-bintang jatuh beraneka warna yang melesat mengitari satu pusat, masing-masing meninggalkan jejak seperti awan.',
+    'Kabinet ini ingin menjadi awal yang segar bagi HMTI UNTAD: setiap pengurus membawa warnanya sendiri, melaju ke arah yang sama, dan meninggalkan jejak kerja yang bisa diikuti angkatan sesudahnya.',
+  ],
+  elements: [
+    {
+      key: 'bintang' as NewEraElement,
+      name: 'Bintang jatuh',
+      alias: 'Shooting star',
+      values: 'Harapan dan langkah awal.',
+      text: 'Bintang jatuh identik dengan harapan. Di lambang ini, tiap bintang adalah semangat memulai sesuatu yang baru: program, kebiasaan, dan cara kerja yang lebih baik.',
+      color: '#f2c200',
+    },
+    {
+      key: 'warna' as NewEraElement,
+      name: 'Ragam warna',
+      alias: 'Spectrum',
+      values: 'Berbeda, tetapi bergerak bersama.',
+      text: 'Merah, jingga, kuning, hijau, biru, dan ungu hadir tanpa ada yang mendominasi, seperti departemen dan anggota HMTI yang berbeda minat tetapi sama penting.',
+      color: '#ff6fc4',
+    },
+    {
+      key: 'jejak' as NewEraElement,
+      name: 'Jejak awan',
+      alias: 'Cloud trail',
+      values: 'Proses dan warisan.',
+      text: 'Setiap bintang meninggalkan jejak yang perlahan memudar. Kerja satu periode memang selesai, tetapi jejaknya tetap menjadi petunjuk bagi kepengurusan berikutnya.',
+      color: '#45c4f0',
+    },
+  ],
+}

@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 
 import { AllBlueSection } from '@/components/kabinet/AllBlueSection'
+import { NewEraSection } from '@/components/kabinet/NewEraSection'
 import { CabinetShowcase, type ShowcaseGroup } from '@/components/sections/CabinetShowcase'
-import { ALL_BLUE } from '@/content/kabinet'
+import { ALL_BLUE, NEW_ERA } from '@/content/kabinet'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
+import type { Fact } from '@/components/ui/FactStrip'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { type CabinetMember, getCabinet, getSiteSettings, resolvePeriod } from '@/lib/data'
 import { roleLabel } from '@/lib/format'
@@ -45,18 +48,32 @@ export default async function CabinetPage({ searchParams }: { searchParams: Prom
     { key: 'pembina', label: 'Pembina', title: 'Pembina', members: cabinet.pembina.map(toShowcase) },
   ].filter((g) => g.members.length > 0)
 
+  const active = period?.status === 'active'
+  const departemen = cabinet.departments.filter((d) => (cabinet.byDepartment.get(d.id) ?? []).length > 0).length
+  const facts: Fact[] | undefined = period
+    ? [
+        { label: 'Kabinet', value: period.cabinetName || `Periode ${period.year}`, note: `Periode ${period.year}` },
+        { label: 'Pengurus', value: `${cabinet.total} orang`, note: 'Termasuk BPO dan pembina' },
+        { label: 'Departemen', value: String(departemen), note: 'Di bawah Dewan Eksekutif' },
+        { label: 'Status', value: active ? 'Menjabat' : 'Arsip', note: active ? 'Kepengurusan saat ini' : 'Kepengurusan sebelumnya' },
+      ]
+    : undefined
+
   return (
     <>
-      <Container className="py-6">
+      <PageHeader eyebrow="Kepengurusan" title={`Pengurus ${settings.orgName || 'HMTI UNTAD'}`} facts={facts}>
+        <p>Orang-orang yang menjalankan himpunan pada tiap periode. Pilih kelompok atau departemen untuk melihat anggotanya.</p>
         <YearSelector
+          className="mt-5"
           years={periods.map((p) => p.year)}
           current={period?.year}
           hrefFor={(y) => `/kepengurusan?periode=${y}`}
         />
-      </Container>
+      </PageHeader>
 
-      {/* Filosofi dan lambang kabinet: saat ini hanya Kabinet All Blue (2026) yang materinya sudah ada. */}
+      {/* Filosofi dan lambang kabinet per periode: All Blue (2026) dan New Era (2025). */}
       {period?.year === ALL_BLUE.year && <AllBlueSection />}
+      {period?.year === NEW_ERA.year && <NewEraSection />}
 
       {period && groups.length > 0 ? (
         // key memaksa state komponen (tab & indeks) direset saat periode berganti.

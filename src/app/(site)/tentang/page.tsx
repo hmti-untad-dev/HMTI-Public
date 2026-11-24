@@ -3,6 +3,7 @@ import Link from '@/components/ui/AppLink'
 
 import { MembershipStats } from '@/components/hero/MembershipStats'
 import { LegacySection } from '@/components/legacy/LegacySection'
+import { FounderMessages } from '@/components/tentang/FounderMessages'
 import { LogoExplorer } from '@/components/tentang/LogoExplorer'
 import { MarsPlayer } from '@/components/mars/MarsPlayer'
 import { Accordion } from '@/components/ui/Accordion'
@@ -165,6 +166,8 @@ export default async function AboutPage() {
             </li>
           ))}
         </Reveal>
+
+        <FounderMessages className="mt-16" />
 
         <Accordion
           className="mt-12"

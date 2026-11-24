@@ -56,6 +56,12 @@
   --ocean-ink: #eaf2ff;
   --ocean-muted: #9fb3d1;
   --ocean-glow: #b4d6fe;
+  /* Kabinet New Era (2025): langit malam untuk bintang jatuh warna-warni dari lambangnya. */
+  --era: #110e1f;
+  --era-raised: #1a1630;
+  --era-line: #2e2848;
+  --era-ink: #f5f2ff;
+  --era-muted: #b6aed3;
 }
 
 :root[data-theme='dark'] {
@@ -124,6 +130,11 @@
   --color-ocean-ink: var(--ocean-ink);
   --color-ocean-muted: var(--ocean-muted);
   --color-ocean-glow: var(--ocean-glow);
+  --color-era: var(--era);
+  --color-era-raised: var(--era-raised);
+  --color-era-line: var(--era-line);
+  --color-era-ink: var(--era-ink);
+  --color-era-muted: var(--era-muted);
 }
 
 @theme {

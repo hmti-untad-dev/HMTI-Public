@@ -38,6 +38,7 @@ export const Testimonials: CollectionConfig = {
       options: [
         { label: 'Testimoni (bagian Prestasi & Testimoni)', value: 'testimoni' },
         { label: 'Kutipan tokoh (bagian Jejak Kepemimpinan)', value: 'tokoh' },
+        { label: 'Pesan dosen pendiri (bagian Sejarah di Tentang)', value: 'dosen' },
       ],
       admin: { position: 'sidebar' },
     },

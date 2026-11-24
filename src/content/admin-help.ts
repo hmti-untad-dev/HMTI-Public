@@ -124,7 +124,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
       { label: 'Beranda: Kata mereka', href: '/' },
       { label: 'Halaman edisi kegiatan', href: '/kegiatan/i-fest/2025' },
     ],
-    notes: ['Jenis "Kutipan tokoh" tampil di bagian Jejak Kepemimpinan, bukan di Testimoni.', 'Isi tautan sumber bila kutipan diambil dari berita.'],
+    notes: ['Jenis "Kutipan tokoh" tampil di bagian Jejak Kepemimpinan, bukan di Testimoni.', 'Jenis "Pesan dosen pendiri" tampil di bagian Sejarah halaman Tentang. Kutipan yang diawali "(menyusul)" tampil sebagai pesan yang belum diisi.', 'Isi tautan sumber bila kutipan diambil dari berita.'],
   },
   researches: { summary: 'Hasil riset, temuan, dan artikel keilmuan dari Rinoya, Humas, dan Intelektual.', shownAt: [{ label: 'Riset', href: '/riset' }] },
   faqs: { summary: 'Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.', shownAt: [{ label: 'Beranda: FAQ', href: '/#faq' }] },

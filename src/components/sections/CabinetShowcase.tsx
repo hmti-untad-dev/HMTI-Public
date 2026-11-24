@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
-import type { Focus } from '@/lib/focus'
+import { type Focus, focusCrop } from '@/lib/focus'
 import { pad } from '@/lib/format'
 import { groupLayout } from '@/lib/group-photo'
 import { PixelPortrait } from '../ui/PixelPortrait'
@@ -35,6 +35,30 @@ type Props = {
   groups: ShowcaseGroup[]
 }
 
+/** Potret persegi kecil untuk daftar semua pengurus; memakai fokus foto yang sama dengan poster besar. */
+function Thumb({ m }: { m: ShowcaseMember }) {
+  if (!m.photoUrl) {
+    const initials = m.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')
+    return (
+      <span className="flex size-full items-center justify-center bg-surface-alt font-display text-2xl font-bold text-ink-muted" aria-hidden="true">
+        {initials}
+      </span>
+    )
+  }
+  const crop = m.photoSize ? focusCrop(m.photoSize.w, m.photoSize.h, 100, 100, m.poster ? null : m.focus) : null
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={m.photoUrl}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className={crop ? 'absolute max-w-none' : 'size-full object-cover object-top'}
+      style={crop ? { width: `${crop.dw}%`, height: `${crop.dh}%`, left: `${crop.dx}%`, top: `${crop.dy}%` } : undefined}
+    />
+  )
+}
+
 function instagramUrl(handle: string) {
   return handle.startsWith('http') ? handle : `https://instagram.com/${handle.replace(/^@/, '')}`
 }
@@ -47,6 +71,7 @@ function instagramUrl(handle: string) {
 export function CabinetShowcase({ orgName, year, groups }: Props) {
   const [groupKey, setGroupKey] = useState(groups[0]?.key)
   const [index, setIndex] = useState(0)
+  const top = useRef<HTMLDivElement>(null)
 
   const flat = useMemo(() => groups.flatMap((g) => g.members.map((m) => ({ ...m, groupKey: g.key }))), [groups])
   const total = flat.length
@@ -71,6 +96,12 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
     setIndex(targetGroup ? targetGroup.members.findIndex((m) => m.id === id) : 0)
   }
 
+  /** Dari daftar semua pengurus: tampilkan orangnya di poster lalu gulir ke atas. */
+  function show(id: number) {
+    pick(id)
+    top.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  }
+
   function selectGroup(key: string) {
     setGroupKey(key)
     setIndex(0)
@@ -90,6 +121,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
   return (
     <section className="bg-surface text-ink" aria-label={`Pengurus ${orgName} ${year}`}>
       <div className="mx-auto w-full max-w-site px-4 py-10 sm:px-6">
+        <div ref={top} className="scroll-mt-20" />
         <div className="flex items-center justify-between border-b border-line pb-4 font-mono text-xs uppercase tracking-[0.25em]">
           <p>
             <span className="font-bold text-ink">{orgName}</span>
@@ -102,10 +134,10 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="font-serif text-5xl leading-[0.95] sm:text-6xl">
-              The <em className="text-link">Faces</em>
+            <h2 className="font-serif text-5xl leading-[1.02] sm:text-6xl">
+              Wajah di balik
               <br />
-              Behind {orgName.split(' ')[0]}.
+              <em className="text-link">{orgName.split(' ')[0]}</em> {year}.
             </h2>
 
             {/* Poster */}
@@ -193,7 +225,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Instagram ${m.name}`}
-                          className={`mr-2 flex size-10 items-center justify-center rounded-full border ${active ? 'border-surface/60 text-surface hover:border-surface' : 'border-line text-ink hover:border-ink'}`}
+                          className={`mr-2 flex size-10 items-center justify-center border ${active ? 'border-surface/60 text-surface hover:border-surface' : 'border-line text-ink hover:border-ink'}`}
                         >
                           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -213,7 +245,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                 type="button"
                 onClick={() => step(-1)}
                 aria-label="Pengurus sebelumnya"
-                className="flex size-12 items-center justify-center rounded-full border border-line hover:border-ink"
+                className="flex size-12 items-center justify-center border border-line transition-colors hover:border-ink hover:bg-surface-alt"
               >
                 ←
               </button>
@@ -226,11 +258,50 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                 type="button"
                 onClick={() => step(1)}
                 aria-label="Pengurus berikutnya"
-                className="flex size-12 items-center justify-center rounded-full border border-line hover:border-ink"
+                className="flex size-12 items-center justify-center border border-line transition-colors hover:border-ink hover:bg-surface-alt"
               >
                 →
               </button>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-16 border-t border-line pt-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h3 className="font-display text-2xl font-bold sm:text-3xl">Semua pengurus</h3>
+            <p className="text-sm text-ink-muted">{total} orang. Pilih foto untuk menampilkannya di atas.</p>
+          </div>
+          <div className="mt-8 space-y-10">
+            {groups.map((g) => (
+              <section key={g.key} aria-label={g.title}>
+                <div className="flex items-baseline gap-3 border-b border-line pb-2">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-link">{g.title}</h4>
+                  <span className="font-mono text-xs text-ink-muted">{pad(g.members.length)}</span>
+                </div>
+                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+                  {g.members.map((m) => {
+                    const on = m.id === current.id
+                    return (
+                      <li key={m.id}>
+                        <button
+                          type="button"
+                          onClick={() => show(m.id)}
+                          aria-current={on ? 'true' : undefined}
+                          className="group block w-full text-left"
+                        >
+                          <span className={`relative block aspect-square overflow-hidden border bg-scrim transition-colors ${on ? 'border-link' : 'border-line group-hover:border-ink'}`}>
+                            <Thumb m={m} />
+                            {on && <span className="absolute left-0 top-0 bg-link px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.15em] text-surface">Tampil</span>}
+                          </span>
+                          <span className="mt-2 block text-sm font-semibold leading-snug group-hover:text-link">{m.name}</span>
+                          <span className="block text-xs text-ink-muted">{m.role}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
           </div>
         </div>
       </div>

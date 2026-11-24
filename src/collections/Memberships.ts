@@ -74,7 +74,7 @@ export const Memberships: CollectionConfig = {
         { name: 'order', type: 'number', label: 'Urutan', defaultValue: 0, admin: { width: '20%' } },
       ],
     },
-    { name: 'photoOverride', type: 'upload', relationTo: 'media', label: 'Foto khusus periode ini', admin: { description: 'Opsional. Kosongkan untuk memakai foto dari data Anggota.' } },
+    { name: 'photoOverride', type: 'upload', relationTo: 'media', label: 'Foto khusus periode ini', admin: { description: 'Isi bila foto orang ini di periode ini berbeda dari periode lain (mis. foto 2025 lain dengan 2026). Kosong: memakai foto di data Anggota, yang tampil di setiap periode tanpa foto khusus.' } },
     {
       name: 'photoFocus',
       type: 'group',
