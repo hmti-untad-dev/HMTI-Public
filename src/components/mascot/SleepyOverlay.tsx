@@ -6,7 +6,7 @@ import { CatSit, CatSleep, CatWalk, Cushion } from './Cat'
 
 type Phase = 'off' | 'arrive' | 'sniff' | 'roam' | 'look' | 'back' | 'drowsy' | 'sleepy' | 'asleep' | 'wake' | 'greet' | 'leaving'
 
-const IDLE_MS = 15_000
+const IDLE_MS = 45_000
 const EVENTS = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel', 'pointerdown'] as const
 
 /** Linimasa jalan-jalan (ms sejak muncul). Harus sama dengan keyframe cat-wander (8 detik) di globals.css. */
@@ -38,8 +38,8 @@ const MESSAGE: Partial<Record<Phase, string>> = {
 }
 
 /**
- * Easter egg: diam 15 detik, layar meredup dan Teemo berjalan-jalan sekitar 8 detik (masuk, mengendus, berbalik
- * mencari tempat, melihat bantal, kembali), lalu naik ke bantal, menguap, dan tidur berbaring menyamping (zZz). Latar halaman diburamkan.
+ * Easter egg: diam 45 detik, Teemo muncul di tepi bawah layar (halaman tidak diredupkan) dan berjalan-jalan sekitar 8 detik (masuk, mengendus, berbalik
+ * mencari tempat, melihat bantal, kembali), lalu naik ke bantal, menguap, dan tidur berbaring menyamping (zZz).
  * Aktivitas apa pun membangunkannya: kaget melompat (!), menyapa dengan mata senang, lalu pergi.
  * Tidak muncul saat tab tersembunyi atau ada audio (mis. Mars) yang diputar.
  * Dengan gerak dikurangi, ia langsung muncul dalam keadaan tidur tanpa animasi dan hilang seketika saat bangun.
@@ -122,7 +122,7 @@ export function SleepyOverlay() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[90] flex items-center justify-center bg-surface/40 backdrop-blur-md transition-opacity duration-500 ${
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex items-end justify-center transition-opacity duration-500 ${
         phase === 'leaving' ? 'opacity-0' : 'cat-overlay-in opacity-100'
       } ${waking ? 'pointer-events-none' : ''}`}
     >

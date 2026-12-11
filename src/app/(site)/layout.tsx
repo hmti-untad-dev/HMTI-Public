@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import { headers } from 'next/headers'
 import type { ReactNode } from 'react'
 
@@ -7,11 +8,9 @@ import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { BootScreen } from '@/components/boot/BootScreen'
 import { TransitionPage } from '@/components/page-transition/page-transition'
-import { HeatTrail } from '@/components/layout/HeatTrail'
 import { Interactions } from '@/components/layout/Interactions'
 import { PixelTransition } from '@/components/layout/PixelTransition'
 import { SelectionChip } from '@/components/layout/SelectionChip'
-import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { SleepyOverlay } from '@/components/mascot/SleepyOverlay'
 import { BackToTop } from '@/components/ui/BackToTop'
 import { isCursor } from '@/lib/cursors'
@@ -21,15 +20,20 @@ import { getNavData, getSiteSettings } from '@/lib/data'
 // Ganti ke ISR + revalidasi dari hook Payload bila trafik menuntut.
 export const dynamic = 'force-dynamic'
 
+// Huruf situs, di-host sendiri oleh next/font saat build. Plus Jakarta Sans (Tokotype, Indonesia) untuk judul dan isi;
+// IBM Plex Mono hanya untuk angka, kode, dan data. Dipasang sebagai variabel CSS, dipakai token --font-sans/--font-mono.
+const sans = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], style: ['normal', 'italic'], display: 'swap', variable: '--font-jakarta' })
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap', variable: '--font-plex-mono' })
+
 // Dijalankan sebelum paint: pakai pilihan tersimpan, jika tidak ada ikuti pengaturan sistem.
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})()`
 
-// Tirai pembuka (4 detik, bisa dilewati dengan klik) tampil di setiap muat penuh halaman (buka tab, refresh), tidak saat pindah halaman
-// lewat menu (layout tidak dimuat ulang). Tidak tampil bila pengguna memilih gerak dikurangi.
+// Tirai pembuka (2 detik, bisa dilewati dengan klik) hanya di beranda dan sekali per sesi browser (sessionStorage.hmtiBooted,
+// diisi BootScreen). Tautan langsung ke halaman lain (mis. /kontak dari Instagram) langsung terbuka. Tidak tampil bila gerak dikurangi.
 // data-intro dipakai CSS untuk menunda animasi masuk dan tidak pernah berubah; data-boot berubah ke "done" oleh BootScreen.
 // Klik/ketuk/tombol/gulir sebelum React selesai hidrasi juga melewati tirai: ditandai html[data-boot-skip] (CSS langsung
 // memudarkan tirai), lalu BootScreen menyelesaikannya saat terpasang.
-const bootScript = `(function(){var d=document.documentElement;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.boot='skip';return}d.dataset.boot='running';d.dataset.intro='boot';var ev=['pointerdown','keydown','wheel','touchstart'];var s=function(){d.dataset.bootSkip='1';ev.forEach(function(e){removeEventListener(e,s,true)})};ev.forEach(function(e){addEventListener(e,s,{capture:true,passive:true})})}catch(e){d.dataset.boot='skip'}})()`
+const bootScript = `(function(){var d=document.documentElement;try{if(location.pathname!=='/'||sessionStorage.getItem('hmtiBooted')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.boot='skip';return}d.dataset.boot='running';d.dataset.intro='boot';var ev=['pointerdown','keydown','wheel','touchstart'];var s=function(){d.dataset.bootSkip='1';ev.forEach(function(e){removeEventListener(e,s,true)})};ev.forEach(function(e){addEventListener(e,s,{capture:true,passive:true})})}catch(e){d.dataset.boot='skip'}})()`
 
 const envUrl = process.env.NEXT_PUBLIC_SITE_URL
 
@@ -67,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const [settings, nav] = await Promise.all([getSiteSettings(), getNavData()])
   return (
-    <html lang="id" data-scroll-behavior="smooth" data-cursor={isCursor(settings.cursor) && settings.cursor !== 'bawaan' ? settings.cursor : undefined} suppressHydrationWarning>
+    <html lang="id" className={`${sans.variable} ${mono.variable}`} data-scroll-behavior="smooth" data-cursor={isCursor(settings.cursor) && settings.cursor !== 'bawaan' ? settings.cursor : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
@@ -78,9 +82,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             Semua tautan internal memakai AppLink -> TransitionLink. */}
         <PixelTransition>
           <div className="scroll-progress" aria-hidden="true" />
-          <SmoothScroll />
           <Interactions />
-          <HeatTrail />
           <SelectionChip />
           <Navbar orgName={settings.orgName || 'HMTI'} departments={nav.departments} archivedYears={nav.archivedYears} />
           <main className="flex-1">

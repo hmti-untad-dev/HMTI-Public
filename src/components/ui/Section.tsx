@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 
 import { Button } from './Button'
 import { Container } from './Container'
-import { DecodeText } from './DecodeText'
 import { Reveal } from './Reveal'
 
 type Props = {
@@ -24,12 +23,10 @@ export function Section({ id, eyebrow, title, action, tone = 'default', children
           <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               {eyebrow && (
-                <p className="text-xs font-semibold uppercase tracking-widest text-link">
-                  <DecodeText text={eyebrow} />
-                </p>
+                <p className="mb-1 text-sm font-semibold text-link">{eyebrow}</p>
               )}
               {title && (
-                <h2 className="font-display text-2xl font-bold sm:text-3xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                   <span className="mask-line">
                     <span>{title}</span>
                   </span>

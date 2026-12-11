@@ -154,6 +154,17 @@ export async function getEditions(programId: number) {
   return docs
 }
 
+/**
+ * Isian contoh/belum lengkap dari CMS tidak ditampilkan di situs publik (tetap ada di admin untuk dilengkapi):
+ * teks diawali "(contoh)" / "(menyusul)", nama "Nama menyusul", atau judul berisi kata "Contoh".
+ */
+const PENDING = /^\s*\((contoh|menyusul)\)/i
+const isPendingQuote = (t: { quote?: string | null; authorName?: string | null }) =>
+  PENDING.test(t.quote ?? '') || /^nama menyusul$/i.test((t.authorName ?? '').trim())
+const isPendingTitle = (title?: string | null) => /\bcontoh\b/i.test(title ?? '')
+/** Judul/keterangan bertanda "(contoh)" di mana pun, mis. "I-Fest hari pertama (contoh)". */
+const SAMPLE_MARK = '(contoh)'
+
 export const getAchievements = cache(async (opts: { featured?: boolean } = {}) => {
   const payload = await getClient()
   const { docs } = await payload.find({
@@ -163,27 +174,27 @@ export const getAchievements = cache(async (opts: { featured?: boolean } = {}) =
     limit: 20,
     depth: 1,
   })
-  return docs
+  return docs.filter((a) => !isPendingTitle(a.title))
 })
 
 export const getTestimonials = cache(async () => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { not_in: ['tokoh', 'dosen'] } }, sort: 'order', limit: 12, depth: 2 })
-  return docs
+  return docs.filter((t) => !isPendingQuote(t))
 })
 
 /** Kutipan tokoh (pendiri, Ketua Umum pertama, Kaprodi) untuk bagian Jejak Kepemimpinan. */
 export const getQuotes = cache(async () => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'tokoh' } }, sort: 'order', limit: 10, depth: 1 })
-  return docs
+  return docs.filter((t) => !isPendingQuote(t))
 })
 
 /** Pesan perwakilan dosen pendiri untuk bagian Sejarah di /tentang (Testimoni berjenis "dosen"). */
 export const getFounderMessages = cache(async () => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'dosen' } }, sort: 'order', limit: 8, depth: 1 })
-  return docs
+  return docs.filter((t) => !isPendingQuote(t))
 })
 
 export type Chair = { id: number; name: string; year: number; cabinetName: string | null; photo: Media | null; focus: Focus | null; poster: boolean; current: boolean }
@@ -255,7 +266,7 @@ export async function getBestPhotos(year?: number) {
     limit: 100,
     depth: 1,
   })
-  return docs
+  return docs.filter((p) => !(p.caption ?? '').toLowerCase().includes(SAMPLE_MARK))
 }
 
 export async function getAlbum(slug: string) {
@@ -287,7 +298,7 @@ export async function getEditionQuotes(editionIds: number[]) {
   if (editionIds.length === 0) return []
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'testimonials', where: { edition: { in: editionIds } }, sort: 'order', limit: 24, depth: 0 })
-  return docs
+  return docs.filter((t) => !isPendingQuote(t))
 }
 
 /** Mitra, sponsor, dan media partner sebuah edisi, urut sesuai isian. */
@@ -350,7 +361,12 @@ export async function getResearches(opts: { department?: string; limit?: number;
     collection: 'researches',
     // Local API melewati access control: draft harus disaring manual.
     where: {
-      and: [{ _status: { equals: 'published' } }, ...(opts.department ? [{ 'department.slug': { equals: opts.department } }] : [])],
+      // Tulisan contoh (judul bertanda "(contoh)") tidak diterbitkan ke publik; disaring di query agar paginasi tetap benar.
+      and: [
+        { _status: { equals: 'published' } },
+        { title: { not_like: `%${SAMPLE_MARK}%` } },
+        ...(opts.department ? [{ 'department.slug': { equals: opts.department } }] : []),
+      ],
     },
     sort: '-publishedAt',
     limit: opts.limit ?? 12,
@@ -361,6 +377,6 @@ export async function getResearches(opts: { department?: string; limit?: number;
 
 export async function getResearch(slug: string) {
   const payload = await getClient()
-  const { docs } = await payload.find({ collection: 'researches', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1, depth: 1 })
+  const { docs } = await payload.find({ collection: 'researches', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, { title: { not_like: `%${SAMPLE_MARK}%` } }] }, limit: 1, depth: 1 })
   return docs[0] ?? null
 }

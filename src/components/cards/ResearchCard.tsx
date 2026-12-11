@@ -10,11 +10,11 @@ export const KIND_LABEL: Record<Research['kind'], string> = { riset: 'Hasil rise
 export function ResearchCard({ item }: { item: Research }) {
   const dept = typeof item.department === 'object' ? item.department : null
   return (
-    <Link href={`/riset/${item.slug}`} className="group block" data-tilt>
+    <Link href={`/riset/${item.slug}`} className="group block">
       <div className="cv-frame">
         <Img media={mediaOf(item.cover)} label={item.title} placeholder={KIND_LABEL[item.kind] ?? 'Riset'} className="aspect-video w-full" />
       </div>
-      <p className="mt-3 font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted">
+      <p className="mt-3 text-xs font-semibold text-ink-muted">
         {[KIND_LABEL[item.kind], dept?.name, item.publishedAt && formatDate(item.publishedAt)].filter(Boolean).join(' · ')}
       </p>
       <h3 className="font-display text-lg font-semibold group-hover:text-link">{item.title}</h3>

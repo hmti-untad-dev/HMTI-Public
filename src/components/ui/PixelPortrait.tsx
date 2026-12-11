@@ -8,7 +8,7 @@ type Props = {
   /** URL foto. Kosong: potret dibuat dari inisial nama (siluet ASCII) sampai foto asli diunggah. */
   src: string | null
   name: string
-  /** Label gaya computer vision di pojok, mis. "ID_03". */
+  /** Label kecil di pojok foto, mis. "Ketua 2026". Kosongkan untuk foto polos. */
   tag?: string
   /** Ganti nilainya untuk memutar ulang efek "resolve" (mis. saat orang yang ditampilkan berganti). */
   replayKey?: string | number
@@ -259,19 +259,15 @@ export function PixelPortrait({ src, name, tag, replayKey, focus, pinned = false
       onPointerLeave={() => setHover(false)}
     >
       <canvas ref={canvasRef} aria-hidden="true" className="size-full" />
-      {/* Lapisan "computer vision": siku bidik, bidik silang, label. Dekoratif. */}
+      {/* Lapisan dekoratif: siku bidik di keempat sudut dan label opsional (tanpa tanda + di tengah). */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <span className={`${bracket} left-2.5 top-2.5 border-l border-t`} />
         <span className={`${bracket} right-2.5 top-2.5 border-r border-t`} />
         <span className={`${bracket} bottom-2.5 left-2.5 border-b border-l`} />
         <span className={`${bracket} bottom-2.5 right-2.5 border-b border-r`} />
-        <span className="absolute left-1/2 top-[38%] size-4 -translate-x-1/2 -translate-y-1/2">
-          <span className="absolute left-1/2 top-0 h-full w-px bg-white/50" />
-          <span className="absolute left-0 top-1/2 h-px w-full bg-white/50" />
-        </span>
         {tag && (
-          <span className="absolute left-4 top-4 bg-scrim/75 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-white">
-            {tag} · {mode}
+          <span className="absolute left-4 top-4 bg-scrim/75 px-1.5 py-0.5 text-xs font-semibold text-white">
+            {tag}
           </span>
         )}
       </div>

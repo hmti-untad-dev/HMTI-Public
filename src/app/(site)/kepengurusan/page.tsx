@@ -61,7 +61,7 @@ export default async function CabinetPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader eyebrow="Kepengurusan" title={`Pengurus ${settings.orgName || 'HMTI UNTAD'}`} facts={facts}>
+      <PageHeader title={`Pengurus ${settings.orgName || 'HMTI UNTAD'}`} facts={facts}>
         <p>Orang-orang yang menjalankan himpunan pada tiap periode. Pilih kelompok atau departemen untuk melihat anggotanya.</p>
         <YearSelector
           className="mt-5"

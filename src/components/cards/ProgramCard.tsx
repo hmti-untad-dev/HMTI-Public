@@ -7,7 +7,7 @@ import { Img } from '../ui/Img'
 export function ProgramCard({ program }: { program: Program }) {
   const department = typeof program.department === 'object' ? program.department : null
   return (
-    <Link href={`/kegiatan/${program.slug}`} className="group block" data-tilt>
+    <Link href={`/kegiatan/${program.slug}`} className="group block">
       <div className="cv-frame">
         <Img media={mediaOf(program.cover)} label={program.name} className="aspect-[3/4] w-full" />
       </div>

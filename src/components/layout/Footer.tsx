@@ -9,7 +9,7 @@ import { SocialIcon } from '../ui/SocialIcon'
 import { AsciiWordmark } from './AsciiWordmark'
 import { ThemeSwitch } from './ThemeSwitch'
 
-const colTitle = 'mb-4 font-mono text-[0.72rem] uppercase tracking-[0.18em] text-ink-muted'
+const colTitle = 'mb-4 text-xs font-semibold text-ink-muted'
 const link = 'link-slide inline-block py-1.5 text-sm text-ink transition-colors hover:text-link'
 
 export function Footer({ settings }: { settings: SiteSetting }) {

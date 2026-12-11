@@ -122,7 +122,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
     <section className="bg-surface text-ink" aria-label={`Pengurus ${orgName} ${year}`}>
       <div className="mx-auto w-full max-w-site px-4 py-10 sm:px-6">
         <div ref={top} className="scroll-mt-20" />
-        <div className="flex items-center justify-between border-b border-line pb-4 font-mono text-xs uppercase tracking-[0.25em]">
+        <div className="flex items-center justify-between border-b border-line pb-4 text-sm font-semibold">
           <p>
             <span className="font-bold text-ink">{orgName}</span>
             <span className="ml-3 text-ink-muted">— Pengurus Kabinet {year}</span>
@@ -134,7 +134,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="font-serif text-5xl leading-[1.02] sm:text-6xl">
+            <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
               Wajah di balik
               <br />
               <em className="text-link">{orgName.split(' ')[0]}</em> {year}.
@@ -156,7 +156,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                   <p className="pointer-events-none absolute left-9 top-8 font-mono text-xs tracking-widest text-white/85">
                     <span className="text-lg">/ {pad(globalIndex)}</span>
                   </p>
-                  <p className="pointer-events-none absolute right-9 top-8 max-w-[60%] bg-scrim/70 px-3 py-1.5 font-mono text-xs uppercase tracking-[0.25em] text-white">
+                  <p className="pointer-events-none absolute right-9 top-8 max-w-[60%] bg-scrim/70 px-3 py-1.5 text-sm font-semibold text-white">
                     {shared ? (
                       <>
                         Foto bersama<span className="hidden sm:inline"> · {shared.spots.length} orang</span>
@@ -166,8 +166,8 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                     )}
                   </p>
                   <figcaption className="pointer-events-none absolute inset-x-9 bottom-8">
-                    <p className="font-serif text-4xl italic leading-none text-white sm:text-5xl">{current.name}</p>
-                    <p className="mt-2 font-mono text-xs uppercase tracking-[0.25em] text-white/75">{group.title}</p>
+                    <p className="font-display text-4xl font-bold leading-none tracking-tight text-white sm:text-5xl">{current.name}</p>
+                    <p className="mt-2 text-sm font-semibold text-white/75">{group.title}</p>
                   </figcaption>
                 </>
               )}
@@ -183,7 +183,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                   role="tab"
                   aria-selected={g.key === group.key}
                   onClick={() => selectGroup(g.key)}
-                  className={`border px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+                  className={`border px-4 py-2 text-sm font-semibold transition-colors ${
                     g.key === group.key
                       ? 'border-ink bg-ink text-surface'
                       : 'border-line text-ink hover:border-night-muted'
@@ -195,8 +195,8 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
             </div>
 
             <div className="mt-6 border-t border-line pt-6">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink-muted">{group.label}</p>
-              <h3 className="mt-2 font-serif text-3xl italic">{group.title}</h3>
+              <p className="text-sm font-semibold text-ink-muted">{group.label}</p>
+              <h3 className="mt-2 font-display text-3xl font-bold tracking-tight">{group.title}</h3>
               <p className="mt-1 text-sm text-ink-muted">{members.length} pengurus</p>
             </div>
 
@@ -212,12 +212,12 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                         aria-current={active ? 'true' : undefined}
                         className="flex flex-1 items-center gap-6 px-3 py-4 text-left"
                       >
-                        <span className={`w-8 font-serif text-lg italic ${active ? 'text-surface' : 'text-ink-muted'}`}>{pad(i + 1)}</span>
+                        <span className={`w-8 font-mono text-sm tabular-nums ${active ? 'text-surface' : 'text-ink-muted'}`}>{pad(i + 1)}</span>
                         <span className="flex-1">
                           <span className={`block text-lg ${active ? 'font-semibold text-surface' : 'text-ink'}`}>{m.name}</span>
                           <span className={`block text-sm ${active ? 'text-surface/80' : 'text-ink-muted'}`}>{m.role}</span>
                         </span>
-                        {active && <span className="hidden font-mono text-[0.65rem] uppercase tracking-[0.2em] text-surface/80 sm:block">Sedang tampil</span>}
+                        {active && <span className="hidden text-xs font-semibold text-surface/80 sm:block">Sedang tampil</span>}
                       </button>
                       {m.instagram && (
                         <a
@@ -275,7 +275,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
             {groups.map((g) => (
               <section key={g.key} aria-label={g.title}>
                 <div className="flex items-baseline gap-3 border-b border-line pb-2">
-                  <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-link">{g.title}</h4>
+                  <h4 className="text-sm font-semibold text-link">{g.title}</h4>
                   <span className="font-mono text-xs text-ink-muted">{pad(g.members.length)}</span>
                 </div>
                 <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
@@ -291,7 +291,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
                         >
                           <span className={`relative block aspect-square overflow-hidden border bg-scrim transition-colors ${on ? 'border-link' : 'border-line group-hover:border-ink'}`}>
                             <Thumb m={m} />
-                            {on && <span className="absolute left-0 top-0 bg-link px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.15em] text-surface">Tampil</span>}
+                            {on && <span className="absolute left-0 top-0 bg-link px-1.5 py-0.5 text-xs font-semibold text-surface">Tampil</span>}
                           </span>
                           <span className="mt-2 block text-sm font-semibold leading-snug group-hover:text-link">{m.name}</span>
                           <span className="block text-xs text-ink-muted">{m.role}</span>

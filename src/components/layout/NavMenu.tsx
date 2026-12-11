@@ -1,6 +1,7 @@
 'use client'
 
 import Link from '@/components/ui/AppLink'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import type { NavGroup } from '@/lib/nav'
@@ -14,6 +15,12 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
   const [open, setOpen] = useState<number | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const root = useRef<HTMLElement>(null)
+  const pathname = usePathname()
+  // Grup aktif: halaman saat ini berada di bawah href grup atau salah satu itemnya (mis. /berita di bawah Kegiatan).
+  const isActive = (g: NavGroup) =>
+    [g.href, ...(g.items ?? []).filter((it) => !it.external).map((it) => it.href.split(/[?#]/)[0])].some(
+      (h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`)),
+    )
 
   const hold = (i: number) => {
     window.clearTimeout(timer.current)
@@ -47,6 +54,7 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
       {groups.map((g, i) => {
         const hasMenu = Boolean(g.items && g.items.length > 1)
         const isOpen = open === i
+        const active = isActive(g)
         const wide = (g.items?.length ?? 0) > 7
         return (
           <div
@@ -63,9 +71,10 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
               aria-haspopup={hasMenu ? 'menu' : undefined}
               aria-expanded={hasMenu ? isOpen : undefined}
               data-open={isOpen}
+              aria-current={active ? 'page' : undefined}
               onFocus={() => hasMenu && hold(i)}
               onClick={() => setOpen(null)}
-              className="dither inline-flex items-center px-4 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-ink-muted hover:text-ink aria-expanded:text-ink"
+              className="dither relative inline-flex items-center px-4 text-sm font-semibold text-ink-muted hover:text-ink aria-expanded:text-ink aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-link"
             >
               <Dissolve w={cellWidth(g.label)} />
               <Roll>{g.label}</Roll>

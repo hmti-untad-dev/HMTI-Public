@@ -1,10 +1,10 @@
 import type { CabinetMember } from '@/lib/data'
-import { pad, roleLabel } from '@/lib/format'
+import { roleLabel } from '@/lib/format'
 import { PixelPortrait } from '../ui/PixelPortrait'
 
 type Props = {
   member: CabinetMember
-  /** Penomoran editorial "Vol. n / total". Kosongkan untuk kartu polos. */
+  /** Urutan kartu (tidak lagi ditampilkan; dipertahankan agar pemanggil tidak berubah). */
   index?: number
   total?: number
   className?: string
@@ -21,15 +21,9 @@ export function PersonCard({ member, index, total, className = '', compact = fal
           src={member.photo?.sizes?.card?.url ?? member.photo?.url ?? null}
           name={member.person.name}
           focus={member.focus}
-          tag={index !== undefined ? `ID_${pad(index)}` : 'ID'}
         />
       </div>
       <figcaption className="mt-3">
-        {index !== undefined && total !== undefined && (
-          <p className="font-mono text-[0.7rem] tracking-widest text-ink-muted">
-            VOL. {pad(index)} / {pad(total)}
-          </p>
-        )}
         <p className={`font-display font-semibold leading-tight ${compact ? 'text-sm' : ''}`}>{member.person.name}</p>
         <p className={`${compact ? 'text-xs' : 'text-sm'} text-ink-muted`}>{roleLabel(member.position, member.department?.name)}</p>
       </figcaption>

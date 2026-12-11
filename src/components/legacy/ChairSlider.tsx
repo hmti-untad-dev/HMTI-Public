@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import type { Focus } from '@/lib/focus'
 import { PixelPortrait } from '../ui/PixelPortrait'
 
-export type ChairCard = { id: number; name: string; year: number; cabinetName: string | null; photoUrl: string | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
+export type ChairCard = { id: number; name: string; year: number; yearLabel?: string; cabinetName: string | null; photoUrl: string | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
 
 /**
  * Slider para Ketua Umum dari periode ke periode. Gulir-geser native (scroll-snap) supaya mulus di HP dan ringan,
@@ -44,21 +44,20 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
             <figure data-tilt={c.empty ? undefined : true}>
               {c.empty ? (
                 <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 border border-dashed border-line bg-surface-raised text-ink-muted">
-                  <span className="font-mono text-3xl">?</span>
-                  <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em]">foto menyusul</span>
+                  <span className="px-3 text-center text-sm font-semibold">Sedang dihimpun</span>
                 </div>
               ) : (
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-scrim">
-                  <PixelPortrait src={c.photoUrl} name={c.name} focus={c.focus} tag={`KETUA_${c.year}`} />
+                  <PixelPortrait src={c.photoUrl} name={c.name} focus={c.focus} />
                   {c.current && (
-                    <span className="absolute bottom-2 right-2 bg-link px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-surface">Saat ini</span>
+                    <span className="absolute bottom-2 right-2 bg-link px-2 py-0.5 text-xs font-semibold text-surface">Saat ini</span>
                   )}
                 </div>
               )}
               <figcaption className="mt-2.5">
-                <p className="font-mono text-xl font-bold tracking-tight text-link">{c.year}</p>
+                <p className="font-mono text-xl font-bold tabular-nums tracking-tight text-link">{c.yearLabel ?? c.year}</p>
                 <p className={`text-sm font-semibold leading-tight ${c.empty ? 'text-ink-muted' : ''}`}>{c.name}</p>
-                <p className="text-xs text-ink-muted">Ketua Umum{c.cabinetName ? ` · ${c.cabinetName}` : ''}</p>
+                {!c.empty && <p className="text-xs text-ink-muted">Ketua Umum{c.cabinetName ? ` · ${c.cabinetName}` : ''}</p>}
               </figcaption>
             </figure>
           </li>

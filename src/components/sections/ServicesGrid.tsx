@@ -9,7 +9,8 @@ const GROUPS = [
 ] as const
 
 /** Daftar layanan per kelompok. Urutan kelompok sama di Beranda dan halaman Layanan (konsisten). */
-export function ServicesGrid({ services }: { services: Service[] }) {
+/** `compact` (beranda): nama layanan saja, ringkasan tampil di halaman Layanan. */
+export function ServicesGrid({ services, compact = false }: { services: Service[]; compact?: boolean }) {
   if (services.length === 0) return <Empty>Layanan belum diisi.</Empty>
   return (
     <div className="grid gap-8 md:grid-cols-2">
@@ -26,7 +27,7 @@ export function ServicesGrid({ services }: { services: Service[] }) {
                     className="block rounded-control border border-line px-4 py-3 text-sm hover:border-brand hover:bg-brand-soft/40"
                   >
                     <span className="font-medium">{s.name}</span>
-                    {s.summary && <span className="mt-0.5 block text-xs text-ink-muted">{s.summary}</span>}
+                    {s.summary && !compact && <span className="mt-0.5 block text-xs text-ink-muted">{s.summary}</span>}
                   </Link>
                 </li>
               ))}

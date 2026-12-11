@@ -14,7 +14,7 @@ export function YearSelector({ years, current, hrefFor, label = 'Periode', class
   if (years.length === 0) return null
   return (
     <nav aria-label={label} className={`flex flex-wrap items-center gap-3 ${className}`}>
-      <span className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-ink-muted">{label}</span>
+      <span className="text-xs font-semibold text-ink-muted">{label}</span>
       <span className="flex flex-wrap">
       {years.map((year) => (
         <Link

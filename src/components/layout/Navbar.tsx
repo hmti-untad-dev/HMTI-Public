@@ -2,6 +2,7 @@ import Link from '@/components/ui/AppLink'
 
 import { NAV_GROUPS, type NavGroup } from '@/lib/nav'
 import { Container } from '../ui/Container'
+import { Button } from '../ui/Button'
 import { BrandLink } from './BrandLink'
 import { Dissolve, Roll } from './Dissolve'
 import { NavMenu } from './NavMenu'
@@ -23,7 +24,8 @@ function buildGroups({ departments, archivedYears }: Pick<Props, 'departments' |
           items: [
             ...(g.items ?? []),
             ...departments.map((d) => ({ href: `/kepengurusan/${d.slug}`, label: d.name })),
-            ...archivedYears.map((y) => ({ href: `/kepengurusan?periode=${y}`, label: `Arsip periode ${y}` })),
+            // Satu tautan saja untuk arsip; tahun lain dipilih lewat pemilih periode di halaman Kepengurusan.
+            ...(archivedYears.length ? [{ href: `/kepengurusan?periode=${archivedYears[0]}`, label: 'Periode sebelumnya' }] : []),
           ],
         },
   )
@@ -40,33 +42,41 @@ export function Navbar({ orgName, departments, archivedYears }: Props) {
         <NavMenu groups={groups} />
 
         <div className="flex items-stretch divide-x divide-line border-x border-line">
+          {/* Ajakan utama situs: satu tombol terisi, selalu terlihat di layar lebar. */}
+          <div className="hidden items-center px-3 sm:flex">
+            <Button href="/layanan">Ajukan layanan</Button>
+          </div>
           <ThemeToggle />
           {/* Tidak ada tombol login: admin dibuka langsung lewat /admin. */}
-          <details className="group relative lg:hidden">
+          <details className="group lg:hidden">
             <summary className="dither flex h-16 cursor-pointer list-none items-center px-3 text-sm min-[400px]:px-4">
               <Dissolve w={66} />
               Menu
             </summary>
+            {/* Panel selebar layar di bawah navbar; target sentuh minimal 44 px. */}
             <nav
               aria-label="Menu utama (mobile)"
-              className="absolute right-0 top-full max-h-[75dvh] w-72 overflow-y-auto border border-line bg-surface-raised p-2 shadow-xl"
+              className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-surface-raised px-4 pb-6 pt-2 shadow-xl"
             >
-              <Link href="/" className="block px-3 py-2.5 text-sm hover:bg-brand-soft/50">
+              <Button href="/layanan" className="mb-2 mt-2 flex w-full py-3 text-base">
+                Ajukan layanan
+              </Button>
+              <Link href="/" className="flex min-h-11 items-center px-3 text-base font-semibold hover:bg-brand-soft/50">
                 Beranda
               </Link>
               {groups.map((g) => (
                 <div key={g.label} className="mt-1 border-t border-line pt-1">
-                  <Link href={g.href} className="block px-3 py-2.5 text-sm font-medium hover:bg-brand-soft/50">
+                  <Link href={g.href} className="flex min-h-11 items-center px-3 text-base font-semibold hover:bg-brand-soft/50">
                     {g.label}
                   </Link>
                   {g.items && g.items.length > 1 && (
-                    <ul className="mb-1 ml-3 border-l border-line pl-2">
+                    <ul className="mb-2 ml-3 grid border-l border-line pl-2 sm:grid-cols-2">
                       {g.items.map((item) => (
                         <li key={item.href + item.label}>
                           <Link
                             href={item.href}
                             {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                            className="block px-3 py-2 text-sm text-ink-muted hover:bg-brand-soft/50 hover:text-ink"
+                            className="flex min-h-11 items-center px-3 text-sm text-ink-muted hover:bg-brand-soft/50 hover:text-ink"
                           >
                             {item.label}
                             {item.external && ' ↗'}

@@ -7,6 +7,7 @@ import { Empty } from '@/components/ui/Empty'
 import { Img } from '@/components/ui/Img'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ActivitySection } from '@/components/sections/ActivitySections'
+import { ProofSection } from '@/components/sections/ProofSection'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { getPrograms, mediaOf, resolvePeriod } from '@/lib/data'
 
@@ -20,7 +21,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader eyebrow="Program kerja" title="Kegiatan">
+      <PageHeader title="Kegiatan">
         Seluruh program kerja himpunan beserta edisi tiap tahunnya.
       </PageHeader>
       <Container className="space-y-12 py-12">
@@ -67,6 +68,8 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
           tone="alt"
         />
       </div>
+      {/* Prestasi dan testimoni versi lengkap (di beranda versi ringkas). */}
+      <ProofSection tone="default" />
     </>
   )
 }

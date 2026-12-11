@@ -11,22 +11,28 @@ import { ServicesPreview } from '@/components/sections/ServicesPreview'
 import { TeamPreview } from '@/components/sections/TeamPreview'
 import { getActivePeriod } from '@/lib/data'
 
-/** Urutan section = urutan wireframe Main. Pindah/hapus baris untuk mengubah susunan beranda. */
+/**
+ * Beranda bercerita: siapa kami → apa yang kami kerjakan → bagaimana terlibat. Tiap bagian versi ringkas dengan
+ * tautan "Lihat semua"; versi lengkapnya ada di halaman tujuan (Jejak di /tentang, Prestasi di /kegiatan, FAQ di
+ * /layanan). Latar selang-seling hanya pada tiga bab (Kegiatan, Jejak, Layanan & bantuan) agar ritmenya tidak monoton.
+ */
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ tahun?: string; periode?: string }> }) {
   const [period, { tahun, periode }] = await Promise.all([getActivePeriod(), searchParams])
   return (
     <>
       <Hero />
       <AboutPreview />
-      <LegacySection tone="alt" />
       <TeamPreview periode={periode} />
+      {/* Bab "Kegiatan": program unggulan lalu denyut kegiatan, satu latar. */}
       <ProgramsPreview />
-      <ActivitySection period={period} year={Number(tahun) || undefined} hrefFor={(y) => `/?tahun=${y}${periode ? `&periode=${periode}` : ''}#denyut`} />
-      <ProofSection />
+      <ActivitySection period={period} year={Number(tahun) || undefined} hrefFor={(y) => `/?tahun=${y}${periode ? `&periode=${periode}` : ''}#denyut`} tone="alt" />
+      <ProofSection tone="default" compact />
       <NewsPreview />
+      <LegacySection tone="alt" />
       <GalleryPreview />
+      {/* Bab penutup "Layanan & bantuan": layanan lalu 3 pertanyaan teratas, mengarah ke tombol Ajukan layanan. */}
       <ServicesPreview />
-      <FaqSection />
+      <FaqSection limit={3} />
     </>
   )
 }

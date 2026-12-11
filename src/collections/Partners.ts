@@ -5,7 +5,7 @@ export const Partners: CollectionConfig = {
   slug: 'partners',
   typescript: { interface: 'Partner' },
   labels: { singular: 'Mitra', plural: 'Mitra' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'role', 'editions'], group: 'Konten' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'role', 'contact', 'editions'], group: 'Konten' },
   access: {
     read: anyone,
     create: hasRole('humas', 'bisnis'),
@@ -16,6 +16,14 @@ export const Partners: CollectionConfig = {
     { name: 'name', type: 'text', label: 'Nama', required: true },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo' },
     { name: 'url', type: 'text', label: 'Situs' },
+    {
+      name: 'contact',
+      type: 'text',
+      label: 'Kontak',
+      // Kontak internal untuk pengurus; tidak ikut ke API publik.
+      access: { read: ({ req }) => Boolean(req.user) },
+      admin: { description: 'Tempel link Instagram atau WhatsApp, mis. https://instagram.com/nama atau https://wa.me/628xx. Hanya terlihat di admin.' },
+    },
     {
       name: 'role',
       type: 'select',

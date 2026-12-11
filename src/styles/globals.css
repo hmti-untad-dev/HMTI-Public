@@ -9,7 +9,19 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
   }
   :focus-visible {
     outline: 2px solid var(--link);
@@ -485,18 +497,13 @@
 
 /* ---------- Layar boot (pasangan: components/boot/BootScreen.tsx) ---------- */
 /*
- * Tirai 4 detik, digerakkan CSS sejak paint pertama (tidak menunggu JS/hydration). Tampil pada setiap muat penuh
- * halaman: skrip <head> di layout memberi html[data-intro='boot']. Tanpa itu, tidak dirender sama sekali.
- * Linimasa: 0-0,9 dtk lambang tersusun dari piksel; 0,35/1,05/1,75/2,45 dtk empat baris log terketik; 0,2-3,2 dtk
- * persentase dan bilah naik tidak rata; sel berkedip biru selama memuat; 3,3 dtk inti memudar; 3,4-3,9 dtk tirai
- * larut per sel; 4 dtk hilang total. Klik/ketuk/gulir: .is-skip memudarkan semuanya 0,22 dtk.
+ * Tirai 2 detik, digerakkan CSS sejak paint pertama (tidak menunggu JS/hydration). Hanya di beranda, sekali per
+ * sesi: skrip <head> di layout memberi html[data-intro='boot']. Tanpa itu, tidak dirender sama sekali.
+ * Linimasa: 0-0,55 dtk lambang tersusun dari piksel; 0,2/0,55/0,9 dtk tiga baris terketik; 0,1-1,5 dtk bilah
+ * berjalan; 1,5 dtk inti memudar; 1,6-1,95 dtk tirai larut per sel; 2 dtk hilang total. Klik/ketuk/gulir: .is-skip
+ * memudarkan semuanya 0,22 dtk.
  * Konsol selalu gelap di kedua tema, jadi warnanya ditulis di sini, bukan dari token tema.
  */
-@property --boot-p {
-  syntax: '<integer>';
-  initial-value: 0;
-  inherits: false;
-}
 .boot {
   --boot-bg: #0a0c11;
   --boot-ink: #d7dcec;
@@ -514,7 +521,7 @@ html[data-intro='boot'] .boot {
   cursor: pointer;
   font-family: var(--font-mono);
   color: var(--boot-ink);
-  animation: boot-end 0s linear 4.05s forwards;
+  animation: boot-end 0s linear 2.05s forwards;
 }
 /* Spesifisitas setara dan letaknya setelah html[data-intro='boot'] .boot, jadi animasinya menang. */
 html[data-boot-skip] .boot,
@@ -542,8 +549,8 @@ html .boot.is-skip {
 /* Sebagian kecil sel berkedip biru selama memuat, seperti piksel layar yang menyala. */
 .boot-cells i.tw {
   animation:
-    boot-twinkle 1.4s steps(1, end) calc(var(--t) * 1.4s) 2,
-    boot-fade 0.16s linear calc(3.4s + var(--t) * 0.45s) forwards;
+    boot-twinkle 0.7s steps(1, end) calc(var(--t) * 0.7s) 2,
+    boot-fade 0.16s linear calc(1.6s + var(--t) * 0.35s) forwards;
 }
 .boot-core {
   position: absolute;
@@ -553,7 +560,7 @@ html .boot.is-skip {
   justify-items: center;
   gap: 1.4rem;
   padding: 0 1.25rem;
-  animation: boot-fade 0.15s linear 3.3s forwards;
+  animation: boot-fade 0.15s linear 1.5s forwards;
 }
 .boot-mark {
   position: relative;
@@ -575,7 +582,7 @@ html .boot.is-skip {
   background: var(--boot-bg);
   /* steps(1, start): langsung hilang saat jedanya habis (dengan end, galat pembulatan bisa menahannya). */
   animation: boot-fade 0.08s steps(1, start) forwards;
-  animation-delay: calc(0.05s + var(--t) * 0.8s);
+  animation-delay: calc(0.05s + var(--t) * 0.5s);
 }
 .boot-log {
   display: grid;
@@ -597,24 +604,10 @@ html .boot.is-skip {
   font-weight: 400;
   color: var(--boot-ink);
   width: 0;
-  animation: boot-type 0.4s steps(var(--n), end) var(--at) forwards;
+  animation: boot-type 0.3s steps(var(--n), end) var(--at) forwards;
 }
 .boot-line:last-child b {
   color: var(--boot-blue);
-}
-.boot-st {
-  display: inline-grid;
-}
-.boot-st > * {
-  grid-area: 1 / 1;
-}
-.boot-wait {
-  animation: boot-fade 0s linear calc(var(--at) + 0.45s) forwards;
-}
-.boot-ok {
-  color: var(--boot-blue);
-  opacity: 0;
-  animation: boot-show 0s linear calc(var(--at) + 0.45s) forwards;
 }
 .boot-meter {
   display: flex;
@@ -632,18 +625,7 @@ html .boot.is-skip {
   background: var(--boot-blue);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  animation: boot-bar 3s linear 0.2s forwards;
-}
-.boot-pct {
-  min-width: 4ch;
-  font-size: 0.7rem;
-  color: var(--boot-dim);
-  font-variant-numeric: tabular-nums;
-  counter-reset: boot-p var(--boot-p);
-  animation: boot-pct 3s linear 0.2s forwards;
-}
-.boot-pct::after {
-  content: counter(boot-p) '%';
+  animation: boot-bar 1.4s linear 0.1s forwards;
 }
 .boot-hint {
   margin-top: 0.6rem;
@@ -654,8 +636,8 @@ html .boot.is-skip {
   color: var(--boot-dim);
   opacity: 0;
   animation:
-    boot-hint 1.6s ease-in-out 0.8s 2 alternate,
-    boot-fade 0.15s linear 3.3s forwards;
+    boot-hint 0.8s ease-in-out 0.4s 2 alternate,
+    boot-fade 0.15s linear 1.5s forwards;
 }
 @keyframes boot-fade { to { opacity: 0; } }
 @keyframes boot-show { to { opacity: 1; } }
@@ -671,16 +653,6 @@ html .boot.is-skip {
   75% { transform: scaleX(0.82); }
   90% { transform: scaleX(0.97); }
   100% { transform: scaleX(1); }
-}
-@keyframes boot-pct {
-  0% { --boot-p: 0; }
-  15% { --boot-p: 12; }
-  30% { --boot-p: 31; }
-  45% { --boot-p: 38; }
-  60% { --boot-p: 64; }
-  75% { --boot-p: 82; }
-  90% { --boot-p: 97; }
-  100% { --boot-p: 100; }
 }
 @keyframes boot-twinkle {
   0% { background: var(--boot-bg); }
@@ -699,7 +671,7 @@ html .boot.is-skip {
 /* Saat boot tampil (data-intro=boot), masuknya ditunda sampai tirai mulai larut. Atribut ini tidak pernah
    berubah setelah load, jadi linimasa tidak meloncat. */
 :root { --intro: 0s; }
-html[data-intro='boot'] { --intro: 3.5s; }
+html[data-intro='boot'] { --intro: 1.7s; }
 @media (prefers-reduced-motion: no-preference) {
   [data-enter] > * {
     animation: enter-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1176,14 +1148,14 @@ html.lenis {
   position: absolute;
   left: -0.15rem;
   top: -2.6rem;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 6rem;
   line-height: 1;
   color: var(--link);
   opacity: 0.35;
 }
 .quote-text {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(1.35rem, 2.4vw, 1.9rem);
   font-style: italic;
   line-height: 1.35;
@@ -2030,22 +2002,6 @@ html.lenis {
 }
 .pxt[data-phase='out'] .pxt-core {
   animation: pxt-core-out 120ms linear 100ms both;
-}
-.pxt-log {
-  max-width: 88vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: #8a90a5;
-}
-.pxt-log span {
-  color: #b4d6fe;
-}
-.pxt-log b {
-  font-weight: 400;
-  color: #d7dcec;
 }
 .pxt-bar {
   width: 9rem;

@@ -166,7 +166,7 @@ export function MarsPlayer({ src, title, composer, youtube, bait, cues, end }: P
           </span>
         </div>
         <div className="min-w-0">
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.2em] opacity-70">Mars himpunan</p>
+          <p className="text-xs font-semibold opacity-70">Mars himpunan</p>
           <p className="mt-1 truncate font-display text-xl font-bold">{title}</p>
           <p className="truncate text-sm opacity-75">{composer}</p>
         </div>
@@ -273,13 +273,13 @@ export function MarsPlayer({ src, title, composer, youtube, bait, cues, end }: P
               </button>
             )
           })}
-          <p className="mt-8 font-mono text-[0.65rem] uppercase tracking-[0.2em] opacity-60">{composer}</p>
+          <p className="mt-8 text-xs font-semibold opacity-60">{composer}</p>
         </div>
       </div>
 
       {sync !== null && (
         <div className="col-span-full border border-dashed border-line p-4 text-sm">
-          <p className="font-mono text-xs uppercase tracking-widest text-link">Mode sinkron</p>
+          <p className="text-sm font-semibold text-link">Mode sinkron</p>
           <p className="mt-1 text-ink-muted">Putar lagu, tekan T tepat saat tiap baris mulai dinyanyikan (termasuk pengulangan). Salin hasilnya ke MARS_CUES di content/tentang.ts.</p>
           <textarea readOnly className="mt-2 h-24 w-full border border-line bg-surface p-2 font-mono text-xs" value={JSON.stringify(sync)} />
           <button type="button" className="mt-2 border border-line px-3 py-1 text-xs" onClick={() => setSync([])}>

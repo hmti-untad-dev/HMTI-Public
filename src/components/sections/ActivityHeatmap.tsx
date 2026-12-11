@@ -203,7 +203,7 @@ export function ActivityHeatmap({ year, weeks, map, landmarks }: Props) {
                         <li
                           key={d.key}
                           title={d.range}
-                          className={`border px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider ${on ? 'border-brand bg-brand text-on-brand' : 'border-dashed border-line text-ink-muted'}`}
+                          className={`border px-2 py-0.5 text-xs font-semibold ${on ? 'border-brand bg-brand text-on-brand' : 'border-dashed border-line text-ink-muted'}`}
                         >
                           {d.label}
                           <span className="sr-only">{on ? ' terisi' : ' kosong'}</span>
@@ -215,7 +215,7 @@ export function ActivityHeatmap({ year, weeks, map, landmarks }: Props) {
                   <ul className="mt-2 space-y-0.5 text-ink-muted">
                     {items.slice(0, 4).map((it, i) => (
                       <li key={i}>
-                        <span className="font-mono text-xs uppercase tracking-wider text-link">{KIND[it.kind]}</span>{' '}
+                        <span className="text-sm font-semibold text-link">{KIND[it.kind]}</span>{' '}
                         <Link href={it.href} className="text-ink hover:underline">
                           {it.title}
                         </Link>

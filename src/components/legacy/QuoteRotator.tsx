@@ -55,7 +55,7 @@ export function QuoteRotator({ quotes }: { quotes: QuoteItem[] }) {
                 document.getElementById(`${base}-t${next}`)?.focus()
               }
             }}
-            className={`border px-3 py-1.5 text-left font-mono text-[0.68rem] uppercase tracking-[0.12em] transition-colors ${
+            className={`border px-3 py-1.5 text-left text-xs font-semibold transition-colors ${
               k === i ? 'border-brand bg-brand text-on-brand' : 'border-line text-ink-muted hover:border-brand hover:text-ink'
             }`}
           >

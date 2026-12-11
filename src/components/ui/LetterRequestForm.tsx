@@ -61,7 +61,7 @@ export function LetterRequestForm({ service, serviceName, hint, loan }: Props) {
   if (sent) {
     return (
       <div role="status" className="border border-line bg-surface-raised p-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-link">[ OK ] surat diterima</p>
+        <p className="text-sm font-semibold text-link">[ OK ] surat diterima</p>
         <p className="mt-2 font-display text-xl font-semibold">Pengajuan {serviceName.toLowerCase()} sudah masuk.</p>
         <p className="mt-3 text-ink-muted">Simpan kode pelacakan ini untuk mengecek status pengajuanmu:</p>
         <p className="mt-2 inline-block select-all border border-brand bg-brand-soft/40 px-4 py-2 font-mono text-lg font-semibold tracking-wider">{sent.trackingCode}</p>

@@ -123,7 +123,7 @@ export function TechOrbit() {
       <div className="orbit-core" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/hmti-logo.webp" alt="" width={64} height={64} className="size-12 rounded-full lg:size-14" />
-        <span className="font-mono text-[0.58rem] uppercase tracking-[0.18em]">hmti.core</span>
+        <span className="text-xs font-semibold">hmti.core</span>
       </div>
 
       <ul className="orbit-list" aria-label="Bidang teknologi yang ditekuni mahasiswa Informatika">

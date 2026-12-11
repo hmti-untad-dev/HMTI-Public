@@ -280,7 +280,7 @@ function PolaroidCard({ photo, index, onEnter, setRef }: { photo: Polaroid; inde
           </div>
         )}
       </div>
-      <figcaption className="absolute inset-x-3 bottom-3.5 truncate text-center font-serif text-[0.95rem] italic text-[#121212]">{photo.caption}</figcaption>
+      <figcaption className="absolute inset-x-3 bottom-3.5 truncate text-center font-display text-[0.95rem] font-medium italic text-[#121212]">{photo.caption}</figcaption>
     </figure>
   )
 }

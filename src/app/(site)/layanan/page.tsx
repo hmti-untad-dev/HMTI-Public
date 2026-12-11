@@ -5,13 +5,13 @@ import { ProgramCard } from '@/components/cards/ProgramCard'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { CountUp } from '@/components/ui/CountUp'
-import { DecodeText } from '@/components/ui/DecodeText'
 import { Empty } from '@/components/ui/Empty'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
 import { getActivePeriod, getCabinet, getPrograms, getServices } from '@/lib/data'
 import { pad } from '@/lib/format'
 import type { Service } from '@/payload-types'
+import { FaqSection } from '@/components/sections/FaqSection'
 
 export const metadata: Metadata = {
   title: 'Layanan',
@@ -58,7 +58,7 @@ function ServiceList({ services }: { services: Service[] }) {
     <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">
       {services.map((s, i) => (
         <li key={s.id} className="bg-surface">
-          <Link href={`/layanan/${s.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-raised sm:p-6" data-tilt>
+          <Link href={`/layanan/${s.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-raised sm:p-6">
             <span className="font-mono text-xs text-ink-muted">{pad(i + 1)}</span>
             <span className="mt-3 font-display text-lg font-semibold group-hover:text-link">{s.name}</span>
             {s.summary && <span className="mt-1.5 flex-1 text-sm text-ink-muted">{s.summary}</span>}
@@ -84,10 +84,8 @@ export default async function ServicesPage() {
       <header className="border-b border-line bg-surface-alt">
         <Container className="grid gap-10 py-14 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div data-enter>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-link">
-              <DecodeText text="Layanan HMTI UNTAD" />
-            </p>
-            <h1 className="mt-2 font-display text-4xl font-bold leading-[1.08] sm:text-5xl">Kerjakan bersama mahasiswa Informatika UNTAD.</h1>
+            <p className="text-sm font-semibold text-link">Layanan HMTI UNTAD</p>
+            <h1 className="mt-2 font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">Kerjakan bersama mahasiswa Informatika UNTAD.</h1>
             <p className="mt-4 max-w-xl text-lg text-ink-muted">
               Dari kerja sama acara dan media partner sampai pembuatan website dan desain. Ceritakan kebutuhanmu, pengurus kami yang menindaklanjuti.
             </p>
@@ -155,6 +153,8 @@ export default async function ServicesPage() {
           </ul>
         </Section>
       )}
+
+      <FaqSection tone="alt" />
 
       <section className="border-t border-line bg-brand text-on-brand">
         <Container className="flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between">

@@ -17,9 +17,9 @@ const frac = (n: number) => n - Math.floor(n)
 const hash = (i: number, seed: number) => frac(Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453)
 
 /**
- * Transisi pindah halaman bertema layar boot (hmti-os): tirai piksel menyebar dari titik yang diklik dengan tepi
- * biru HMTI, lalu di tengah muncul log "[ .. ] memuat /tujuan" dan bilah muat. Setelah halaman baru siap, log
- * menjadi "[ OK ]" dan piksel larut dari titik yang sama, sehingga halaman baru terbuka dari tempat pengguna menekan.
+ * Transisi pindah halaman bertema layar boot: tirai piksel menyebar dari titik yang diklik dengan tepi biru HMTI,
+ * di tengah ada bilah muat tipis. Setelah halaman baru siap, piksel larut dari titik yang sama, sehingga halaman
+ * baru terbuka dari tempat pengguna menekan.
  * Navigasi keyboard atau tombol Back menyebar dari tengah layar. Dengan gerak dikurangi: hanya pudar singkat.
  * Logika kapan menutup dan membuka ada di TransitionProvider (components/page-transition).
  */
@@ -27,7 +27,6 @@ export function PixelTransition({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [reduced, setReduced] = useState(false)
   const [grid, setGrid] = useState<{ cols: number; size: number; cells: Cell[] }>({ cols: 0, size: 0, cells: [] })
-  const [path, setPath] = useState('/')
   const pointer = useRef({ x: 0, y: 0, at: 0 })
   const seed = useRef(0)
 
@@ -60,11 +59,6 @@ export function PixelTransition({ children }: { children: ReactNode }) {
           dout: Math.round((d * 0.75 + hash(i, seed.current + 7) * 0.25) * SPREAD),
         }
       })
-      let target = '/'
-      try {
-        target = decodeURIComponent(new URL(href ?? '/', window.location.href).pathname)
-      } catch {}
-      setPath(target)
       setGrid({ cols, size, cells })
       setReduced(isReduced)
       setPhase('in')
@@ -101,9 +95,6 @@ export function PixelTransition({ children }: { children: ReactNode }) {
         </div>
         {phase !== 'idle' && (
           <div className="pxt-core">
-            <p className="pxt-log">
-              <span>{phase === 'out' ? '[ OK ]' : '[ .. ]'}</span> memuat <b>{path}</b>
-            </p>
             <div className="pxt-bar">
               <i />
             </div>

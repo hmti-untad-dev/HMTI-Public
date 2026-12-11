@@ -35,7 +35,6 @@ export function VisionScanner({ src, alt, width, height, objects, caption }: Pro
   const panel = useRef<HTMLDivElement>(null)
   const reticle = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<number | null>(objects.length ? 0 : null)
-  const [coord, setCoord] = useState<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     const el = panel.current
@@ -104,7 +103,6 @@ export function VisionScanner({ src, alt, width, height, objects, caption }: Pro
         const next = ((lastIdx ?? -1) + 1) % objects.length
         target = toRect(next)
         lockTo(next)
-        setCoord(null)
         kick()
       }, 1800)
     }
@@ -129,11 +127,9 @@ export function VisionScanner({ src, alt, width, height, objects, caption }: Pro
       })
       if (hit !== null) {
         target = toRect(hit)
-        setCoord(null)
       } else {
         const h = FREE / ratio
         target = { x: Math.min(100 - FREE, Math.max(0, px - FREE / 2)), y: Math.min(100 - h, Math.max(0, py - h / 2)), w: FREE, h }
-        setCoord({ x: px / 100, y: py / 100 })
       }
       lockTo(hit)
       kick()
@@ -143,7 +139,6 @@ export function VisionScanner({ src, alt, width, height, objects, caption }: Pro
     }
     const onLeave = () => {
       pointerInside = false
-      setCoord(null)
       if (objects.length) {
         const i = lastIdx ?? 0
         target = toRect(i)
@@ -170,13 +165,13 @@ export function VisionScanner({ src, alt, width, height, objects, caption }: Pro
   }, [objects, width, height])
 
   const current = active !== null ? objects[active] : null
-  const tag = current ? `${current.label} ${current.score.toFixed(2)}` : coord ? `x ${coord.x.toFixed(2)} · y ${coord.y.toFixed(2)}` : 'memindai'
+  const tag = current ? current.label : 'arahkan ke foto'
 
   return (
     <figure className="scanner">
       <div className="scanner-bar" aria-hidden="true">
-        <span>hmti-vision</span>
-        <span>{objects.length ? `${objects.length} objek` : 'siap'}</span>
+        <span>Sekretariat HMTI UNTAD</span>
+        <span>Arahkan kursor ke foto</span>
       </div>
       <div ref={panel} className="scanner-view">
         {/* eslint-disable-next-line @next/next/no-img-element */}

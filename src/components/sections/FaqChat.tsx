@@ -185,7 +185,7 @@ function ChatBox() {
         )}
         {error && (
           <p role="alert" className="mt-2 text-sm text-ink">
-            <span className="mr-1.5 font-mono text-xs uppercase tracking-wider text-link">Gagal</span>
+            <span className="mr-1.5 text-sm font-semibold text-link">Gagal</span>
             {error}
           </p>
         )}
@@ -198,13 +198,13 @@ function ChatBox() {
  * FAQ bergaya percakapan: pertanyaan sebagai gelembung (ikon pengguna kecil), jawaban sebagai gelembung gelap
  * dengan lambang HMTI. Satu jawaban terbuka pada satu waktu. Di bawahnya ada kolom chat ke HMTI lewat email.
  */
-export function FaqChat({ items }: { items: Item[] }) {
+/** `chat`: tampilkan kolom tanya ke HMTI di bawah daftar (beranda versi ringkas: tidak). */
+export function FaqChat({ items, chat = true }: { items: Item[]; chat?: boolean }) {
   const base = useId().replace(/:/g, '')
   const [open, setOpen] = useState<Item['id'] | null>(items[0]?.id ?? null)
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <p className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">Pertanyaan yang sering diajukan</p>
       <ul className="space-y-3">
         {items.map((item) => {
           const isOpen = open === item.id
@@ -243,7 +243,7 @@ export function FaqChat({ items }: { items: Item[] }) {
         })}
       </ul>
 
-      <ChatBox />
+      {chat && <ChatBox />}
     </div>
   )
 }

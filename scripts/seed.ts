@@ -343,9 +343,9 @@ for (const [i, a] of [
 for (const [i, q] of [
   { authorName: 'Nama menyusul', authorRole: 'Perwakilan pendiri HMTI UNTAD', quote: '(contoh) Kutipan dari perwakilan pendiri himpunan akan ditampilkan di sini.' },
   { authorName: 'Nama menyusul', authorRole: 'Ketua Umum pertama HMTI UNTAD, 2014', quote: '(contoh) Kutipan dari Ketua Umum pertama akan ditampilkan di sini.' },
-  { authorName: 'Yuri Yudhaswana Joefrie, S.T., M.T., Ph.D.', authorRole: 'Kepala Program Studi S1 Teknik Informatika', quote: '(contoh) Kutipan dari Kepala Program Studi akan ditampilkan di sini.' },
+  { authorName: 'Yuri Yudhaswana Joefrie, Ph.D.', authorRole: 'Kepala Program Studi S1 Teknik Informatika', quote: 'Pemimpin tidak sekadar meninggalkan nama, melainkan mewariskan nilai dan teladan juga.' },
 ].entries()) {
-  const photo = q.authorName.startsWith('Yuri') ? await mediaFrom('tokoh', 'yuri-yudhaswana-joefrie.webp', 'Foto Yuri Yudhaswana Joefrie, S.T., M.T., Ph.D.') : undefined
+  const photo = q.authorName.startsWith('Yuri') ? await mediaFrom('tokoh', 'yuri-yudhaswana-joefrie.webp', 'Foto Yuri Yudhaswana Joefrie, Ph.D.') : undefined
   await payload.create({ collection: 'testimonials', data: { ...q, kind: 'tokoh', order: i, ...(photo ? { photo } : {}) } })
 }
 

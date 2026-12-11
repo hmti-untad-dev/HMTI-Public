@@ -107,7 +107,7 @@ export function MembershipStats({
   return (
     <div className="mstats">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-link">
+        <h2 className="text-sm font-semibold text-link">
           HMTI dalam angka
         </h2>
         <p className="font-mono text-[0.68rem] text-ink-muted">
@@ -249,7 +249,7 @@ export function MembershipStats({
                 className="mstats-tip"
                 style={{ left: `${((hover + 0.5) / COHORTS.length) * 100}%` }}
               >
-                <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
+                <p className="text-xs font-semibold text-ink-muted">
                   Angkatan {cohort.year}
                 </p>
                 <p className="font-display text-lg font-bold">

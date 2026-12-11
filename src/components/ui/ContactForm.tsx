@@ -46,7 +46,7 @@ export function ContactForm({ source, topics, topic, hint, submitLabel = 'Kirim 
   if (state === 'sent') {
     return (
       <div role="status" className="border border-line bg-surface-raised p-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-link">[ OK ] terkirim</p>
+        <p className="text-sm font-semibold text-link">[ OK ] terkirim</p>
         <p className="mt-2 font-display text-xl font-semibold">Terima kasih, pesanmu sudah kami terima.</p>
         <p className="mt-2 text-ink-muted">Pengurus HMTI UNTAD akan membalas ke {sentTo}. Cek juga folder spam bila belum ada balasan.</p>
         <button

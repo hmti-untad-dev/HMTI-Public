@@ -17,7 +17,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader eyebrow="Kabar terbaru" title="Berita" />
+      <PageHeader title="Berita" />
       <Container className="space-y-10 py-12">
         {!lead ? (
           <Empty>Belum ada berita.</Empty>

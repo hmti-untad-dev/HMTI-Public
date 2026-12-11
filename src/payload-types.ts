@@ -663,6 +663,10 @@ export interface Partner {
   name: string;
   logo?: (number | null) | Media;
   url?: string | null;
+  /**
+   * Tempel link Instagram atau WhatsApp, mis. https://instagram.com/nama atau https://wa.me/628xx. Hanya terlihat di admin.
+   */
+  contact?: string | null;
   role?: ('kolaborator' | 'sponsor-utama' | 'sponsor' | 'media') | null;
   /**
    * Edisi yang didukung mitra ini; tampil di halaman edisi tersebut.
@@ -1414,6 +1418,7 @@ export interface PartnersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
   url?: T;
+  contact?: T;
   role?: T;
   editions?: T;
   order?: T;

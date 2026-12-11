@@ -33,7 +33,7 @@ export function TrackForm() {
         {result && !result.ok && <p className="text-sm text-danger">{result.error}</p>}
         {result?.ok && (
           <section className="border border-line bg-surface-raised p-6">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-link">{result.code}</p>
+            <p className="text-sm font-semibold text-link">{result.code}</p>
             <h2 className="mt-1 font-display text-xl font-semibold">
               {result.service}
               {result.subject && <span className="font-normal text-ink-muted"> · {result.subject}</span>}

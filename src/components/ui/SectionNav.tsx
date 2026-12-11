@@ -49,7 +49,7 @@ export function SectionNav({ items, label = 'Daftar isi' }: { items: SectionLink
                 href={`#${it.id}`}
                 data-id={it.id}
                 aria-current={on ? 'location' : undefined}
-                className={`block border px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] transition-colors ${
+                className={`block border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   on ? 'border-brand bg-brand text-on-brand' : 'border-transparent text-ink-muted hover:border-line hover:text-ink'
                 }`}
               >

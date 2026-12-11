@@ -23,7 +23,7 @@ export function PixelTile({ title, label, tag, className = '' }: { title: string
   return (
     <div role="img" aria-label={label ?? title} className={`relative flex flex-col justify-between overflow-hidden border border-line bg-surface-raised p-4 ${className}`}>
       <div className="flex items-start justify-between gap-3">
-        <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">{tag ?? 'foto menyusul'}</span>
+        <span className="text-xs font-semibold text-ink-muted">{tag ?? 'foto menyusul'}</span>
         <svg viewBox="0 0 5 5" className="size-10 shrink-0 sm:size-12" aria-hidden="true">
           {cells.map((c, i) => (
             <rect key={i} x={c.x + 0.06} y={c.y + 0.06} width="0.88" height="0.88" fill="var(--link)" opacity={c.o} />

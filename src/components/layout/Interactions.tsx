@@ -3,15 +3,15 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
-/** Elemen yang diberi bingkai deteksi saat ditunjuk mouse atau difokus keyboard. */
+/** Elemen yang diberi bingkai deteksi saat difokus keyboard. */
 const TARGETS = 'main a[href], main button, main summary, main [role="tab"], [data-cv]'
 /** Area yang punya efek sendiri atau terlalu rapat (heatmap, panel pemindai, navbar). */
 const SKIP = '[data-cv-skip], .scanner, .dither, body > header'
 
 /**
  * Satu komponen kecil untuk semua interaksi halaman, memakai delegasi event (tanpa JS per kartu):
- * 1. Bingkai deteksi ala computer vision yang meluncur ke elemen yang ditunjuk (mouse) atau difokus (keyboard, semua perangkat).
- * 2. Kartu miring 3D mengikuti kursor pada elemen [data-tilt] (mouse saja).
+ * 1. Bingkai deteksi yang meluncur ke elemen yang difokus keyboard (tidak lagi mengikuti kursor mouse, agar halaman tenang).
+ * 2. Kartu miring 3D mengikuti kursor pada elemen [data-tilt] (mouse saja), hanya kartu orang/ketua.
  * 3. Parallax halus pada [data-parallax] (mouse saja), hanya dihitung saat elemen terlihat.
  * Semua gerak mati bila pengguna memilih gerak dikurangi; bingkai fokus tetap ada (tanpa animasi) untuk aksesibilitas.
  */
@@ -46,19 +46,11 @@ export function Interactions() {
       return t && !t.closest(SKIP) ? t : null
     }
 
-    const onOver = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      const t = targetOf(e.target)
-      if (t !== current) place(t)
-    }
     const onFocus = (e: FocusEvent) => {
       const t = targetOf(e.target)
       if (t && (t as HTMLElement).matches(':focus-visible')) place(t)
     }
     const onBlur = () => place(null)
-    const onOut = (e: PointerEvent) => {
-      if (!e.relatedTarget) place(null) // kursor keluar jendela
-    }
     // Saat gulir atau kursor bergerak di atas elemen (yang mungkin sedang bergeser karena animasi hover),
     // bingkai diukur ulang paling banyak sekali per frame.
     const onScroll = () => {
@@ -114,8 +106,6 @@ export function Interactions() {
     window.addEventListener('scroll', onScroll, { passive: true })
     if (fine) {
       document.addEventListener('pointermove', onScroll, { passive: true })
-      document.addEventListener('pointerover', onOver)
-      document.addEventListener('pointerout', onOut)
     }
     if (fine && !reduced) {
       document.addEventListener('pointermove', onMove, { passive: true })
@@ -128,8 +118,6 @@ export function Interactions() {
       document.removeEventListener('focusout', onBlur)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('pointermove', onScroll)
-      document.removeEventListener('pointerover', onOver)
-      document.removeEventListener('pointerout', onOut)
       document.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onParallaxScroll)
       io.disconnect()

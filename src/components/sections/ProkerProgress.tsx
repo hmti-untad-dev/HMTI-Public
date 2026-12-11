@@ -104,7 +104,7 @@ export function ProkerProgress({ groups, year, today }: { groups: ProkerGroup[];
               <ul className="mt-3 space-y-1.5 md:ml-52">
                 {g.items.map((it) => (
                   <li key={it.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm">
-                    <span className="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-ink-muted">
                       <span className={`size-2.5 rounded-full border ${STATUS[it.status].dot}`} aria-hidden="true" />
                       {STATUS[it.status].label}
                     </span>

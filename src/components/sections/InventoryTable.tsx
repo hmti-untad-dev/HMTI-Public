@@ -85,7 +85,7 @@ export function InventoryTable({ items, loans }: { items: PublicItem[]; loans: A
 
       <div className="mt-2 overflow-hidden border border-line">
         <table className="w-full border-collapse text-sm">
-          <thead className="bg-surface-alt text-left font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
+          <thead className="bg-surface-alt text-left text-sm font-semibold text-ink-muted">
             <tr>
               <th scope="col" className="px-3 py-3 font-medium sm:px-4">
                 Barang

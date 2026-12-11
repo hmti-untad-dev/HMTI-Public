@@ -65,7 +65,7 @@ export default async function EditionPage(props: Props) {
     <>
       <PageHeader eyebrow={program.name} title={edition.title}>
         {edition.theme && <p className="text-lg text-ink">“{edition.theme}”</p>}
-        <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em]">
+        <p className="mt-3 text-sm font-semibold">
           {[date, edition.location, STATUS[edition.status]].filter(Boolean).join(' · ')}
         </p>
       </PageHeader>
@@ -80,18 +80,18 @@ export default async function EditionPage(props: Props) {
             <dl className="divide-y divide-line text-sm">
               {date && (
                 <div className="grid grid-cols-[6rem_1fr] gap-3 p-4">
-                  <dt className="font-mono text-xs uppercase tracking-widest text-ink-muted">Waktu</dt>
+                  <dt className="text-sm font-semibold text-ink-muted">Waktu</dt>
                   <dd>{date}</dd>
                 </div>
               )}
               {edition.location && (
                 <div className="grid grid-cols-[6rem_1fr] gap-3 p-4">
-                  <dt className="font-mono text-xs uppercase tracking-widest text-ink-muted">Tempat</dt>
+                  <dt className="text-sm font-semibold text-ink-muted">Tempat</dt>
                   <dd>{edition.location}</dd>
                 </div>
               )}
               <div className="grid grid-cols-[6rem_1fr] gap-3 p-4">
-                <dt className="font-mono text-xs uppercase tracking-widest text-ink-muted">Status</dt>
+                <dt className="text-sm font-semibold text-ink-muted">Status</dt>
                 <dd>{STATUS[edition.status]}</dd>
               </div>
             </dl>
@@ -159,7 +159,7 @@ export default async function EditionPage(props: Props) {
             <div className="mt-6 grid gap-8 lg:grid-cols-3">
               {winners.map(([competition, list]) => (
                 <div key={competition}>
-                  <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-link">{competition}</h3>
+                  <h3 className="text-sm font-semibold text-link">{competition}</h3>
                   <ol className="mt-3 space-y-4">
                     {list.map((w, i) => (
                       <li key={w.id ?? i} className="border-l-2 border-line pl-4">
@@ -183,7 +183,7 @@ export default async function EditionPage(props: Props) {
             <div className="mt-6 space-y-6">
               {partnerGroups.map((g) => (
                 <div key={g.value} className="grid gap-3 sm:grid-cols-[10rem_1fr]">
-                  <h3 className="pt-1.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">{g.label}</h3>
+                  <h3 className="pt-1.5 text-sm font-semibold text-ink-muted">{g.label}</h3>
                   <ul className="flex flex-wrap gap-2">
                     {g.items.map((p) => (
                       <li key={p.id}>
@@ -212,7 +212,7 @@ export default async function EditionPage(props: Props) {
               {coverage.map((c, i) => (
                 <li key={c.id ?? i}>
                   <a href={c.url} target="_blank" rel="noopener noreferrer" className="group grid gap-1 py-4 sm:grid-cols-[9rem_1fr_auto] sm:items-baseline sm:gap-6">
-                    <span className="font-mono text-xs uppercase tracking-widest text-ink-muted">{c.outlet}</span>
+                    <span className="text-sm font-semibold text-ink-muted">{c.outlet}</span>
                     <span className="font-medium group-hover:text-link group-hover:underline">{c.title}</span>
                     <span aria-hidden="true" className="hidden text-ink-muted sm:inline">↗</span>
                   </a>

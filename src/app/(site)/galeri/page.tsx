@@ -28,7 +28,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader eyebrow="Dokumentasi" title="Galeri" />
+      <PageHeader title="Galeri" />
       <Container className="space-y-12 py-12">
         <YearSelector years={years} current={year} hrefFor={(y) => `/galeri?tahun=${y}`} label="Tahun" />
 

@@ -12,8 +12,8 @@ function contextOf(t: Testimonial) {
   return { href: `/kegiatan/${program.slug}/${year}`, label: e.title }
 }
 
-export async function Testimonials() {
-  const items = (await getTestimonials()).slice(0, 3)
+export async function Testimonials({ limit = 3 }: { limit?: number } = {}) {
+  const items = (await getTestimonials()).slice(0, limit)
   return (
     <div>
       <h2 className="mb-6 font-display text-2xl font-bold sm:text-3xl">Kata mereka</h2>

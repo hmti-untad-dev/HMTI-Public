@@ -6,7 +6,7 @@ import { Img } from '../ui/Img'
 
 export function AlbumCard({ album, className = 'aspect-[3/4]' }: { album: Album; className?: string }) {
   return (
-    <Link href={`/galeri/${album.slug}`} className="group block" data-tilt>
+    <Link href={`/galeri/${album.slug}`} className="group block">
       <div className="cv-frame">
         <Img media={mediaOf(album.cover)} label={album.title} placeholder={`Album ${album.year}`} className={`${className} w-full`} />
       </div>

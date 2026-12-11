@@ -295,7 +295,7 @@ export function LogoExplorer() {
 
         {!active && (
           <p className="pointer-events-none absolute inset-x-0 -bottom-2 flex justify-center">
-            <span className="rounded-full border border-line bg-surface-raised px-4 py-2 font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">
+            <span className="rounded-full border border-line bg-surface-raised px-4 py-2 text-sm font-semibold text-ink-muted">
               Klik lambang
             </span>
           </p>
@@ -306,8 +306,8 @@ export function LogoExplorer() {
       <div className="min-w-0">
         {!active ? (
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink-muted">AD/ART Pasal 4 · Lambang</p>
-            <h3 className="mt-3 font-serif text-4xl italic leading-[1.1] sm:text-5xl">Delapan unsur, satu makna.</h3>
+            <p className="text-sm font-semibold text-ink-muted">AD/ART Pasal 4 · Lambang</p>
+            <h3 className="mt-3 font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">Delapan unsur, satu makna.</h3>
             <p className="mt-4 max-w-md text-ink-muted">
               Setiap bagian lambang HMTI UNTAD menyimpan arti. Klik lambang untuk menelusurinya satu per satu.
             </p>
@@ -321,7 +321,7 @@ export function LogoExplorer() {
           </div>
         ) : (
           <div>
-            <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-ink-muted">
+            <div className="flex items-center justify-between text-sm font-semibold text-ink-muted">
               <span>Penelusuran lambang</span>
               <span aria-hidden="true">
                 {pad(index + 1)} / {pad(parts.length)}
@@ -329,12 +329,12 @@ export function LogoExplorer() {
             </div>
 
             <div className="mt-1 h-px w-full bg-line" aria-hidden="true">
-              <div className="h-full bg-link transition-[width] duration-300" style={{ width: `${((index + 1) / parts.length) * 100}%` }} />
+              <div className="h-full origin-left bg-link transition-transform duration-300" style={{ transform: `scaleX(${(index + 1) / parts.length})` }} />
             </div>
 
             <div key={index} className="lx-rise mt-6 min-h-52" aria-live="polite">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-link">Unsur {index + 1}</p>
-              <h3 className="mt-2 font-serif text-4xl italic leading-[1.1] sm:text-5xl">{part.name}</h3>
+              <p className="text-sm font-semibold text-link">Unsur {index + 1}</p>
+              <h3 className="mt-2 font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">{part.name}</h3>
               <p className="mt-4 max-w-md text-lg text-ink-muted">{part.meaning}</p>
               <dl className="mt-5 grid max-w-md grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-4 font-mono text-xs text-ink-muted">
                 <dt>BENTUK</dt>

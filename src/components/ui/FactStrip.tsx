@@ -35,7 +35,7 @@ export function FactStrip({ facts, className = '' }: { facts: Fact[]; className?
           key={f.label}
           className={`py-5 pr-4 ${i % 2 ? 'border-l border-line pl-4 sm:pl-6' : ''} ${i > 1 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l lg:pl-6' : ''}`}
         >
-          <dt className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-ink-muted">{f.label}</dt>
+          <dt className="text-xs font-semibold text-ink-muted">{f.label}</dt>
           <dd className="mt-1.5 font-display text-xl font-bold leading-tight sm:text-2xl">{f.value}</dd>
           {f.note && <dd className="mt-1 text-xs text-ink-muted">{f.note}</dd>}
         </div>

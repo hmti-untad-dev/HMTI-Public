@@ -35,7 +35,7 @@ export async function Hero() {
     <section className="hero relative overflow-clip border-b border-line bg-surface-alt">
       <Container className="hero-scroll grid gap-10 pb-10 pt-12 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
         <div data-enter>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-link">
+          <p className="text-sm font-semibold text-link">
             {settings.orgName || 'HMTI UNTAD'}
             {period?.cabinetName && ` · ${period.cabinetName}`}
             {period && ` · Periode ${period.year}`}

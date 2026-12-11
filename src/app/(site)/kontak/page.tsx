@@ -23,7 +23,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Hubungi kami" title="Kontak">
+      <PageHeader title="Kontak">
         Kirim pesan langsung dari halaman ini. Pesanmu masuk ke email himpunan dan dibalas oleh pengurus.
       </PageHeader>
 
@@ -41,7 +41,7 @@ export default async function ContactPage() {
             <dl className="space-y-4 border border-line bg-surface-raised p-5">
               {rows.map((r) => (
                 <div key={r.label}>
-                  <dt className="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">{r.label}</dt>
+                  <dt className="text-sm font-semibold text-ink-muted">{r.label}</dt>
                   <dd className="mt-0.5 font-medium">
                     {r.href ? (
                       <a href={r.href} className="text-link hover:underline">
@@ -62,7 +62,7 @@ export default async function ContactPage() {
           )}
           {socials && socials.length > 0 && (
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">Media sosial</p>
+              <p className="text-sm font-semibold text-ink-muted">Media sosial</p>
               <ul className="mt-2 flex flex-wrap gap-2 text-sm">
                 {socials.map((s) => (
                   <li key={s.id}>

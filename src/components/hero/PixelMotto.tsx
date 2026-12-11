@@ -271,6 +271,11 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
     build()
     el.dataset.live = 'true'
     draw(performance.now())
+    // Font web (next/font, display: swap) bisa selesai dimuat setelah kanvas pertama; susun ulang piksel agar cocok.
+    document.fonts?.ready.then(() => {
+      build()
+      draw(performance.now())
+    })
     const cancelBoot = afterBoot(() =>
       window.setTimeout(() => {
         introAt = performance.now()

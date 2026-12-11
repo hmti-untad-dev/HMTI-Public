@@ -138,11 +138,11 @@
 }
 
 @theme {
-  /* Tipografi (stack sistem; ganti dengan next/font bila font sudah dipilih) */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Tipografi: satu keluarga (Plus Jakarta Sans) untuk judul dan isi, mono (IBM Plex Mono) hanya untuk data.
+     Variabel --font-jakarta/--font-plex-mono dipasang next/font di <html> (app/(site)/layout.tsx). */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-serif: ui-serif, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Bentuk: sudut tegas (0) di seluruh situs, selaras dengan motif piksel, navbar, dan foto kotak.
      Lingkaran (logo, avatar) memakai rounded-full dan tidak terpengaruh. */
@@ -150,6 +150,7 @@
   --radius-control: 0;
 
   /* Ritme layout */
-  --spacing-section: 5rem;
+  /* Lega di layar lebar, lebih rapat di HP (3rem di 375 px) supaya halaman tidak terlalu panjang. */
+  --spacing-section: clamp(3rem, 8vw, 5rem);
   --container-site: 72rem;
 }

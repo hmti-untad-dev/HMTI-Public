@@ -18,8 +18,9 @@ export async function GalleryPreview() {
   // Album yang sudah punya foto sampul (dokumentasi asli) didahulukan dari album kosong.
   const albums = [...docs].sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover))).slice(0, 3)
   return (
-    <Section tone="alt" eyebrow="Dokumentasi" title="Galeri" action={{ href: '/galeri', label: 'Lihat galeri' }}>
-      <ul className="grid grid-cols-2 items-end gap-4 md:grid-cols-5">
+    <Section title="Galeri" action={{ href: '/galeri', label: 'Lihat galeri' }}>
+      {/* HP: 4 foto (2x2), layar lebar: 5 sejajar. */}
+      <ul className="grid grid-cols-2 items-end gap-4 md:grid-cols-5 max-md:[&>li:nth-child(n+5)]:hidden">
         {albums.map((album, i) => (
           <li key={album.id}>
             <AlbumCard album={album} className={HEIGHTS[i % HEIGHTS.length]} />
@@ -27,13 +28,13 @@ export async function GalleryPreview() {
         ))}
         {ARSIP.map((a, i) => (
           <li key={a.src}>
-            <Link href="/tentang#sejarah" className="group block" data-tilt>
+            <Link href="/tentang#sejarah" className="group block">
               <div className="cv-frame">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={a.src} alt={a.alt} loading="lazy" decoding="async" className={`skeleton w-full object-cover ${HEIGHTS[(albums.length + i) % HEIGHTS.length]}`} />
               </div>
               <p className="mt-2 text-sm font-medium group-hover:text-link">{a.title}</p>
-              <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">Arsip sejarah</p>
+              <p className="text-xs font-semibold text-ink-muted">Arsip sejarah</p>
             </Link>
           </li>
         ))}

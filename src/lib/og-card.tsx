@@ -168,8 +168,8 @@ export async function renderOgCard() {
             <div style={{ fontSize: 22, color: C.muted, marginTop: 4 }}>Universitas Tadulako, Palu</div>
           </div>
           <div style={{ display: 'flex', fontSize: 18, letterSpacing: 2, color: C.muted }}>
-            <span style={{ color: C.link }}>[ OK ]</span>
-            <span style={{ marginLeft: 10 }}>hmti-os 2026 · siap</span>
+            <div style={{ width: 12, height: 12, background: C.link }} />
+            <span style={{ marginLeft: 10 }}>Kabinet All Blue 2026</span>
           </div>
         </div>
       </div>
