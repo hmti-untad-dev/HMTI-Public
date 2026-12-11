@@ -215,7 +215,7 @@ export function LogoExplorer() {
           className={`group block w-full rounded-full focus-visible:outline-offset-8 ${active ? 'cursor-default' : 'cursor-pointer'}`}
         >
           {/* Kilau melintas di atas lambang saat penelusuran tidak berjalan (cakram = 100/116 lebar SVG). */}
-          {!active && <span className="shine-overlay" aria-hidden="true" style={{ inset: '6.9%' }} />}
+          {!active && <span className="shine-overlay" aria-hidden="true" data-pause-offscreen style={{ inset: '6.9%' }} />}
           <svg viewBox="-8 -8 116 116" className="block w-full overflow-visible" aria-hidden="true">
             <defs>
               <clipPath id={clipId}>

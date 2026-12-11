@@ -124,7 +124,7 @@ export function Teemo({ className = '' }: { className?: string }) {
   }
 
   return (
-    <div ref={root} className={`teemo ${className}`}>
+    <div ref={root} className={`teemo ${className}`} data-pause-offscreen>
       {line && (
         <p role="status" className="absolute bottom-[88%] left-[40%] z-10 w-max max-w-56 border border-line bg-surface-raised px-3 py-1.5 text-xs text-ink shadow-md">
           {line}

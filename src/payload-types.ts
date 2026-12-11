@@ -89,6 +89,7 @@ export interface Config {
     people: Person;
     departments: Department;
     memberships: Membership;
+    communities: Community;
     users: User;
     media: Media;
     'admin-logs': AdminLog;
@@ -121,6 +122,7 @@ export interface Config {
     people: PeopleSelect<false> | PeopleSelect<true>;
     departments: DepartmentsSelect<false> | DepartmentsSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
+    communities: CommunitiesSelect<false> | CommunitiesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'admin-logs': AdminLogsSelect<false> | AdminLogsSelect<true>;
@@ -1057,6 +1059,68 @@ export interface Membership {
   createdAt: string;
 }
 /**
+ * Komunitas binaan HMTI UNTAD, mis. Programming Tadulako dan Animedia Tadulako. Komunitas tanpa penjelasan belum tampil di situs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "communities".
+ */
+export interface Community {
+  id: number;
+  name: string;
+  /**
+   * Satu kalimat, mis. "Belajar pemrograman, soft skill, dan kerja tim."
+   */
+  tagline?: string | null;
+  /**
+   * PNG berlatar transparan. Logo tampil di atas petak biru HMTI, jadi logo putih paling cocok.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * 2–4 kalimat: komunitas ini apa, fokusnya, dan untuk siapa. Kosong = belum tampil di situs.
+   */
+  description?: string | null;
+  /**
+   * Pisahkan dengan koma, mis. "HTML, CSS, JavaScript, Git, React, Golang".
+   */
+  focus?: string | null;
+  /**
+   * Satu baris per angkatan: tahun | nama | catatan. Contoh: "2024 | Soyuz | HTML, CSS, JS, React/Golang".
+   */
+  timeline?: string | null;
+  /**
+   * Pisahkan dengan koma, mis. "Peluang kerja, Pengetahuan dan keterampilan, Relasi".
+   */
+  benefits?: string | null;
+  /**
+   * Nama perusahaan/instansi, pisahkan dengan koma. Jangan tulis nama alumni.
+   */
+  alumniAt?: string | null;
+  /**
+   * Maksimal 6 foto kegiatan komunitas (kelas, kebersamaan). Tampil sebagai petak persegi.
+   */
+  photos?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  audience?: string | null;
+  howToJoin?: string | null;
+  website?: string | null;
+  instagram?: string | null;
+  email?: string | null;
+  discord?: string | null;
+  linkedin?: string | null;
+  github?: string | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Akun pengurus yang bisa masuk ke admin ini. Role menentukan koleksi mana yang boleh diubah.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1222,6 +1286,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'memberships';
         value: number | Membership;
+      } | null)
+    | ({
+        relationTo: 'communities';
+        value: number | Community;
       } | null)
     | ({
         relationTo: 'users';
@@ -1746,6 +1814,38 @@ export interface MembershipsSelect<T extends boolean = true> {
         zoom?: T;
       };
   photoIsPoster?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "communities_select".
+ */
+export interface CommunitiesSelect<T extends boolean = true> {
+  name?: T;
+  tagline?: T;
+  logo?: T;
+  description?: T;
+  focus?: T;
+  timeline?: T;
+  benefits?: T;
+  alumniAt?: T;
+  photos?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  audience?: T;
+  howToJoin?: T;
+  website?: T;
+  instagram?: T;
+  email?: T;
+  discord?: T;
+  linkedin?: T;
+  github?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }

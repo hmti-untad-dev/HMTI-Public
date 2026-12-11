@@ -132,6 +132,11 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     summary: 'Dokumen yang bisa dibaca pengunjung tanpa diunduh, mis. proposal sponsor. Jenis AD/ART dan GBHO tidak dipajang di situs.',
     shownAt: [{ label: 'Tentang: Dokumen', href: '/tentang#dokumen' }],
   },
+  communities: {
+    summary: 'Komunitas binaan HMTI UNTAD, mis. Programming Tadulako dan Animedia Tadulako. Komunitas tanpa penjelasan belum tampil di situs.',
+    shownAt: [{ label: 'Tentang: Komunitas binaan', href: '/tentang#komunitas' }],
+    notes: ['Jangan isi nomor HP pribadi; pakai link Instagram, Discord, atau email komunitas.'],
+  },
   partners: {
     summary: 'Mitra, sponsor, dan media partner. Pilih edisi yang didukung agar logonya tampil di halaman edisi itu.',
     shownAt: [{ label: 'Halaman edisi kegiatan', href: '/kegiatan/i-fest/2025' }],

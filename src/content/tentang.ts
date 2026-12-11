@@ -69,7 +69,7 @@ export const STRUKTUR = [
     name: 'Komunitas binaan',
     short: null,
     relation: 'Dalam koordinasi HMTI UNTAD',
-    text: 'Programming Tadulako dan Animedia Tadulako: unit kegiatan semi-otonom dengan struktur kerja sendiri, wadah minat dan bakat mahasiswa.',
+    text: 'Programming Tadulako dan Animedia Tadulako: unit kegiatan semi-otonom dengan struktur kerja sendiri, wadah minat dan bakat mahasiswa. Profil lengkapnya ada di bagian Komunitas binaan.',
   },
 ]
 

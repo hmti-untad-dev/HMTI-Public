@@ -66,6 +66,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
           year={Number(tahun) || undefined}
           hrefFor={(y) => `/kegiatan?${new URLSearchParams({ ...(periode ? { periode } : {}), tahun: String(y) })}#denyut`}
           tone="alt"
+          withBoard
         />
       </div>
       {/* Prestasi dan testimoni versi lengkap (di beranda versi ringkas). */}

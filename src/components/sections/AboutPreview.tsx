@@ -2,7 +2,7 @@ import Link from '@/components/ui/AppLink'
 import { getActivePeriod, getSiteSettings } from '@/lib/data'
 import { MARS_JUDUL, MOTTO, SIAPA_KAMI, VISI_GBHO } from '@/content/tentang'
 import { Reveal } from '../ui/Reveal'
-import { LAB_OBJECTS, VisionScanner } from '../ui/VisionScanner'
+import { TechOrbit } from '../hero/TechOrbit'
 import { Section } from '../ui/Section'
 
 /** Pintasan ke bagian lengkap di halaman Tentang. */
@@ -34,7 +34,7 @@ const JELAJAHI = [
 ]
 
 /**
- * Ringkasan Tentang untuk beranda: perkenalan + foto sekretariat, visi periode aktif, lalu pintasan ke bagian
+ * Ringkasan Tentang untuk beranda: perkenalan + 16 bidang teknologi (TechOrbit), visi periode aktif, lalu pintasan ke bagian
  * lengkap di /tentang (misi, fakta, sejarah ada di sana). Teks diambil dari src/content/tentang.ts supaya satu sumber.
  */
 export async function AboutPreview() {
@@ -48,7 +48,7 @@ export async function AboutPreview() {
           <p className="text-lg text-ink">{SIAPA_KAMI[0]}</p>
           {settings.tagline && <p className="mt-3 hidden text-ink-muted sm:block">{settings.tagline}</p>}
           <div className="mt-8 flex items-center gap-4 border-t border-line pt-6">
-            <span className="shine shrink-0">
+            <span className="shine shrink-0" data-pause-offscreen>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/hmti-logo.webp" alt="Lambang HMTI UNTAD" width={56} height={56} className="block size-14 rounded-full" />
             </span>
@@ -58,14 +58,8 @@ export async function AboutPreview() {
             </div>
           </div>
         </div>
-        <VisionScanner
-          src="/brand/lab-informatika.webp"
-          alt="Gedung Laboratorium Informatika Universitas Tadulako, tempat sekretariat HMTI UNTAD"
-          width={611}
-          height={348}
-          objects={LAB_OBJECTS}
-          caption="Laboratorium Informatika, sekretariat HMTI UNTAD"
-        />
+        {/* 16 bidang IT yang ditekuni mahasiswa Informatika, di sekitar chip HMTI; di layar sempit jadi deretan ubin yang bisa digeser. */}
+        <TechOrbit compact />
       </div>
 
       <div className="mt-12 border-t border-line pt-8">

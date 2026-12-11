@@ -13,6 +13,8 @@ const SKIP = '[data-cv-skip], .scanner, .dither, body > header'
  * 1. Bingkai deteksi yang meluncur ke elemen yang difokus keyboard (tidak lagi mengikuti kursor mouse, agar halaman tenang).
  * 2. Kartu miring 3D mengikuti kursor pada elemen [data-tilt] (mouse saja), hanya kartu orang/ketua.
  * 3. Parallax halus pada [data-parallax] (mouse saja), hanya dihitung saat elemen terlihat.
+ * 4. Animasi CSS tak berujung di dalam [data-pause-offscreen] (maskot, kilau logo, kursor jargon) dijeda saat
+ *    elemennya di luar layar, supaya browser tidak terus menggambar ulang yang tidak terlihat.
  * Semua gerak mati bila pengguna memilih gerak dikurangi; bingkai fokus tetap ada (tanpa animasi) untuk aksesibilitas.
  */
 export function Interactions() {
@@ -101,6 +103,13 @@ export function Interactions() {
       onParallaxScroll()
     })
 
+    // Jeda animasi yang di luar layar (atribut data-offscreen dibaca CSS).
+    const idle = new IntersectionObserver(
+      (entries) => entries.forEach((en) => ((en.target as HTMLElement).dataset.offscreen = en.isIntersecting ? 'false' : 'true')),
+      { rootMargin: '120px' },
+    )
+    document.querySelectorAll<HTMLElement>('[data-pause-offscreen]').forEach((n) => idle.observe(n))
+
     document.addEventListener('focusin', onFocus)
     document.addEventListener('focusout', onBlur)
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -121,6 +130,7 @@ export function Interactions() {
       document.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onParallaxScroll)
       io.disconnect()
+      idle.disconnect()
       cancelAnimationFrame(raf)
       cancelAnimationFrame(praf)
       place(null)

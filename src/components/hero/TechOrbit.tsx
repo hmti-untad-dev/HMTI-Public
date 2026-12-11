@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
+import { useMagnetDrag } from './useMagnetDrag'
 
 import {
   AiArt,
@@ -54,12 +55,16 @@ const NODES = [...ring(INNER, 27, Math.PI / 6), ...ring(OUTER, 45, 0)]
 /**
  * Konstelasi bidang IT di samping jargon hero (dekoratif, tidak menuju halaman lain).
  * Layar lebar: dua cincin ubin di sekitar chip HMTI, bergeser mengikuti kursor (parallax per kedalaman).
- * Ubin yang ditunjuk menyala dan ilustrasinya bergerak; jalur sirkuitnya mengalirkan data.
+ * Ubin yang ditunjuk menyala, sedikit terangkat, dan ilustrasinya bergerak; jalur sirkuitnya mengalirkan data.
+ * Ubin bisa digeser dan melenting kembali ke tempatnya (useMagnetDrag).
  * Layar sempit: deretan ubin yang bisa digeser.
+ * `compact`: versi lebih kecil untuk bagian Tentang Kami di beranda.
  * Ringan: tidak ada animasi yang berjalan terus; gerak hanya saat ditunjuk, dan parallax hanya untuk mouse.
  */
-export function TechOrbit() {
+export function TechOrbit({ compact = false }: { compact?: boolean }) {
   const root = useRef<HTMLDivElement>(null)
+  // Ubin bisa digeser dengan tetikus dan melenting kembali (sentuhan tidak, supaya deretan ponsel tetap bisa di-scroll).
+  useMagnetDrag(root, null)
 
   useEffect(() => {
     const el = root.current
@@ -101,7 +106,7 @@ export function TechOrbit() {
   }, [])
 
   return (
-    <div ref={root} className="orbit">
+    <div ref={root} className={compact ? 'orbit orbit-compact' : 'orbit'}>
       <svg className="orbit-traces" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <circle cx="50" cy="50" r="27" className="orbit-ring" vectorEffect="non-scaling-stroke" />
         <circle cx="50" cy="50" r="45" className="orbit-ring" vectorEffect="non-scaling-stroke" />
@@ -135,7 +140,7 @@ export function TechOrbit() {
             onPointerEnter={() => root.current?.querySelector(`[data-for="${CSS.escape(n.label)}"]`)?.classList.add('is-on')}
             onPointerLeave={() => root.current?.querySelector(`[data-for="${CSS.escape(n.label)}"]`)?.classList.remove('is-on')}
           >
-            <div className="orbit-tile" title={n.desc}>
+            <div className="orbit-tile" data-drag title={n.desc}>
               <span className="orbit-art">{n.art}</span>
               <span className="orbit-label">{n.label}</span>
             </div>

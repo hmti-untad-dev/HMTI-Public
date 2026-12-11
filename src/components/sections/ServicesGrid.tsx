@@ -2,6 +2,7 @@ import Link from '@/components/ui/AppLink'
 
 import type { Service } from '@/payload-types'
 import { Empty } from '../ui/Empty'
+import { PixelIcon, SERVICE_ICON } from '../ui/PixelIcon'
 
 const GROUPS = [
   { value: 'organisasi', label: 'Organisasi' },
@@ -24,10 +25,13 @@ export function ServicesGrid({ services, compact = false }: { services: Service[
                 <li key={s.id}>
                   <Link
                     href={`/layanan/${s.slug}`}
-                    className="block rounded-control border border-line px-4 py-3 text-sm hover:border-brand hover:bg-brand-soft/40"
+                    className="group flex items-start gap-3 rounded-control border border-line px-4 py-3 text-sm hover:border-brand hover:bg-brand-soft/40"
                   >
-                    <span className="font-medium">{s.name}</span>
-                    {s.summary && !compact && <span className="mt-0.5 block text-xs text-ink-muted">{s.summary}</span>}
+                    {SERVICE_ICON[s.slug] && <PixelIcon name={SERVICE_ICON[s.slug]} className="mt-px size-5 shrink-0 text-ink-muted group-hover:text-link" />}
+                    <span>
+                      <span className="font-medium">{s.name}</span>
+                      {s.summary && !compact && <span className="mt-0.5 block text-xs text-ink-muted">{s.summary}</span>}
+                    </span>
                   </Link>
                 </li>
               ))}

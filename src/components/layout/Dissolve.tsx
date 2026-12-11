@@ -47,9 +47,9 @@ export function Dissolve({ w, h = 64 }: { w: number; h?: number }) {
 }
 
 /** Label tercetak dua kali: pasangannya menggulir naik bersama saat hover. Salinan kedua disembunyikan dari pembaca layar. */
-export function Roll({ children }: { children: ReactNode }) {
+export function Roll({ children, wrap = false }: { children: ReactNode; wrap?: boolean }) {
   return (
-    <span className="roll">
+    <span className={wrap ? 'roll roll-wrap' : 'roll'}>
       <span>{children}</span>
       <span aria-hidden="true">{children}</span>
     </span>

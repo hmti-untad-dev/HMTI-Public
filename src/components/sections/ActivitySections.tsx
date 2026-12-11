@@ -1,4 +1,6 @@
 import Link from '@/components/ui/AppLink'
+import { FlapBoard } from '../hero/FlapBoard'
+import { getBoardRows } from '@/lib/board'
 
 import { type ActivityStats, buildWeeks, dayKey, summarize } from '@/lib/activity-core'
 import { getActivity, getActivityYears, getLandmarks, getProkerProgress } from '@/lib/activity'
@@ -117,13 +119,15 @@ type Props = {
   /** Membuat URL untuk berganti tahun. Sertakan parameter lain yang perlu dipertahankan. */
   hrefFor: (year: number) => string
   tone?: 'alt'
+  /** Tampilkan papan kabar split-flap (agenda terdekat + berita) di atas heatmap. Dipakai di /kegiatan. */
+  withBoard?: boolean
 }
 
 /** Heatmap aktivitas satu tahun (kegiatan + berita + hari penting) disusul progres program kerja yang terlipat. */
-export async function ActivitySection({ period, year: picked, hrefFor, tone }: Props) {
+export async function ActivitySection({ period, year: picked, hrefFor, tone, withBoard = false }: Props) {
   const years = await getActivityYears()
   const year = picked && years.includes(picked) ? picked : (period?.year ?? new Date().getFullYear())
-  const [map, landmarks] = await Promise.all([getActivity(year), getLandmarks(year)])
+  const [map, landmarks, board] = await Promise.all([getActivity(year), getLandmarks(year), withBoard ? getBoardRows() : Promise.resolve([])])
   const stats = summarize(map, year)
   return (
     <Section id="denyut" tone={tone} eyebrow={`Tahun ${year}`} title="Denyut Himpunan">
@@ -134,6 +138,11 @@ export async function ActivitySection({ period, year: picked, hrefFor, tone }: P
         </p>
         <YearStepper years={years} current={year} hrefFor={hrefFor} />
       </div>
+      {board.length > 0 && (
+        <div className="mb-8">
+          <FlapBoard rows={board} />
+        </div>
+      )}
       <dl className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {statsView(stats).map((s) => (
           <Stat key={s.label} {...s} />

@@ -1,7 +1,7 @@
-import { getActivePeriod, getCabinet, getSiteSettings } from '@/lib/data'
+import { getActivePeriod, getCabinet, getHeroPhotos, getSiteSettings } from '@/lib/data'
 import { MOTTO } from '@/content/tentang'
 import { type MottoLine, PixelMotto, type Tone } from '../hero/PixelMotto'
-import { TechOrbit } from '../hero/TechOrbit'
+import { PhotoRails, PhotoStrip } from '../hero/PhotoCollage'
 import { Button } from '../ui/Button'
 import { Container } from '../ui/Container'
 import { MembershipStats } from '../hero/MembershipStats'
@@ -24,37 +24,40 @@ function toLines(motto: string): MottoLine[] {
 }
 
 /**
- * Hero beranda: jargon HMTI sebagai tipografi piksel interaktif (PixelMotto) dan konstelasi bidang IT (TechOrbit),
+ * Hero beranda: jargon HMTI sebagai tipografi piksel interaktif (PixelMotto) diapit rel foto kegiatan ber-dither dan stiker (PhotoRails/PhotoStrip),
  * lalu "HMTI dalam angka" (MembershipStats: data per angkatan dari content/keanggotaan.ts + pengurus aktif dari CMS).
  */
 export async function Hero() {
-  const [settings, period] = await Promise.all([getSiteSettings(), getActivePeriod()])
+  const [settings, period, photos] = await Promise.all([getSiteSettings(), getActivePeriod(), getHeroPhotos()])
   const cabinet = await getCabinet(period)
   const motto = settings.motto || MOTTO
   return (
-    <section className="hero relative overflow-clip border-b border-line bg-surface-alt">
-      <Container className="hero-scroll grid gap-10 pb-10 pt-12 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
-        <div data-enter>
-          <p className="text-sm font-semibold text-link">
-            {settings.orgName || 'HMTI UNTAD'}
-            {period?.cabinetName && ` · ${period.cabinetName}`}
-            {period && ` · Periode ${period.year}`}
-          </p>
-          <PixelMotto lines={toLines(motto)} className="mt-5" />
-          <p className="mt-7 max-w-xl text-lg text-ink-muted">{settings.hero?.subheadline || settings.tagline || settings.orgFullName}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button href={settings.hero?.ctaHref || '/tentang'}>{settings.hero?.ctaLabel || 'Kenali Kami'}</Button>
-            <Button href="/layanan" variant="outline">
-              Ajukan Layanan
-            </Button>
+    <section className="hero relative overflow-clip border-b border-line bg-surface-alt" data-pause-offscreen>
+      <div className="relative">
+        <PhotoRails photos={photos} label={period?.cabinetName || 'HMTI UNTAD'} />
+        <Container className="hero-scroll relative pb-10 pt-12 sm:pt-16 lg:flex lg:min-h-[44rem] lg:items-center lg:justify-center lg:py-20">
+          <div data-enter className="hero-center flex flex-col items-center text-center">
+            <p className="text-sm font-semibold text-link">
+              {settings.orgName || 'HMTI UNTAD'}
+              {period?.cabinetName && ` · ${period.cabinetName}`}
+              {period && ` · Periode ${period.year}`}
+            </p>
+            <PixelMotto lines={toLines(motto)} className="mt-5 w-fit text-left" />
+            <p className="mt-7 max-w-xl text-lg text-ink-muted">{settings.hero?.subheadline || settings.tagline || settings.orgFullName}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button href={settings.hero?.ctaHref || '/tentang'}>{settings.hero?.ctaLabel || 'Kenali Kami'}</Button>
+              <Button href="/layanan" variant="outline">
+                Ajukan Layanan
+              </Button>
+            </div>
           </div>
-        </div>
-        <div className="hero-panel">
-          <TechOrbit />
-        </div>
-      </Container>
+          <div className="mt-10 lg:hidden">
+            <PhotoStrip photos={photos} label={period?.cabinetName || 'HMTI UNTAD'} />
+          </div>
+        </Container>
+      </div>
 
-      <Container className="pb-14">
+      <Container className="relative pb-14">
         <MembershipStats pengurus={cabinet.total} pengurusYear={period?.year} chart={false} />
       </Container>
     </section>

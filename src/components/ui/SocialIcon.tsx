@@ -1,4 +1,7 @@
-/** Ikon sosial (garis tipis) berdasarkan nama platform. Tidak ada pustaka ikon pihak ketiga. */
+import { PIXEL_ICONS } from '@/content/pixel-icons'
+import { PixelIcon } from './PixelIcon'
+
+/** Ikon sosial berdasarkan nama platform: versi piksel Streamline bila ada, garis tipis buatan sendiri sebagai cadangan. */
 const PATHS: Record<string, React.ReactNode> = {
   instagram: (
     <>
@@ -25,6 +28,7 @@ const PATHS: Record<string, React.ReactNode> = {
 
 export function SocialIcon({ platform, className = 'size-[18px]' }: { platform: string; className?: string }) {
   const key = platform.toLowerCase()
+  if (key in PIXEL_ICONS) return <PixelIcon name={key as keyof typeof PIXEL_ICONS} className={className} />
   const body = PATHS[key]
   if (!body) return <span className="text-xs font-medium">{platform.slice(0, 2)}</span>
   return (

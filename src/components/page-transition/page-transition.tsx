@@ -131,20 +131,39 @@ export function TransitionPage({ children }: { children: ReactNode }) {
     return Page ? <Page>{children}</Page> : children
 }
 
-export function TransitionLink({ href, preload, ...rest }: TransitionLinkProps) {
+export function TransitionLink({ href, preload, prefetch, ...rest }: TransitionLinkProps) {
     const navigate = useContext(NavigateContext)
+    const router = useRouter()
+    const prefetched = useRef(false)
 
     const preloadAssets = () => {
         for (const url of preload ?? []) new Image().src = url
+    }
+    // Hemat: halaman tujuan tidak di-prefetch begitu tautan terlihat (beranda punya puluhan tautan, tiap prefetch
+    // berarti satu render server), tapi saat ada niat: kursor mendekat, fokus keyboard, atau jari menyentuh.
+    const intent = () => {
+        if (prefetch === false || prefetched.current || typeof href !== "string") return
+        prefetched.current = true
+        router.prefetch(href)
     }
 
     return (
         <Link
             {...rest}
             href={href}
+            prefetch={false}
             onPointerEnter={(event) => {
                 rest.onPointerEnter?.(event)
+                intent()
                 preloadAssets()
+            }}
+            onFocus={(event) => {
+                rest.onFocus?.(event)
+                intent()
+            }}
+            onTouchStart={(event) => {
+                rest.onTouchStart?.(event)
+                intent()
             }}
             onNavigate={(event) => {
                 if (!navigate) return

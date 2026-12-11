@@ -24,6 +24,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/tentang#lambang', label: 'Makna lambang' },
       { href: '/tentang#keanggotaan', label: 'Keanggotaan' },
       { href: '/tentang#struktur', label: 'Struktur organisasi' },
+      { href: '/tentang#komunitas', label: 'Komunitas binaan' },
       { href: '/tentang#sejarah', label: 'Sejarah' },
       { href: '/tentang#mars', label: 'Mars HMTI UNTAD' },
       { href: '/tentang#dokumen', label: 'Dokumen' },

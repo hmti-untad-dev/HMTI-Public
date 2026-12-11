@@ -14,6 +14,7 @@ import { Albums } from './collections/Albums'
 import { Articles } from './collections/Articles'
 import { BestPhotos } from './collections/BestPhotos'
 import { ChatMessages } from './collections/ChatMessages'
+import { Communities } from './collections/Communities'
 import { Departments } from './collections/Departments'
 import { Documents } from './collections/Documents'
 import { Editions } from './collections/Editions'
@@ -155,6 +156,7 @@ export default buildConfig({
     People,
     Departments,
     Memberships,
+    Communities,
     // Sistem
     Users,
     Media,

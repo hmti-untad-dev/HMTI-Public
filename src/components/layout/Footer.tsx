@@ -99,7 +99,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.platform}
-                    className="flex size-11 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-brand hover:text-link"
+                    className="flex size-11 items-center justify-center border border-line text-ink transition-colors hover:border-brand hover:text-link"
                   >
                     <SocialIcon platform={s.platform} />
                   </a>
@@ -134,6 +134,17 @@ export function Footer({ settings }: { settings: SiteSetting }) {
             </li>
           </ul>
           <p className="w-full border-t border-line pt-3 font-mono text-[0.68rem] tracking-[0.06em]">{CREDIT}</p>
+          <p className="w-full text-[0.7rem]">
+            Ikon piksel oleh{' '}
+            <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+              Streamline
+            </a>
+            , lisensi{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+              CC BY 4.0
+            </a>
+            .
+          </p>
         </Container>
       </div>
     </footer>

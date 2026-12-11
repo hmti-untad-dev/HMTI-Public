@@ -44,11 +44,12 @@ type Props = {
 }
 
 /**
- * Kartu kutipan tamu/testimoni: tanda kutip piksel, teks kutipan, lalu identitas (monogram inisial karena foto
- * jarang tersedia, nama, peran, dan sumber berita bila ada). `lg` untuk kutipan utama, `md` untuk lainnya.
+ * Kartu kutipan tamu/testimoni: tanda kutip piksel, teks kutipan, lalu identitas (foto bila diunggah di admin,
+ * monogram inisial bila belum, nama, peran, dan sumber berita bila ada). `lg` untuk kutipan utama, `md` untuk lainnya.
  */
 export function QuoteCard({ quote: q, size = 'md', context, className = '' }: Props) {
   const lg = size === 'lg'
+  const photo = q.photo && typeof q.photo === 'object' ? q.photo : null
   return (
     <figure className={`group flex h-full flex-col border border-line bg-surface ${lg ? 'p-6 sm:p-8' : 'p-5 sm:p-6'} ${className}`}>
       <PixelMark className={`${lg ? 'w-12' : 'w-9'} text-link transition-transform duration-300 group-hover:-translate-y-0.5`} />
@@ -58,12 +59,23 @@ export function QuoteCard({ quote: q, size = 'md', context, className = '' }: Pr
         {q.quote}
       </blockquote>
       <figcaption className={`flex items-center gap-3 border-t border-line ${lg ? 'mt-6 pt-5' : 'mt-5 pt-4'}`}>
-        <span
-          aria-hidden="true"
-          className={`grid shrink-0 place-items-center bg-brand-soft font-mono font-bold text-link ${lg ? 'size-12 text-sm' : 'size-10 text-xs'}`}
-        >
-          {initials(q.authorName)}
-        </span>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo.sizes?.card?.url || photo.url || ''}
+            alt=""
+            loading="lazy"
+            className={`shrink-0 bg-brand-soft object-cover ${lg ? 'size-16' : 'size-12'}`}
+            style={{ objectPosition: `${photo.focalX ?? 50}% ${photo.focalY ?? 50}%` }}
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={`grid shrink-0 place-items-center bg-brand-soft font-mono font-bold text-link ${lg ? 'size-12 text-sm' : 'size-10 text-xs'}`}
+          >
+            {initials(q.authorName)}
+          </span>
+        )}
         <span className="min-w-0 text-sm">
           <span className="block font-semibold text-ink">{q.authorName}</span>
           {q.authorRole && <span className="block text-ink-muted">{q.authorRole}</span>}

@@ -348,6 +348,13 @@ export const getPartners = cache(async () => {
   return docs
 })
 
+/** Komunitas binaan untuk /tentang#komunitas. Yang belum punya penjelasan dianggap belum siap tampil. */
+export const getCommunities = cache(async () => {
+  const payload = await getClient()
+  const { docs } = await payload.find({ collection: 'communities', sort: 'order', limit: 20, depth: 1 })
+  return docs.filter((c) => (c.description ?? '').trim().length > 0)
+})
+
 export const getDocuments = cache(async () => {
   const payload = await getClient()
   const { docs } = await payload.find({ collection: 'documents', limit: 50, depth: 1 })
@@ -380,3 +387,35 @@ export async function getResearch(slug: string) {
   const { docs } = await payload.find({ collection: 'researches', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, { title: { not_like: `%${SAMPLE_MARK}%` } }] }, limit: 1, depth: 1 })
   return docs[0] ?? null
 }
+
+/** Satu foto kolase hero: alamat gambar ukuran kartu, keterangan singkat, dan tautan program asalnya. */
+export type HeroPhoto = { id: number; src: string; alt: string; program: string; caption: string; href: string }
+
+/**
+ * Foto kegiatan asli untuk kolase hero: sampul dan galeri tiap program kerja, digilir antarprogram
+ * agar tidak semuanya dari satu kegiatan. Foto bertanda contoh dilewati. Maksimal 9 (4 kiri, 5 kanan).
+ */
+export const getHeroPhotos = cache(async (): Promise<HeroPhoto[]> => {
+  const payload = await getClient()
+  const { docs } = await payload.find({ collection: 'programs', sort: 'order', limit: 50, depth: 1, pagination: false })
+  const perProgram: HeroPhoto[][] = []
+  const seen = new Set<number>()
+  for (const p of docs) {
+    const list: HeroPhoto[] = []
+    const add = (m: Media | null, caption?: string | null) => {
+      // Kartu kolase hanya ±230 px dan dither 112 px: cukup thumbnail persegi 400 px (jauh lebih ringan dari card 800 px).
+      const src = m?.sizes?.thumbnail?.url || m?.sizes?.card?.url || m?.url
+      if (!m || !src || seen.has(m.id)) return
+      const text = (caption || m.alt || '').replace(/^.*?:\s*/, '')
+      if (`${text} ${m.filename ?? ''}`.toLowerCase().includes('contoh')) return
+      seen.add(m.id)
+      list.push({ id: m.id, src, alt: m.alt || `${p.name}: ${text}`, program: p.name, caption: text, href: `/kegiatan/${p.slug}` })
+    }
+    for (const g of p.gallery ?? []) add(mediaOf(g.image), g.caption)
+    add(mediaOf(p.cover), null)
+    if (list.length) perProgram.push(list)
+  }
+  const out: HeroPhoto[] = []
+  for (let i = 0; out.length < 9 && perProgram.some((l) => l[i]); i++) for (const l of perProgram) if (l[i] && out.length < 9) out.push(l[i])
+  return out
+})

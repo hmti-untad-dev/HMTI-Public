@@ -4,11 +4,12 @@ import Link from '@/components/ui/AppLink'
 import { MembershipStats } from '@/components/hero/MembershipStats'
 import { LegacySection } from '@/components/legacy/LegacySection'
 import { FounderMessages } from '@/components/tentang/FounderMessages'
+import { Communities } from '@/components/tentang/Communities'
 import { LogoExplorer } from '@/components/tentang/LogoExplorer'
 import { MarsPlayer } from '@/components/mars/MarsPlayer'
 import { Accordion } from '@/components/ui/Accordion'
 import { PolaroidCarousel } from '@/components/ui/PolaroidCarousel'
-import { LabPhoto } from '@/components/ui/LabPhoto'
+import { LAB_OBJECTS, VisionScanner } from '@/components/ui/VisionScanner'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
@@ -46,7 +47,7 @@ import { aboutFacts } from '@/components/ui/FactStrip'
 import { JTI_LINKS } from '@/lib/nav'
 import { pad } from '@/lib/format'
 import { DocumentList } from '@/components/ui/DocumentList'
-import { getActivePeriod, getDocuments, getSiteSettings, mediaOf } from '@/lib/data'
+import { getActivePeriod, getCommunities, getDocuments, getSiteSettings, mediaOf } from '@/lib/data'
 
 export const metadata: Metadata = {
   title: 'Tentang',
@@ -65,7 +66,7 @@ const JUMLAH_JENJANG: Record<string, number> = {
 const nf = new Intl.NumberFormat('id-ID')
 
 export default async function AboutPage() {
-  const [settings, period, cmsDocs] = await Promise.all([getSiteSettings(), getActivePeriod(), getDocuments()])
+  const [settings, period, cmsDocs, communities] = await Promise.all([getSiteSettings(), getActivePeriod(), getDocuments(), getCommunities()])
 
   // Visi-misi periode aktif dari CMS bila diisi; jika tidak, pakai GBHO.
   const visi = period?.vision || VISI_GBHO
@@ -96,6 +97,7 @@ export default async function AboutPage() {
           { id: 'asas-tujuan', label: 'Asas' },
           { id: 'keanggotaan', label: 'Keanggotaan' },
           { id: 'struktur', label: 'Struktur' },
+          ...(communities.length ? [{ id: 'komunitas', label: 'Komunitas' }] : []),
           { id: 'mars', label: 'Mars' },
           ...(docs.length ? [{ id: 'dokumen', label: 'Dokumen' }] : []),
           { id: 'jti', label: 'Jurusan' },
@@ -116,7 +118,14 @@ export default async function AboutPage() {
             </div>
           </div>
           <div>
-            <LabPhoto caption={false} />
+            <VisionScanner
+              src="/brand/lab-informatika.webp"
+              alt="Gedung Laboratorium Informatika Universitas Tadulako, tempat sekretariat HMTI UNTAD"
+              width={611}
+              height={348}
+              objects={LAB_OBJECTS}
+              caption="Laboratorium Informatika, sekretariat HMTI UNTAD"
+            />
             <dl className="grid border-x border-b border-line bg-surface-raised text-sm sm:grid-cols-2">
               <div className="p-4">
                 <dt className="text-xs font-semibold text-ink-muted">Sekretariat</dt>
@@ -365,6 +374,15 @@ export default async function AboutPage() {
           </Reveal>
         </div>
       </Section>
+
+      {communities.length > 0 && (
+        <Section id="komunitas" title="Komunitas binaan">
+          <p className="-mt-2 mb-8 max-w-2xl text-ink-muted">
+            Unit kegiatan semi-otonom dalam koordinasi HMTI UNTAD, wadah minat dan bakat mahasiswa dengan struktur kerja sendiri.
+          </p>
+          <Communities />
+        </Section>
+      )}
 
       <Section id="mars" title={MARS_JUDUL}>
         <MarsPlayer src={marsSrc} title={MARS_JUDUL} composer={MARS_PENCIPTA} youtube={MARS_YOUTUBE} bait={MARS_BAIT} cues={MARS_CUES} end={MARS_SELESAI} />

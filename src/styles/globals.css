@@ -219,6 +219,10 @@
 .roll > span + span {
   transform: translateY(100%);
 }
+/* Label boleh berganti baris (mis. nama angkatan panjang di kotak sempit). */
+.roll-wrap > span {
+  white-space: normal;
+}
 @media (prefers-reduced-motion: no-preference) {
   .roll > span {
     transition: transform 0.48s cubic-bezier(0.625, 0.05, 0, 1);
@@ -1277,6 +1281,22 @@ html.lenis {
 }
 .orbit-tile:hover {
   border-color: var(--link);
+  transform: translateY(-3px);
+}
+.orbit-tile {
+  transition:
+    border-color 0.2s,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Ubin yang sedang digeser atau melenting pulang berada di atas ubin lain dan kabel. */
+.orbit-item:has([data-dragging]),
+.orbit-item:has([data-returning]) {
+  z-index: 6;
+}
+.orbit-tile[data-dragging] {
+  border-color: var(--link);
+  transform: scale(1.1);
+  box-shadow: 0 10px 0 -4px rgb(0 0 0 / 0.25);
 }
 .orbit-art {
   display: block;
@@ -1402,6 +1422,34 @@ html.lenis {
   }
   .orbit-tile {
     width: 5.1rem;
+  }
+  /* Versi ringkas (Tentang Kami di beranda): lingkaran, ubin, dan chip inti lebih kecil. */
+  .orbit-compact {
+    max-width: 26rem;
+  }
+  .orbit-compact .orbit-tile {
+    width: 3.9rem;
+    gap: 0.15rem;
+    padding: 0.4rem 0.2rem 0.35rem;
+  }
+  .orbit-compact .orbit-art {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .orbit-compact .orbit-label {
+    font-size: 0.48rem;
+  }
+  .orbit-compact .orbit-core {
+    width: 4.6rem;
+    height: 4.6rem;
+    gap: 0.25rem;
+  }
+  .orbit-compact .orbit-core img {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .orbit-compact .orbit-core span {
+    font-size: 0.68rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2211,4 +2259,381 @@ html.lenis {
   50% {
     transform: translate(2%, -2%) rotate(-3deg);
   }
+}
+
+/* ---------- Papan kabar split-flap di hero (pasangan: components/hero/FlapBoard.tsx) ---------- */
+/* Papan selalu gelap di kedua tema: ia benda (papan jadwal), bukan permukaan halaman. */
+.flap-board {
+  --ts: clamp(0.95rem, 0.7rem + 0.75vw, 1.4rem);
+  --tw: calc(var(--ts) * 1.05);
+  background: #0e0f13;
+  color: #b3b3b3;
+  border: 1px solid #2a2c36;
+  padding: clamp(0.85rem, 1.8vw, 1.35rem);
+}
+.flap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+.flap-btn {
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  border: 1px solid #3a3d4a;
+  color: #eceef7;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.flap-btn:hover {
+  border-color: #b4d6fe;
+}
+.flap-btn:active {
+  transform: translateY(1px);
+}
+.flap-cols {
+  display: none;
+  font-size: 0.75rem;
+  color: #8f93a3;
+  padding-bottom: 0.4rem;
+}
+.flap-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'date status' 'title title';
+  gap: 0.5rem 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid #22242d;
+}
+@media (min-width: 768px) {
+  .flap-cols,
+  .flap-row {
+    display: grid;
+    grid-template-columns: calc(6 * (var(--tw) + 3px)) minmax(0, 1fr) calc(8 * (var(--tw) + 3px));
+    grid-template-areas: 'date title status';
+    column-gap: clamp(1rem, 2vw, 1.75rem);
+    align-items: start;
+  }
+}
+.flap-date {
+  grid-area: date;
+}
+.flap-title {
+  grid-area: title;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px calc(var(--tw) * 0.55);
+}
+.flap-status {
+  grid-area: status;
+  justify-self: end;
+}
+.flap-tiles {
+  display: inline-flex;
+  gap: 3px;
+}
+.flap-t {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tw);
+  height: calc(var(--ts) * 1.55);
+  background: #23262f;
+  color: #eceef7;
+  font-family: var(--font-mono);
+  font-size: var(--ts);
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 1px;
+  transition: background-color 0.2s;
+}
+.flap-t::before {
+  content: attr(data-ch);
+}
+/* Celah engsel di tengah keping. */
+.flap-t::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: #0e0f13;
+}
+.flap-status .flap-t {
+  color: #8f93a3;
+}
+.flap-link[data-live] .flap-status .flap-t {
+  color: #b4d6fe;
+}
+.flap-link:hover .flap-t,
+.flap-link:focus-visible .flap-t {
+  background: #2f3342;
+}
+.flap-link:hover .flap-title .flap-t,
+.flap-link:focus-visible .flap-title .flap-t {
+  color: #b4d6fe;
+}
+.flap-link:focus-visible {
+  outline: 2px solid #b4d6fe;
+  outline-offset: 2px;
+}
+
+/* ---------- Kolase foto kegiatan ber-dither di hero (pasangan: components/hero/PhotoCollage.tsx) ---------- */
+.collage-rails {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .collage-rails {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    isolation: isolate;
+  }
+}
+.collage-rail {
+  --rail: clamp(170px, 19vw, 290px);
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0.75rem;
+  container-type: size;
+  width: var(--rail);
+}
+.collage-rail-l {
+  left: 0;
+}
+.collage-rail-r {
+  right: 0;
+}
+.collage-rail .collage-card,
+.sticker {
+  pointer-events: auto;
+}
+.collage-strip {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  padding-block: 1.25rem 0.5rem;
+}
+.collage-strip .collage-card {
+  position: relative;
+  flex: none;
+  width: clamp(5.5rem, 22vw, 8rem);
+  margin-inline: -0.55rem;
+}
+.collage-strip .collage-cap {
+  display: none;
+}
+/* Di layar sempit cukup 5 foto; mulai lg seluruh deret (maks. 9) tampil lebih besar dengan keterangan saat disentuh. */
+.collage-strip a.collage-card:nth-of-type(n + 6) {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .collage-strip .collage-card {
+    width: clamp(8rem, 10.5vw, 10rem);
+    margin-inline: -0.4rem;
+  }
+  .collage-strip a.collage-card:nth-of-type(n + 6) {
+    display: block;
+  }
+  .collage-strip .collage-cap {
+    display: block;
+  }
+}
+/* Foto dan stiker bisa digeser (bermagnet: melenting pulang saat dilepas). Posisi geser lewat properti
+   translate supaya tidak bentrok dengan rotate/scale. Lapisan: foto < foto disorot (10) < foto digeser (30)
+   < stiker (40) < stiker digeser (50), jadi stiker selalu di atas foto. */
+[data-drag] {
+  translate: var(--dx, 0) var(--dy, 0);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.collage-rails [data-drag] {
+  touch-action: none;
+}
+[data-drag][data-dragging] {
+  cursor: grabbing;
+  transition: none;
+}
+.collage-card[data-dragging],
+.collage-card[data-returning] {
+  z-index: 30;
+}
+.sticker[data-dragging],
+.sticker[data-returning] {
+  z-index: 50;
+}
+.collage-card[data-dragging] {
+  transform: rotate(0deg) scale(1.08);
+  box-shadow: 0 14px 0 -6px rgb(0 0 0 / 0.35);
+}
+.sticker[data-dragging] {
+  transform: rotate(0deg) scale(1.2);
+}
+[data-drag][data-returning] {
+  transition:
+    translate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-drag][data-returning] {
+    transition: none;
+  }
+}
+/* Stiker: potongan tempel putih dengan bayangan tipis, miring, sedikit membesar saat disentuh. */
+.sticker {
+  position: absolute;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 0.4rem;
+  background: #fff;
+  color: #3e4094;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.28);
+  transform: rotate(var(--rot));
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sticker:hover,
+.sticker:focus-visible {
+  transform: rotate(0deg) scale(1.12);
+}
+.sticker:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+.sticker-logo {
+  padding: 3px;
+  border-radius: 999px;
+}
+.sticker-logo img {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+}
+.sticker-text {
+  padding: 0.35rem 0.85rem;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: #3e4094;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sticker {
+    animation: sticker-in 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+    animation-delay: calc(var(--intro, 0s) + 0.6s + var(--i) * 110ms);
+  }
+}
+@keyframes sticker-in {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--rot) - 25deg)) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot));
+  }
+}
+/* Jargon di tengah hero, diapit rel foto: sedikit lebih kecil agar muat di antara kedua rel. */
+@media (min-width: 1024px) {
+  .hero-center .pixel-motto {
+    --motto-size: clamp(4rem, 6.6vw, 7.25rem);
+  }
+}
+.collage-card {
+  position: absolute;
+  display: block;
+  padding: 0.4rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  transform: rotate(var(--rot));
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s;
+}
+.collage-card:hover,
+.collage-card:focus-visible {
+  z-index: 10;
+  transform: rotate(0deg) scale(1.05);
+  border-color: var(--brand);
+}
+.collage-card:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+.collage-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+.collage-photo img,
+.collage-photo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.collage-photo canvas {
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.collage-card[data-ready] canvas {
+  opacity: 1;
+}
+.collage-cap {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.collage-card:hover .collage-cap,
+.collage-card:focus-visible .collage-cap {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collage-card {
+    animation: collage-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--intro, 0s) + 0.2s + var(--i) * 90ms);
+  }
+}
+@keyframes collage-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotate(calc(var(--rot) * 2.5));
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot));
+  }
+}
+
+/* Animasi di luar layar dijeda (data-offscreen diisi Interactions lewat IntersectionObserver). */
+[data-offscreen='true'],
+[data-offscreen='true'] *,
+[data-offscreen='true']::after,
+[data-offscreen='true'] *::before,
+[data-offscreen='true'] *::after {
+  animation-play-state: paused !important;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PixelIcon, SERVICE_ICON } from '@/components/ui/PixelIcon'
 import Link from '@/components/ui/AppLink'
 
 import { ProgramCard } from '@/components/cards/ProgramCard'
@@ -59,7 +60,11 @@ function ServiceList({ services }: { services: Service[] }) {
       {services.map((s, i) => (
         <li key={s.id} className="bg-surface">
           <Link href={`/layanan/${s.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-raised sm:p-6">
-            <span className="font-mono text-xs text-ink-muted">{pad(i + 1)}</span>
+            {SERVICE_ICON[s.slug] ? (
+              <PixelIcon name={SERVICE_ICON[s.slug]} className="size-8 text-ink-muted transition-colors group-hover:text-link" />
+            ) : (
+              <span className="font-mono text-xs text-ink-muted">{pad(i + 1)}</span>
+            )}
             <span className="mt-3 font-display text-lg font-semibold group-hover:text-link">{s.name}</span>
             {s.summary && <span className="mt-1.5 flex-1 text-sm text-ink-muted">{s.summary}</span>}
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-link">
