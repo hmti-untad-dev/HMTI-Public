@@ -2644,6 +2644,12 @@ html.lenis {
   filter: brightness(0) invert(1);
   opacity: 0.88;
 }
+/* Logo berwarna dengan tinta hitam (lambang, teks gelap): diberi pelat putih di tema gelap, warna tetap asli. */
+:root[data-theme='dark'] [data-dark='pelat'] img {
+  background: #fff;
+  padding: 0.35rem 0.5rem;
+  box-sizing: border-box;
+}
 
 /* Grid logo di halaman edisi: sel persegi bergaris tipis, tanpa latar. */
 .partner-logo {

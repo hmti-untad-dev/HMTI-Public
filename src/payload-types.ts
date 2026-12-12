@@ -665,9 +665,9 @@ export interface Partner {
   name: string;
   logo?: (number | null) | Media;
   /**
-   * Logo tampil tanpa kotak. Pilih "Putih" bila logonya gelap sehingga tenggelam di tema gelap situs.
+   * Logo tampil tanpa kotak. Pilih "Putih" bila logonya polos gelap sehingga tenggelam di tema gelap situs, atau "Pelat putih" bila logonya berwarna tapi punya teks/lambang hitam.
    */
-  logoOnDark?: ('asli' | 'putih') | null;
+  logoOnDark?: ('asli' | 'putih' | 'pelat') | null;
   url?: string | null;
   /**
    * Tempel link Instagram atau WhatsApp, mis. https://instagram.com/nama atau https://wa.me/628xx. Hanya terlihat di admin.

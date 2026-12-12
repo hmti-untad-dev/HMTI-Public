@@ -23,8 +23,9 @@ export const Partners: CollectionConfig = {
       options: [
         { label: 'Warna asli', value: 'asli' },
         { label: 'Putih (untuk logo bertinta hitam/gelap)', value: 'putih' },
+        { label: 'Pelat putih (logo berwarna dengan tinta hitam)', value: 'pelat' },
       ],
-      admin: { description: 'Logo tampil tanpa kotak. Pilih "Putih" bila logonya gelap sehingga tenggelam di tema gelap situs.' },
+      admin: { description: 'Logo tampil tanpa kotak. Pilih "Putih" bila logonya polos gelap sehingga tenggelam di tema gelap situs, atau "Pelat putih" bila logonya berwarna tapi punya teks/lambang hitam.' },
     },
     { name: 'url', type: 'text', label: 'Situs' },
     {
