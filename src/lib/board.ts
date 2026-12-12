@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import type { Program } from '@/payload-types'
 import { dayKey } from './activity-core'
-import { getClient } from './data'
+import { getCms } from './data'
 
 /** Satu baris papan kabar di hero: tanggal pendek, judul, dan status (H-7, BERJALAN, BERITA, ...). */
 export type BoardRow = { date: string; title: string; status: string; href: string; label: string }
@@ -30,7 +30,7 @@ function countdown(diff: number) {
  * hari penting berikutnya, lalu berita terbaru sebagai pengisi. Maksimal 6 baris (2 halaman x 3).
  */
 export const getBoardRows = cache(async (): Promise<BoardRow[]> => {
-  const payload = await getClient()
+  const payload = await getCms()
   const today = dayKey(new Date())
   const [editions, days, articles] = await Promise.all([
     payload.find({

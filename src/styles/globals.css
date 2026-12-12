@@ -2637,3 +2637,117 @@ html.lenis {
 [data-offscreen='true'] *::after {
   animation-play-state: paused !important;
 }
+
+/* ---------- Logo mitra (beranda dan halaman edisi) ---------- */
+/* Logo tanpa kotak/latar. Logo bertinta gelap (data-dark="putih") dibuat putih di tema gelap agar tetap terbaca. */
+:root[data-theme='dark'] [data-dark='putih'] img {
+  filter: brightness(0) invert(1);
+  opacity: 0.88;
+}
+
+/* Grid logo di halaman edisi: sel persegi bergaris tipis, tanpa latar. */
+.partner-logo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 16%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  transition: border-color 0.2s ease;
+}
+.partner-logo img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+a.partner-logo:hover,
+a.partner-logo:focus-visible {
+  border-color: var(--link);
+}
+
+/* Marquee mitra di beranda: berjalan tanpa henti, berhenti saat ditunjuk/difokus, lanjut saat dilepas. */
+.marquee {
+  --marquee-gap: clamp(2.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+.marquee-list {
+  display: flex;
+  align-items: center;
+  gap: var(--marquee-gap);
+  padding-right: var(--marquee-gap);
+}
+.marquee-item {
+  display: flex;
+  align-items: center;
+  padding-block: 0.5rem;
+}
+.marquee-item img {
+  height: clamp(3.5rem, 6vw, 4.75rem);
+  width: auto;
+  max-width: clamp(7.5rem, 14vw, 11rem);
+  object-fit: contain;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.marquee-item:hover img,
+.marquee-item:focus-visible img {
+  transform: scale(1.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee var(--marquee-duration, 60s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Gerak dikurangi: tidak berjalan, cukup digulir mendatar. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+}
+
+/* ---------- Scrollbar senada tema ---------- */
+/* Batang kotak (radius 0, seperti piksel situs) warna merek di atas lintasan latar; lebih terang saat ditunjuk.
+   Firefox memakai scrollbar-color; Chrome/Safari/Edge memakai ::-webkit-scrollbar. Ikut berganti saat tema berganti. */
+/* Chrome 121+ mengabaikan ::-webkit-scrollbar bila scrollbar-color diisi, jadi properti standar hanya untuk Firefox. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--brand) var(--bg-alt);
+  }
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+  border-left: 1px solid var(--line);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--brand);
+  border: 3px solid var(--bg-alt);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--link);
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--brand-hover);
+}
+::-webkit-scrollbar-corner {
+  background: var(--bg-alt);
+}

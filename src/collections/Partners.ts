@@ -15,6 +15,17 @@ export const Partners: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', label: 'Nama', required: true },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo' },
+    {
+      name: 'logoOnDark',
+      type: 'select',
+      label: 'Logo di tema gelap',
+      defaultValue: 'asli',
+      options: [
+        { label: 'Warna asli', value: 'asli' },
+        { label: 'Putih (untuk logo bertinta hitam/gelap)', value: 'putih' },
+      ],
+      admin: { description: 'Logo tampil tanpa kotak. Pilih "Putih" bila logonya gelap sehingga tenggelam di tema gelap situs.' },
+    },
     { name: 'url', type: 'text', label: 'Situs' },
     {
       name: 'contact',

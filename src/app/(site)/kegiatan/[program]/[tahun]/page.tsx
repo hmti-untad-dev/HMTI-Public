@@ -8,6 +8,7 @@ import { Img } from '@/components/ui/Img'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { RichText } from '@/components/ui/RichText'
 import { formatDateRange, pad } from '@/lib/format'
+import { PartnerLogos } from '@/components/ui/PartnerLogos'
 import { getEditionPartners, getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
 import type { Edition, Partner } from '@/payload-types'
 
@@ -184,8 +185,10 @@ export default async function EditionPage(props: Props) {
               {partnerGroups.map((g) => (
                 <div key={g.value} className="grid gap-3 sm:grid-cols-[10rem_1fr]">
                   <h3 className="pt-1.5 text-sm font-semibold text-ink-muted">{g.label}</h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {g.items.map((p) => (
+                  <div className="space-y-3">
+                    <PartnerLogos partners={g.items} size="sm" />
+                    <ul className="flex flex-wrap gap-2">
+                    {g.items.filter((p) => !mediaOf(p.logo)?.url).map((p) => (
                       <li key={p.id}>
                         {p.url ? (
                           <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-block border border-line px-3 py-1.5 text-sm hover:border-brand">
@@ -196,7 +199,8 @@ export default async function EditionPage(props: Props) {
                         )}
                       </li>
                     ))}
-                  </ul>
+                    </ul>
+                  </div>
                 </div>
               ))}
             </div>

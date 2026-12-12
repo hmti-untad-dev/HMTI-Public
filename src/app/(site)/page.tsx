@@ -5,6 +5,7 @@ import { GalleryPreview } from '@/components/sections/GalleryPreview'
 import { Hero } from '@/components/sections/Hero'
 import { LegacySection } from '@/components/legacy/LegacySection'
 import { NewsPreview } from '@/components/sections/NewsPreview'
+import { PartnersSection } from '@/components/sections/PartnersSection'
 import { ProgramsPreview } from '@/components/sections/ProgramsPreview'
 import { ProofSection } from '@/components/sections/ProofSection'
 import { ServicesPreview } from '@/components/sections/ServicesPreview'
@@ -30,6 +31,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <NewsPreview />
       <LegacySection tone="alt" />
       <GalleryPreview />
+      <PartnersSection />
       {/* Bab penutup "Layanan & bantuan": layanan lalu 3 pertanyaan teratas, mengarah ke tombol Ajukan layanan. */}
       <ServicesPreview />
       <FaqSection limit={3} />

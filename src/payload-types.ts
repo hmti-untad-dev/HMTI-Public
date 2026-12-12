@@ -664,6 +664,10 @@ export interface Partner {
   id: number;
   name: string;
   logo?: (number | null) | Media;
+  /**
+   * Logo tampil tanpa kotak. Pilih "Putih" bila logonya gelap sehingga tenggelam di tema gelap situs.
+   */
+  logoOnDark?: ('asli' | 'putih') | null;
   url?: string | null;
   /**
    * Tempel link Instagram atau WhatsApp, mis. https://instagram.com/nama atau https://wa.me/628xx. Hanya terlihat di admin.
@@ -1485,6 +1489,7 @@ export interface DocumentsSelect<T extends boolean = true> {
 export interface PartnersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  logoOnDark?: T;
   url?: T;
   contact?: T;
   role?: T;

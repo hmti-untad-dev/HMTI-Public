@@ -1,10 +1,10 @@
 import type { Department, Program } from '@/payload-types'
 import { type ActivityItem, type ActivityMap, type LandmarkMap, type ProkerGroup, addDays, dayKey, daypartOf } from './activity-core'
-import { getClient, getPeriods } from './data'
+import { getCms, getPeriods } from './data'
 
 /** Aktivitas per hari dalam satu tahun: edisi kegiatan (termasuk rentang hari) dan berita terbit. */
 export async function getActivity(year: number): Promise<ActivityMap> {
-  const payload = await getClient()
+  const payload = await getCms()
   const from = `${year}-01-01T00:00:00+08:00`
   const to = `${year}-12-31T23:59:59+08:00`
   const [editions, articles] = await Promise.all([
@@ -46,7 +46,7 @@ export async function getActivity(year: number): Promise<ActivityMap> {
 
 /** Hari penting himpunan pada satu tahun. Yang berulang muncul di tanggal yang sama tiap tahun. */
 export async function getLandmarks(year: number): Promise<LandmarkMap> {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'special-days', limit: 300, depth: 0, pagination: false })
   const today = dayKey(new Date())
   const map: LandmarkMap = {}
@@ -62,7 +62,7 @@ export async function getLandmarks(year: number): Promise<LandmarkMap> {
 
 /** Tahun yang bisa dipilih pada heatmap: tahun semua periode, tahun ini, dan tahun hari penting sekali-jadi. */
 export async function getActivityYears(): Promise<number[]> {
-  const [periods, payload] = await Promise.all([getPeriods(), getClient()])
+  const [periods, payload] = await Promise.all([getPeriods(), getCms()])
   const { docs } = await payload.find({ collection: 'special-days', where: { recurring: { equals: false } }, limit: 300, depth: 0, pagination: false })
   const years = new Set<number>([new Date().getFullYear(), ...periods.map((p) => p.year), ...docs.map((d) => Number(dayKey(d.date).slice(0, 4)))])
   return [...years].sort((a, b) => a - b)
@@ -70,7 +70,7 @@ export async function getActivityYears(): Promise<number[]> {
 
 /** Edisi kegiatan satu periode dikelompokkan per departemen penyelenggara (urutan departemen dari CMS). */
 export async function getProkerProgress(periodId: number): Promise<ProkerGroup[]> {
-  const payload = await getClient()
+  const payload = await getCms()
   const [{ docs: editions }, { docs: departments }] = await Promise.all([
     payload.find({ collection: 'editions', where: { period: { equals: periodId } }, sort: 'startDate', limit: 300, depth: 2, pagination: false }),
     payload.find({ collection: 'departments', sort: 'order', limit: 50, depth: 0 }),

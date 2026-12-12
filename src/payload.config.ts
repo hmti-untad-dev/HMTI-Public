@@ -37,6 +37,7 @@ import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
 import { ADMIN_HELP } from './content/admin-help'
 import { withAudit, withGlobalAudit } from './lib/audit'
+import { withGlobalRevalidate, withRevalidate } from './lib/cms-cache'
 import { LEXICAL_ID } from './content/admin-i18n'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -163,8 +164,10 @@ export default buildConfig({
     AdminLogs,
   ]
     .map(withHelp)
-    .map(withAudit),
-  globals: [SiteSettings].map(withGlobalHelp).map(withGlobalAudit),
+    .map(withAudit)
+    // Simpan/hapus di admin langsung menyegarkan cache situs publik.
+    .map(withRevalidate),
+  globals: [SiteSettings].map(withGlobalHelp).map(withGlobalAudit).map(withGlobalRevalidate),
   // Antarmuka admin berbahasa Indonesia (pengguna tetap bisa mengganti bahasa di halaman Akun).
   i18n: { supportedLanguages: { id }, fallbackLanguage: 'id', translations: { id: { lexical: LEXICAL_ID } } },
   editor: lexicalEditor(),

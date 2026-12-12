@@ -5,7 +5,7 @@ import { ResearchCard } from '@/components/cards/ResearchCard'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { getClient, getResearches } from '@/lib/data'
+import { getCms, getResearches } from '@/lib/data'
 
 export const metadata: Metadata = { title: 'Hasil Riset' }
 
@@ -15,7 +15,7 @@ const PUBLISHERS = ['rinoya', 'intelektual', 'humas']
 export default async function ResearchPage({ searchParams }: { searchParams: Promise<{ dept?: string; page?: string }> }) {
   const { dept, page } = await searchParams
   const current = Math.max(1, Number(page) || 1)
-  const payload = await getClient()
+  const payload = await getCms()
   const [{ docs: departments }, result] = await Promise.all([
     payload.find({ collection: 'departments', where: { slug: { in: PUBLISHERS } }, limit: 10, depth: 0 }),
     getResearches({ department: dept && PUBLISHERS.includes(dept) ? dept : undefined, limit: 9, page: current }),

@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { BootScreen } from '@/components/boot/BootScreen'
 import { TransitionPage } from '@/components/page-transition/page-transition'
+import { HeatTrail } from '@/components/layout/HeatTrail'
 import { Interactions } from '@/components/layout/Interactions'
 import { PixelTransition } from '@/components/layout/PixelTransition'
 import { SelectionChip } from '@/components/layout/SelectionChip'
@@ -16,9 +17,9 @@ import { BackToTop } from '@/components/ui/BackToTop'
 import { isCursor } from '@/lib/cursors'
 import { getNavData, getSiteSettings } from '@/lib/data'
 
-// Konten berasal dari CMS dan berubah kapan saja; skeleton merender tiap request.
-// Ganti ke ISR + revalidasi dari hook Payload bila trafik menuntut.
-export const dynamic = 'force-dynamic'
+// Halaman tanpa parameter URL dirender sekali lalu disimpan; data CMS di-cache (getCms di lib/data.ts).
+// Keduanya disegarkan otomatis oleh hook Payload (refreshSiteCache di lib/cms-cache.ts) setiap admin menyimpan.
+// Bila NEXT_PUBLIC_SITE_URL masih localhost, siteBase membaca header permintaan sehingga halaman tetap dinamis.
 
 // Huruf situs, di-host sendiri oleh next/font saat build. Plus Jakarta Sans (Tokotype, Indonesia) untuk judul dan isi;
 // IBM Plex Mono hanya untuk angka, kode, dan data. Dipasang sebagai variabel CSS, dipakai token --font-sans/--font-mono.
@@ -83,6 +84,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <PixelTransition>
           <div className="scroll-progress" aria-hidden="true" />
           <Interactions />
+          <HeatTrail />
           <SelectionChip />
           <Navbar orgName={settings.orgName || 'HMTI'} departments={nav.departments} archivedYears={nav.archivedYears} />
           <main className="flex-1">

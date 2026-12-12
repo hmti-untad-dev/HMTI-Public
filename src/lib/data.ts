@@ -1,7 +1,9 @@
 import config from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
+import { CMS_TAG, CMS_TTL } from '@/lib/cms-cache'
 import { type Focus, hasFocus } from '@/lib/focus'
 import type { ActiveLoan, PublicItem } from '@/lib/inventory'
 import type { Department, Media, Membership, Period, Person } from '@/payload-types'
@@ -9,18 +11,38 @@ import type { Department, Media, Membership, Period, Person } from '@/payload-ty
 /** Satu-satunya pintu halaman publik ke Payload (Local API, tanpa HTTP hop). */
 export const getClient = cache(() => getPayload({ config }))
 
+type CmsReader = Pick<Payload, 'find' | 'findGlobal' | 'count'>
+
+/**
+ * Payload baca-saja untuk halaman publik: tiap query disimpan di cache data Next (kunci = argumennya, tag CMS_TAG),
+ * jadi pengunjung tidak lagi memukul database tiap kali membuka halaman. Cache dibuang otomatis oleh hook
+ * refreshSiteCache saat admin menyimpan atau menghapus apa pun. Server action dan admin tetap memakai getClient.
+ */
+export const getCms = cache(async (): Promise<CmsReader> => {
+  const payload = await getClient()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const wrap = <F extends (args: any) => Promise<unknown>>(name: string, fn: F): F =>
+    ((args: Parameters<F>[0]) =>
+      unstable_cache(() => fn(args), ['cms', name, JSON.stringify(args)], { tags: [CMS_TAG], revalidate: CMS_TTL })()) as F
+  return {
+    find: wrap('find', payload.find.bind(payload)),
+    findGlobal: wrap('findGlobal', payload.findGlobal.bind(payload)),
+    count: wrap('count', payload.count.bind(payload)),
+  } as CmsReader
+})
+
 export function mediaOf(value: number | Media | null | undefined): Media | null {
   return value && typeof value === 'object' ? value : null
 }
 
 export const getSiteSettings = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   return payload.findGlobal({ slug: 'site-settings', depth: 1 })
 })
 
 /** Data ringan untuk menu navigasi: departemen dan tahun periode arsip. */
 export const getNavData = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const [{ docs: departments }, { docs: periods }] = await Promise.all([
     payload.find({ collection: 'departments', sort: 'order', limit: 20, depth: 0 }),
     payload.find({ collection: 'periods', sort: '-year', limit: 20, depth: 0 }),
@@ -32,7 +54,7 @@ export const getNavData = cache(async () => {
 })
 
 export const getPeriods = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'periods', sort: '-year', limit: 50, depth: 1 })
   return docs.filter((p) => p.status !== 'draft')
 })
@@ -79,7 +101,7 @@ export async function getCabinet(period: Period | null) {
   const empty = { bph: [] as CabinetMember[], pembina: [] as CabinetMember[], pengawas: [] as CabinetMember[], coordinators: [] as CabinetMember[], byDepartment: new Map<number, CabinetMember[]>(), departments: [] as Department[], total: 0 }
   if (!period) return empty
 
-  const payload = await getClient()
+  const payload = await getCms()
   const [{ docs: memberships }, { docs: departments }] = await Promise.all([
     payload.find({ collection: 'memberships', where: { period: { equals: period.id } }, sort: 'order', limit: 500, depth: 2 }),
     payload.find({ collection: 'departments', sort: 'order', limit: 100, depth: 1 }),
@@ -125,7 +147,7 @@ export async function getCabinet(period: Period | null) {
 }
 
 export const getPrograms = cache(async (opts: { featured?: boolean } = {}) => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({
     collection: 'programs',
     where: opts.featured ? { featured: { equals: true } } : undefined,
@@ -137,13 +159,13 @@ export const getPrograms = cache(async (opts: { featured?: boolean } = {}) => {
 })
 
 export async function getProgram(slug: string) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'programs', where: { slug: { equals: slug } }, limit: 1, depth: 1 })
   return docs[0] ?? null
 }
 
 export async function getEditions(programId: number) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({
     collection: 'editions',
     where: { program: { equals: programId } },
@@ -166,7 +188,7 @@ const isPendingTitle = (title?: string | null) => /\bcontoh\b/i.test(title ?? ''
 const SAMPLE_MARK = '(contoh)'
 
 export const getAchievements = cache(async (opts: { featured?: boolean } = {}) => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({
     collection: 'achievements',
     where: opts.featured ? { featured: { equals: true } } : undefined,
@@ -178,21 +200,21 @@ export const getAchievements = cache(async (opts: { featured?: boolean } = {}) =
 })
 
 export const getTestimonials = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { not_in: ['tokoh', 'dosen'] } }, sort: 'order', limit: 12, depth: 2 })
   return docs.filter((t) => !isPendingQuote(t))
 })
 
 /** Kutipan tokoh (pendiri, Ketua Umum pertama, Kaprodi) untuk bagian Jejak Kepemimpinan. */
 export const getQuotes = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'tokoh' } }, sort: 'order', limit: 10, depth: 1 })
   return docs.filter((t) => !isPendingQuote(t))
 })
 
 /** Pesan perwakilan dosen pendiri untuk bagian Sejarah di /tentang (Testimoni berjenis "dosen"). */
 export const getFounderMessages = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'dosen' } }, sort: 'order', limit: 8, depth: 1 })
   return docs.filter((t) => !isPendingQuote(t))
 })
@@ -201,7 +223,7 @@ export type Chair = { id: number; name: string; year: number; cabinetName: strin
 
 /** Semua Ketua Umum dari data keanggotaan (jabatan "ketua" di tiap periode), urut dari periode tertua. */
 export const getChairs = cache(async (): Promise<Chair[]> => {
-  const payload = await getClient()
+  const payload = await getCms()
   const [{ docs }, active] = await Promise.all([
     payload.find({ collection: 'memberships', where: { position: { equals: 'ketua' } }, limit: 100, depth: 2 }),
     getActivePeriod(),
@@ -227,7 +249,7 @@ export const getChairs = cache(async (): Promise<Chair[]> => {
 })
 
 export async function getArticles(opts: { limit?: number; page?: number } = {}) {
-  const payload = await getClient()
+  const payload = await getCms()
   return payload.find({
     collection: 'articles',
     // Local API melewati access control: draft harus disaring manual.
@@ -240,13 +262,13 @@ export async function getArticles(opts: { limit?: number; page?: number } = {}) 
 }
 
 export async function getArticle(slug: string) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'articles', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1, depth: 1 })
   return docs[0] ?? null
 }
 
 export async function getAlbums(year?: number) {
-  const payload = await getClient()
+  const payload = await getCms()
   return payload.find({
     collection: 'albums',
     where: year ? { year: { equals: year } } : undefined,
@@ -258,7 +280,7 @@ export async function getAlbums(year?: number) {
 
 /** Foto pilihan "The Best of" untuk carousel polaroid, urut sesuai kolom Urutan di admin. */
 export async function getBestPhotos(year?: number) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({
     collection: 'best-photos',
     where: year ? { year: { equals: year } } : undefined,
@@ -270,25 +292,25 @@ export async function getBestPhotos(year?: number) {
 }
 
 export async function getAlbum(slug: string) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'albums', where: { slug: { equals: slug } }, limit: 1, depth: 2 })
   return docs[0] ?? null
 }
 
 export const getFaqs = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'faqs', sort: 'order', limit: 50 })
   return docs
 })
 
 export const getServices = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'services', sort: 'order', limit: 50, depth: 0 })
   return docs
 })
 
 export async function getService(slug: string) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'services', where: { slug: { equals: slug } }, limit: 1 })
   return docs[0] ?? null
 }
@@ -296,14 +318,14 @@ export async function getService(slug: string) {
 /** Kutipan tamu yang ditautkan ke edisi kegiatan (halaman edisi dan halaman program). */
 export async function getEditionQuotes(editionIds: number[]) {
   if (editionIds.length === 0) return []
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'testimonials', where: { edition: { in: editionIds } }, sort: 'order', limit: 24, depth: 0 })
   return docs.filter((t) => !isPendingQuote(t))
 }
 
 /** Mitra, sponsor, dan media partner sebuah edisi, urut sesuai isian. */
 export async function getEditionPartners(editionId: number) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'partners', where: { editions: { in: [editionId] } }, sort: 'order', limit: 200, depth: 1 })
   return docs
 }
@@ -313,7 +335,7 @@ export async function getEditionPartners(editionId: number) {
  * internal dan field tempat penyimpanan tidak ikut terbaca, walau dipanggil dari server.
  */
 export const getPublicInventory = cache(async (): Promise<PublicItem[]> => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'inventory', where: { visibility: { equals: 'publik' } }, sort: 'name', limit: 500, depth: 0, overrideAccess: false })
   return docs.map((d) => ({
     id: d.id,
@@ -331,8 +353,9 @@ export const getPublicInventory = cache(async (): Promise<PublicItem[]> => {
 
 /** Peminjaman dijadwalkan/berjalan yang belum lewat (tanpa data peminjam), untuk menghitung jumlah tersedia. */
 export const getActiveLoans = cache(async (): Promise<ActiveLoan[]> => {
-  const payload = await getClient()
-  const since = new Date(Date.now() - 2 * 86_400_000).toISOString()
+  const payload = await getCms()
+  // Dibulatkan ke jam agar kunci cache-nya stabil (tidak berubah tiap milidetik).
+  const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - 2 * 86_400_000).toISOString()
   const { docs } = await payload.find({
     collection: 'loans',
     where: { and: [{ status: { in: ['dijadwalkan', 'dipinjam'] } }, { to: { greater_than_equal: since } }] },
@@ -342,28 +365,32 @@ export const getActiveLoans = cache(async (): Promise<ActiveLoan[]> => {
   return docs.map((l) => ({ item: typeof l.item === 'object' ? l.item.id : l.item, quantity: l.quantity, from: l.from, to: l.to }))
 })
 
+/**
+ * Mitra HMTI UNTAD untuk dinding logo di beranda: semua mitra dari edisi kegiatan mana pun otomatis ikut,
+ * asal sudah punya logo (mitra tanpa logo tetap tampil sebagai teks di halaman edisinya).
+ */
 export const getPartners = cache(async () => {
-  const payload = await getClient()
-  const { docs } = await payload.find({ collection: 'partners', sort: 'order', limit: 50, depth: 1 })
-  return docs
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'partners', where: { logo: { exists: true } }, sort: 'order', limit: 200, depth: 1 })
+  return docs.filter((p) => mediaOf(p.logo)?.url)
 })
 
 /** Komunitas binaan untuk /tentang#komunitas. Yang belum punya penjelasan dianggap belum siap tampil. */
 export const getCommunities = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'communities', sort: 'order', limit: 20, depth: 1 })
   return docs.filter((c) => (c.description ?? '').trim().length > 0)
 })
 
 export const getDocuments = cache(async () => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'documents', limit: 50, depth: 1 })
   return docs
 })
 
 /** Hasil riset terbit, bisa disaring per departemen penyusun. */
 export async function getResearches(opts: { department?: string; limit?: number; page?: number } = {}) {
-  const payload = await getClient()
+  const payload = await getCms()
   return payload.find({
     collection: 'researches',
     // Local API melewati access control: draft harus disaring manual.
@@ -383,7 +410,7 @@ export async function getResearches(opts: { department?: string; limit?: number;
 }
 
 export async function getResearch(slug: string) {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'researches', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, { title: { not_like: `%${SAMPLE_MARK}%` } }] }, limit: 1, depth: 1 })
   return docs[0] ?? null
 }
@@ -396,7 +423,7 @@ export type HeroPhoto = { id: number; src: string; alt: string; program: string;
  * agar tidak semuanya dari satu kegiatan. Foto bertanda contoh dilewati. Maksimal 9 (4 kiri, 5 kanan).
  */
 export const getHeroPhotos = cache(async (): Promise<HeroPhoto[]> => {
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'programs', sort: 'order', limit: 50, depth: 1, pagination: false })
   const perProgram: HeroPhoto[][] = []
   const seen = new Set<number>()

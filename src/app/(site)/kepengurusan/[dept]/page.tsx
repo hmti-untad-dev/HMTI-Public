@@ -6,7 +6,7 @@ import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { YearSelector } from '@/components/ui/YearSelector'
-import { departmentNameAt, getCabinet, getClient, resolvePeriod } from '@/lib/data'
+import { departmentNameAt, getCabinet, getCms, resolvePeriod } from '@/lib/data'
 
 type Props = {
   params: Promise<{ dept: string }>
@@ -15,7 +15,7 @@ type Props = {
 
 export default async function DepartmentPage({ params, searchParams }: Props) {
   const [{ dept }, { periode }] = await Promise.all([params, searchParams])
-  const payload = await getClient()
+  const payload = await getCms()
   const { docs } = await payload.find({ collection: 'departments', where: { slug: { equals: dept } }, limit: 1 })
   const department = docs[0]
   if (!department) notFound()
