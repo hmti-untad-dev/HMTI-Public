@@ -441,6 +441,14 @@ export interface Edition {
       }[]
     | null;
   cover?: (number | null) | Media;
+  /**
+   * Opsional. Logo resmi kegiatan edisi ini (mis. logo I-Fest tahun ini). Pakai PNG berlatar transparan.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Opsional. Isi bila logo di atas tidak terbaca di latar gelap (mis. versi teks putih).
+   */
+  logoDark?: (number | null) | Media;
   album?: (number | null) | Album;
   registrationUrl?: string | null;
   updatedAt: string;
@@ -668,6 +676,10 @@ export interface Partner {
    * Logo tampil tanpa kotak. Pilih "Putih" bila logonya polos gelap sehingga tenggelam di tema gelap situs, atau "Pelat putih" bila logonya berwarna tapi punya teks/lambang hitam.
    */
   logoOnDark?: ('asli' | 'putih' | 'pelat') | null;
+  /**
+   * Opsional. Logo resmi mitra untuk latar gelap (mis. versi teks putih). Bila diisi, logo ini dipakai di tema gelap dan pilihan "Logo di tema gelap" diabaikan.
+   */
+  logoDark?: (number | null) | Media;
   url?: string | null;
   /**
    * Tempel link Instagram atau WhatsApp, mis. https://instagram.com/nama atau https://wa.me/628xx. Hanya terlihat di admin.
@@ -1490,6 +1502,7 @@ export interface PartnersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
   logoOnDark?: T;
+  logoDark?: T;
   url?: T;
   contact?: T;
   role?: T;
@@ -1591,6 +1604,8 @@ export interface EditionsSelect<T extends boolean = true> {
         id?: T;
       };
   cover?: T;
+  logo?: T;
+  logoDark?: T;
   album?: T;
   registrationUrl?: T;
   updatedAt?: T;

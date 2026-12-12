@@ -27,6 +27,13 @@ export const Partners: CollectionConfig = {
       ],
       admin: { description: 'Logo tampil tanpa kotak. Pilih "Putih" bila logonya polos gelap sehingga tenggelam di tema gelap situs, atau "Pelat putih" bila logonya berwarna tapi punya teks/lambang hitam.' },
     },
+    {
+      name: 'logoDark',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Logo versi tema gelap',
+      admin: { description: 'Opsional. Logo resmi mitra untuk latar gelap (mis. versi teks putih). Bila diisi, logo ini dipakai di tema gelap dan pilihan "Logo di tema gelap" diabaikan.' },
+    },
     { name: 'url', type: 'text', label: 'Situs' },
     {
       name: 'contact',

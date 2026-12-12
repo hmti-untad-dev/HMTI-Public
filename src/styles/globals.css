@@ -2393,6 +2393,12 @@ html.lenis {
     isolation: isolate;
   }
 }
+/* Rel foto dirender sebelum teks hero, jadi biasanya tertimpa teks. Saat foto/stiker disorot, digeser, atau
+   melenting pulang, seluruh rel naik di atas teks agar foto tampil di depan jargon. Rel tetap pointer-events: none,
+   jadi teks dan tombol hero tetap bisa diklik. */
+.collage-rails:has(.collage-card:hover, .collage-card:focus-visible, [data-dragging], [data-returning]) {
+  z-index: 20;
+}
 .collage-rail {
   --rail: clamp(170px, 19vw, 290px);
   position: absolute;
@@ -2643,6 +2649,21 @@ html.lenis {
 :root[data-theme='dark'] [data-dark='putih'] img {
   filter: brightness(0) invert(1);
   opacity: 0.88;
+}
+/* Mitra dengan logo khusus tema gelap (data-dark="ganti"): tampilkan satu dari dua gambar sesuai tema. */
+:root:not([data-theme='dark']) [data-dark='ganti'] .logo-dark,
+:root[data-theme='dark'] [data-dark='ganti'] .logo-light {
+  display: none;
+}
+/* Logo edisi kegiatan (halaman edisi dan /galeri/mitra). */
+.edition-logo {
+  display: inline-flex;
+}
+.edition-logo img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 /* Logo berwarna dengan tinta hitam (lambang, teks gelap): diberi pelat putih di tema gelap, warna tetap asli. */
 :root[data-theme='dark'] [data-dark='pelat'] img {

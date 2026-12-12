@@ -1,6 +1,7 @@
 import { mediaOf } from '@/lib/data'
 import type { CSSProperties } from 'react'
 import type { Partner } from '@/payload-types'
+import { PartnerLogoImg, partnerDarkMode } from './PartnerLogoImg'
 
 /**
  * Logo mitra berjalan tanpa henti (CSS saja, tanpa JS): daftar digandakan lalu lintasan digeser -50%, sehingga
@@ -16,13 +17,9 @@ export function PartnerMarquee({ partners }: { partners: Partner[] }) {
   const list = (copy: boolean) => (
     <ul className="marquee-list" aria-hidden={copy || undefined}>
       {items.map((p) => {
-        const logo = mediaOf(p.logo)!
-        const img = (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo.url!} alt={copy ? '' : p.name} width={logo.width ?? undefined} height={logo.height ?? undefined} loading="eager" fetchPriority="low" decoding="async" draggable={false} />
-        )
+        const img = <PartnerLogoImg partner={p} alt={copy ? '' : p.name} eager />
         return (
-          <li key={p.id} title={p.name} data-dark={p.logoOnDark ?? 'asli'}>
+          <li key={p.id} title={p.name} data-dark={partnerDarkMode(p)}>
             {p.url ? (
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="marquee-item" tabIndex={copy ? -1 : undefined}>
                 {img}

@@ -369,6 +369,31 @@ export const getActiveLoans = cache(async (): Promise<ActiveLoan[]> => {
  * Mitra HMTI UNTAD untuk dinding logo di beranda: semua mitra dari edisi kegiatan mana pun otomatis ikut,
  * asal sudah punya logo (mitra tanpa logo tetap tampil sebagai teks di halaman edisinya).
  */
+/** Semua mitra (termasuk yang belum punya logo) untuk /galeri/mitra; edisi beserta logo dan programnya ikut dimuat (depth 2). */
+export const getAllPartners = cache(async () => {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'partners', sort: 'order', limit: 300, depth: 2 })
+  return docs
+})
+
+/** Edisi kegiatan yang punya dokumentasi (album atau gambar sampul), terbaru dulu, untuk /galeri/dokumentasi. */
+export const getDocumentedEditions = cache(async () => {
+  const payload = await getCms()
+  const { docs } = await payload.find({
+    collection: 'editions',
+    where: { or: [{ album: { exists: true } }, { cover: { exists: true } }] },
+    sort: '-startDate',
+    limit: 100,
+    depth: 2,
+  })
+  return docs
+})
+
+/** Tahun edisi untuk URL /kegiatan/[program]/[tahun]: tahun mulai, atau tahun periode bila tanggal belum diisi. */
+export function editionYear(e: { id: number; startDate?: string | null; period?: number | { year?: number | null } | null }) {
+  return e.startDate ? new Date(e.startDate).getFullYear() : typeof e.period === 'object' && e.period?.year ? e.period.year : e.id
+}
+
 export const getPartners = cache(async () => {
   const payload = await getCms()
   const { docs } = await payload.find({ collection: 'partners', where: { logo: { exists: true } }, sort: 'order', limit: 200, depth: 1 })

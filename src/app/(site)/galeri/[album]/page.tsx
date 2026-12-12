@@ -23,7 +23,18 @@ export default async function AlbumPage({ params }: { params: Promise<{ album: s
             {photos.map((p) => (
               <li key={p.id}>
                 <Img media={mediaOf(p.image)} label={p.caption ?? album.title} className="aspect-square w-full" />
-                {p.caption && <p className="mt-1 text-xs text-ink-muted">{p.caption}</p>}
+                {p.caption &&
+                  (p.caption.length > 140 ? (
+                    // Keterangan panjang (mis. daftar narasumber di poster) dipotong 3 baris agar grid tetap rapi; klik untuk membuka.
+                    <details className="group mt-1 text-xs text-ink-muted">
+                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                        <span className="line-clamp-3 group-open:line-clamp-none">{p.caption}</span>
+                        <span className="font-medium text-link group-open:hidden">Selengkapnya</span>
+                      </summary>
+                    </details>
+                  ) : (
+                    <p className="mt-1 text-xs text-ink-muted">{p.caption}</p>
+                  ))}
               </li>
             ))}
           </ul>

@@ -1,4 +1,4 @@
-/** Menu utama (maks. 5 item). Isi dropdown "Kepengurusan" ditambah dinamis dari CMS (departemen & arsip periode). */
+/** Menu utama (maks. 6 item). Isi dropdown "Kepengurusan" ditambah dinamis dari CMS (departemen & arsip periode). */
 export type NavLink = { href: string; label: string; external?: boolean }
 export type NavGroup = { label: string; href: string; items?: NavLink[] }
 
@@ -39,7 +39,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/kegiatan', label: 'Program kerja' },
       { href: '/riset', label: 'Hasil riset' },
       { href: '/berita', label: 'Berita' },
-      { href: '/galeri', label: 'Galeri' },
+    ],
+  },
+  {
+    label: 'Galeri',
+    href: '/galeri',
+    items: [
+      { href: '/galeri', label: 'Album' },
+      { href: '/galeri/dokumentasi', label: 'Dokumentasi kegiatan' },
+      { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
     ],
   },
   {

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { AlbumCard } from '@/components/cards/AlbumCard'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
+import { GalleryTabs } from '@/components/ui/GalleryTabs'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { PolaroidCarousel } from '@/components/ui/PolaroidCarousel'
@@ -30,6 +31,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader title="Galeri" />
       <Container className="space-y-12 py-12">
+        <GalleryTabs current="/galeri" />
         <YearSelector years={years} current={year} hrefFor={(y) => `/galeri?tahun=${y}`} label="Tahun" />
 
         {polaroids.length > 0 && (

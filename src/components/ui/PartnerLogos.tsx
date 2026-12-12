@@ -1,5 +1,6 @@
 import { mediaOf } from '@/lib/data'
 import type { Partner } from '@/payload-types'
+import { PartnerLogoImg, partnerDarkMode } from './PartnerLogoImg'
 
 /**
  * Logo mitra dalam sel persegi bergaris tipis tanpa latar (halaman edisi). Logo gelap dibuat putih di tema gelap
@@ -13,13 +14,9 @@ export function PartnerLogos({ partners, size = 'md' }: { partners: Partner[]; s
   return (
     <ul className={`grid gap-2 ${grid}`}>
       {items.map((p) => {
-        const logo = mediaOf(p.logo)!
-        const img = (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo.url!} alt={p.name} width={logo.width ?? undefined} height={logo.height ?? undefined} loading="lazy" decoding="async" />
-        )
+        const img = <PartnerLogoImg partner={p} alt={p.name} />
         return (
-          <li key={p.id} title={p.name} data-dark={p.logoOnDark ?? 'asli'}>
+          <li key={p.id} title={p.name} data-dark={partnerDarkMode(p)}>
             {p.url ? (
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="partner-logo">
                 {img}

@@ -8,19 +8,14 @@ import { Img } from '@/components/ui/Img'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { RichText } from '@/components/ui/RichText'
 import { formatDateRange, pad } from '@/lib/format'
-import { PartnerLogos } from '@/components/ui/PartnerLogos'
+import { EditionLogo } from '@/components/ui/EditionLogo'
+import { PartnerGroups } from '@/components/ui/PartnerGroups'
 import { getEditionPartners, getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
-import type { Edition, Partner } from '@/payload-types'
+import type { Edition } from '@/payload-types'
 
 type Props = { params: Promise<{ program: string; tahun: string }> }
 
 const STATUS: Record<Edition['status'], string> = { rencana: 'Rencana', berjalan: 'Berjalan', selesai: 'Selesai', ditunda: 'Ditunda' }
-const ROLES: { value: NonNullable<Partner['role']>; label: string }[] = [
-  { value: 'kolaborator', label: 'Kolaborator' },
-  { value: 'sponsor-utama', label: 'Sponsor utama' },
-  { value: 'sponsor', label: 'Sponsor' },
-  { value: 'media', label: 'Media partner' },
-]
 
 async function findEdition({ params }: Props) {
   const { program: slug, tahun } = await params
@@ -59,7 +54,6 @@ export default async function EditionPage(props: Props) {
   const timeline = edition.timeline ?? []
   const winners = groupBy(edition.winners ?? [], (w) => w.competition)
   const coverage = edition.coverage ?? []
-  const partnerGroups = ROLES.map((r) => ({ ...r, items: partners.filter((p) => p.role === r.value) })).filter((g) => g.items.length > 0)
   const date = formatDateRange(edition.startDate, edition.endDate)
 
   return (
@@ -78,6 +72,11 @@ export default async function EditionPage(props: Props) {
             {edition.description && <RichText data={edition.description} />}
           </div>
           <aside className="self-start border border-line">
+            {mediaOf(edition.logo)?.url && (
+              <div className="flex justify-center border-b border-line p-6">
+                <EditionLogo edition={edition} className="h-28" />
+              </div>
+            )}
             <dl className="divide-y divide-line text-sm">
               {date && (
                 <div className="grid grid-cols-[6rem_1fr] gap-3 p-4">
@@ -176,33 +175,13 @@ export default async function EditionPage(props: Props) {
           </section>
         )}
 
-        {partnerGroups.length > 0 && (
+        {partners.length > 0 && (
           <section aria-labelledby="mitra" className="border-t border-line py-12">
             <h2 id="mitra" className="font-display text-2xl font-bold">
               Mitra dan pendukung
             </h2>
-            <div className="mt-6 space-y-6">
-              {partnerGroups.map((g) => (
-                <div key={g.value} className="grid gap-3 sm:grid-cols-[10rem_1fr]">
-                  <h3 className="pt-1.5 text-sm font-semibold text-ink-muted">{g.label}</h3>
-                  <div className="space-y-3">
-                    <PartnerLogos partners={g.items} size="sm" />
-                    <ul className="flex flex-wrap gap-2">
-                    {g.items.filter((p) => !mediaOf(p.logo)?.url).map((p) => (
-                      <li key={p.id}>
-                        {p.url ? (
-                          <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-block border border-line px-3 py-1.5 text-sm hover:border-brand">
-                            {p.name}
-                          </a>
-                        ) : (
-                          <span className="inline-block border border-line px-3 py-1.5 text-sm">{p.name}</span>
-                        )}
-                      </li>
-                    ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
+            <div className="mt-6">
+              <PartnerGroups partners={partners} />
             </div>
           </section>
         )}
