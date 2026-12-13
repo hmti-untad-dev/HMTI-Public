@@ -14,6 +14,7 @@ export const LETTER_MIME = [
  * Berkas disimpan di folder /surat (di luar public/, tidak ikut repo) dan hanya bisa dibuka pengurus yang login:
  * akses baca = staf, jadi /api/letters/file/... menolak pengunjung. Publik tidak bisa mengunggah langsung; unggahan
  * hanya lewat server action actions/letter.ts yang memvalidasi jenis, ukuran, dan isi berkas.
+ * Surat balasan (Berkas hasil di Permintaan Layanan) juga disimpan di sini; pemohon mengunduhnya lewat /layanan/lacak.
  */
 export const Letters: CollectionConfig = {
   slug: 'letters',

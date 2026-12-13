@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation'
 
+import Link from '@/components/ui/AppLink'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
 import { Img } from '@/components/ui/Img'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { getAlbum, mediaOf } from '@/lib/data'
+import { getAlbum, getAlbumEdition, mediaOf } from '@/lib/data'
 
 export default async function AlbumPage({ params }: { params: Promise<{ album: string }> }) {
   const { album: slug } = await params
@@ -12,9 +13,18 @@ export default async function AlbumPage({ params }: { params: Promise<{ album: s
   if (!album) notFound()
 
   const photos = album.photos ?? []
+  const edition = await getAlbumEdition(album.id)
+  const program = edition && typeof edition.program === 'object' ? edition.program : null
+  const editionYear = edition?.startDate ? new Date(edition.startDate).getFullYear() : null
   return (
     <>
-      <PageHeader eyebrow={`Galeri ${album.year}`} title={album.title} />
+      <PageHeader eyebrow={`Galeri ${album.year}`} title={album.title}>
+        {program && editionYear && (
+          <Link href={`/kegiatan/${program.slug}/${editionYear}`} className="font-medium text-link hover:underline">
+            Baca cerita kegiatannya →
+          </Link>
+        )}
+      </PageHeader>
       <Container className="py-12">
         {photos.length === 0 ? (
           <Empty>Album ini belum berisi foto.</Empty>

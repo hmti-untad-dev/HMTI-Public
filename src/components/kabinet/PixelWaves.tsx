@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 type Props = {
-  /** true saat kepala accordion ditunjuk/difokus/terbuka: laut pasang, ombak bergulung. */
+  /** true saat kepala accordion ditunjuk/difokus/terbuka: laut pasang, ombak bergulung, awan dan kabut melayang. */
   active: boolean
   className?: string
 }
@@ -55,15 +55,56 @@ const hash = (n: number) => {
   return s - Math.floor(s)
 }
 
+type RGB = [number, number, number]
 /**
- * Laut piksel di jalur bawah kepala accordion Kabinet All Blue. Dua lapis air (alun belakang yang gelap dan ombak
+ * Langit malam di atas laut: awan dan kabut sengaja bernada redup (dekat warna latar --ocean) supaya teks putih
+ * dan teks abu-biru kepala accordion tetap kontras (>= 4.5:1) saat menimpa awan.
+ */
+const SKY: Record<'body' | 'rim' | 'mist' | 'mistHi', RGB> = {
+  body: [30, 50, 84],
+  rim: [46, 70, 106],
+  mist: [36, 58, 92],
+  mistHi: [52, 80, 118],
+}
+
+/** Awan cumulus piksel. x dan y pecahan lebar kanvas dan tinggi langit; w dan h dalam piksel seni. */
+type Cloud = { x: number; y: number; w: number; h: number; speed: number; seed: number }
+const CLOUDS: Cloud[] = [
+  { x: 0.03, y: 0.16, w: 34, h: 10, speed: 0.9, seed: 1 },
+  { x: 0.4, y: 0.04, w: 22, h: 7, speed: 1.5, seed: 2 },
+  { x: 0.62, y: 0.3, w: 42, h: 12, speed: 0.7, seed: 3 },
+  { x: 0.88, y: 0.08, w: 18, h: 6, speed: 1.9, seed: 4 },
+]
+/** Garis atas tiap kolom awan (baris pertama yang terisi), dari gabungan beberapa gundukan setengah lingkaran. */
+const CLOUD_TOPS = CLOUDS.map((c) => {
+  const n = 3 + Math.floor(hash(c.seed) * 3)
+  const bumps = Array.from({ length: n }, (_, i) => ({ bx: c.w * (0.14 + 0.72 * hash(c.seed * 7.3 + i)), r: c.h * (0.45 + 0.55 * hash(c.seed * 3.1 + i * 1.7)) }))
+  return Array.from({ length: c.w }, (_, cx) => {
+    let best = 0
+    for (const b of bumps) {
+      const d = cx - b.bx
+      if (Math.abs(d) < b.r) best = Math.max(best, Math.sqrt(b.r * b.r - d * d))
+    }
+    const edge = Math.min(cx, c.w - 1 - cx) * 1.3 + 1 // ujung kiri-kanan menipis
+    return Math.round(c.h - Math.min(c.h, best, edge))
+  })
+})
+
+/** Jari-jari pusaran air (piksel seni) saat penuh. */
+const VORTEX_R = 11
+
+/**
+ * Langit dan laut piksel di kepala accordion Kabinet All Blue. Langit: awan redup berarsir titik dan pita kabut
+ * di cakrawala. Pusaran air piksel mengikuti tetikus dan menyedot permukaan laut di bawahnya.
+ * Laut di jalur bawah kepala. Dua lapis air (alun belakang yang gelap dan ombak
  * depan), jaring cahaya kaustik di dalam air, buih di puncak, ombak bergulung yang berjalan, dan percikan.
  * Saat diam laut surut dan tenang (satu bingkai, tanpa animasi). Saat aktif laut pasang dan bergerak; animasi
  * berhenti sendiri setelah surut kembali. Pengguna "gerak dikurangi" melihat bingkai diam sesuai keadaannya.
  */
 export function PixelWaves({ active, className = '' }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const state = useRef({ level: 0, target: 0, t: 0, raf: 0, kick: () => {} })
+  // px/py: posisi tetikus; vx/vy: pusat pusaran yang mengejarnya; vs: kekuatan pusaran (0..1), vt: targetnya.
+  const state = useRef({ level: 0, target: 0, t: 0, raf: 0, px: 0, py: 0, vx: 0, vy: 0, vs: 0, vt: 0, kick: () => {} })
 
   useEffect(() => {
     const el = ref.current
@@ -76,6 +117,8 @@ export function PixelWaves({ active, className = '' }: Props) {
     const s = state.current
     let W = 0
     let H = 0
+    /** Tinggi laut (piksel seni): jalur bawah kepala accordion; sisanya langit. */
+    let S = 0
     let img: ImageData | null = null
 
     const resize = () => {
@@ -83,6 +126,7 @@ export function PixelWaves({ active, className = '' }: Props) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       W = Math.max(1, Math.ceil(r.width / PX))
       H = Math.max(1, Math.ceil(r.height / PX))
+      S = Math.min(H, Math.round((window.matchMedia('(min-width: 640px)').matches ? 112 : 96) / PX))
       buf.width = W
       buf.height = H
       img = bctx.createImageData(W, H)
@@ -96,6 +140,15 @@ export function PixelWaves({ active, className = '' }: Props) {
       const d = img.data
       d.fill(0)
       const { level: L, t } = s
+      const oy = H - S
+      const rgb = (x: number, y: number, c: RGB) => {
+        if (x < 0 || y < 0 || x >= W || y >= H) return
+        const o = (y * W + x) * 4
+        d[o] = c[0]
+        d[o + 1] = c[1]
+        d[o + 2] = c[2]
+        d[o + 3] = 255
+      }
       const put = (x: number, y: number, i: number) => {
         if (x < 0 || y < 0 || x >= W || y >= H) return
         const o = (y * W + x) * 4
@@ -106,11 +159,50 @@ export function PixelWaves({ active, className = '' }: Props) {
         d[o + 3] = 255
       }
 
+      // Langit: awan melayang ke kanan (hanya saat aktif), bagian bawahnya diarsir titik seperti pixel art satu warna.
+      for (const [n, c] of CLOUDS.entries()) {
+        const tops = CLOUD_TOPS[n]
+        const span = W + c.w * 2
+        const x0 = Math.round((((c.x * W + t * c.speed) % span) + span) % span) - c.w
+        const y0 = Math.round(oy * c.y)
+        for (let cx = 0; cx < c.w; cx++) {
+          for (let cy = tops[cx]; cy < c.h; cy++) {
+            const x = x0 + cx
+            const y = y0 + cy
+            if (cy === tops[cx]) rgb(x, y, SKY.rim)
+            else if (cy >= c.h * 0.8) {
+              if (!(x & 1) && !(y & 1)) rgb(x, y, SKY.body)
+            } else if (cy >= c.h * 0.55) {
+              if (!((x + y) & 1)) rgb(x, y, SKY.body)
+            } else rgb(x, y, SKY.body)
+          }
+        }
+      }
+
+      // Kabut: pita garis putus-putus di atas cakrawala, tiap baris bergeser dengan laju dan arah berbeda.
+      const horizon = Math.round(oy + S * (0.5 - 0.18 * L)) - 2
+      for (let r = 0; r < 6; r++) {
+        const y = horizon - r * 2
+        const len = 5 + r * 2
+        const drift = t * (2 + r * 0.7) * (r % 2 ? -1 : 1)
+        for (let x = 0; x < W; x++) {
+          const seg = Math.floor((x + drift) / len)
+          if (hash(seg * 1.31 + r * 17.7) > 0.42 + r * 0.08) rgb(x, y, r < 2 ? SKY.mistHi : SKY.mist)
+        }
+      }
+
+      // Pusaran menyedot permukaan laut di bawahnya.
+      const sink = (x: number) => (s.vs > 0.02 && s.vy > oy - 4 ? s.vs * 3.5 * Math.exp(-((x - s.vx) ** 2) / 70) : 0)
+
+      // Laut (termasuk gulungan ombak) tidak boleh naik melewati jalurnya, supaya tidak menimpa teks kepala.
+      const seaPut = (x: number, y: number, i: number) => {
+        if (y >= oy) put(x, y, i)
+      }
       // Ombak depan: periodik dengan muka curam (ombak berjalan ke kanan), puncak bergeser seiring waktu.
       const period = 72
       const shift = t * 9
       const amp = 1.5 + 5.5 * L
-      const frontBase = H * (0.8 - 0.2 * L)
+      const frontBase = oy + S * (0.8 - 0.2 * L)
       // Tiap ombak punya tinggi sendiri, supaya deretan ombak tidak seragam.
       const ampOf = (k: number) => amp * (0.55 + 0.6 * hash(k + 0.37))
       const front = (x: number) => {
@@ -118,9 +210,9 @@ export function PixelWaves({ active, className = '' }: Props) {
         const k = Math.floor(u / period)
         const p = (u - k * period) / period // 0..1
         const swell = p < 0.78 ? Math.pow(p / 0.78, 2.2) : Math.pow((1 - p) / 0.22, 1.4) // naik landai, jatuh curam
-        return frontBase - ampOf(k) * swell + 0.8 * Math.sin(x * 0.21 + t * 1.7)
+        return frontBase - ampOf(k) * swell + 0.8 * Math.sin(x * 0.21 + t * 1.7) + sink(x)
       }
-      const back = (x: number) => H * (0.5 - 0.18 * L) + 1.6 * Math.sin(x * 0.07 + t * 0.55) + 1.1 * Math.sin(x * 0.17 - t * 0.8)
+      const back = (x: number) => oy + S * (0.5 - 0.18 * L) + sink(x) * 0.6 + 1.6 * Math.sin(x * 0.07 + t * 0.55) + 1.1 * Math.sin(x * 0.17 - t * 0.8)
 
       for (let x = 0; x < W; x++) {
         const fb = back(x)
@@ -131,7 +223,7 @@ export function PixelWaves({ active, className = '' }: Props) {
           if (y < frontTop) {
             // Alun belakang: lebih gelap, garis puncak terang bertitik.
             const edge = y === backTop
-            put(x, y, edge ? (dither(x, y) < 0.5 ? 3 : 2) : y - backTop < 2 ? 2 : 1)
+            seaPut(x, y, edge ? (dither(x, y) < 0.5 ? 3 : 2) : y - backTop < 2 ? 2 : 1)
             continue
           }
           const depth = y - frontTop
@@ -144,10 +236,10 @@ export function PixelWaves({ active, className = '' }: Props) {
             if (Math.abs(c) < 0.32 + 0.18 * L) i = Math.min(5, i + 2)
             else if (Math.abs(c) < 0.55 && dither(x, y) > 0.5) i = Math.min(5, i + 1)
           }
-          put(x, y, i)
+          seaPut(x, y, i)
         }
         // Buih di puncak: makin tinggi ombaknya makin putih.
-        if (frontBase - ff > amp * 0.5) put(x, frontTop, dither(x, frontTop) > 0.3 ? 6 : 5)
+        if (frontBase - ff > amp * 0.5) seaPut(x, frontTop, dither(x, frontTop) > 0.3 ? 6 : 5)
       }
 
       // Ombak bergulung dan percikan di tiap puncak, hanya saat laut cukup pasang.
@@ -166,7 +258,7 @@ export function PixelWaves({ active, className = '' }: Props) {
             for (let ry = CURL_H - rows; ry < CURL_H; ry++) {
               const v = CURL[ry][rx]
               if (v >= 0) {
-                put(x0 + rx, y0 + ry, v)
+                seaPut(x0 + rx, y0 + ry, v)
                 lowest = ry
               }
             }
@@ -177,7 +269,7 @@ export function PixelWaves({ active, className = '' }: Props) {
                 const below = y - (y0 + lowest)
                 // Kiri: muka ombak terang; kanan (bawah tabung): bayangan gelap.
                 const face = rx < 5 ? (below < 3 ? 3 : 2) : below < 2 ? 1 : 0
-                put(x0 + rx, y, face + (dither(x0 + rx, y) > 0.8 ? 1 : 0))
+                seaPut(x0 + rx, y, face + (dither(x0 + rx, y) > 0.8 ? 1 : 0))
               }
             }
           }
@@ -185,8 +277,40 @@ export function PixelWaves({ active, className = '' }: Props) {
           const tick = Math.floor(t * 6)
           for (let n = 0; n < 4; n++) {
             const h = hash(k * 13.7 + n * 3.1 + tick)
-            if (h > 0.55) put(peakX + 2 + Math.round(h * 6), top - CURL_H + 1 + Math.round(hash(n + k + tick * 0.5) * 4), h > 0.8 ? 6 : 5)
+            if (h > 0.55) seaPut(peakX + 2 + Math.round(h * 6), top - CURL_H + 1 + Math.round(hash(n + k + tick * 0.5) * 4), h > 0.8 ? 6 : 5)
           }
+        }
+      }
+
+      // Pusaran air mengikuti tetikus: dilihat agak dari atas (elips), lengan spiral berputar, inti gelap, buih di tepi.
+      if (s.vs > 0.02) {
+        const R = VORTEX_R * s.vs
+        const cx = s.vx
+        const cy = s.vy
+        for (let y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) {
+          for (let x = Math.floor(cx - R * 1.6); x <= Math.ceil(cx + R * 1.6); x++) {
+            const ex = (x - cx) / 1.5
+            const ey = y - cy
+            const r = Math.hypot(ex, ey)
+            const k = r / R
+            const a = Math.atan2(ey, ex)
+            if (k > 1.6) continue
+            if (k > 1) {
+              // Riak cincin di luar pusaran.
+              if (Math.sin(r * 1.2 - t * 5) > 0.9 && dither(x, y) > 0.4) put(x, y, 3)
+              continue
+            }
+            if (k > 0.82 && dither(x, y) < (k - 0.82) * 5) continue // tepi bergerigi
+            const arm = Math.cos(3 * (a + k * 4.2 - t * 4.5))
+            let i = k < 0.2 ? 0 : k < 0.42 ? 1 : k < 0.66 ? 2 : 3
+            if (arm > 0.55 - k * 0.3) i += k > 0.6 ? 3 : 2
+            put(x, y, Math.min(6, i))
+          }
+        }
+        // Cipratan buih yang mengorbit.
+        for (let n = 0; n < 5; n++) {
+          const a = t * 3 + n * 1.26
+          put(Math.round(cx + Math.cos(a) * R * 1.65), Math.round(cy + Math.sin(a) * R * 1.05), n % 2 ? 6 : 5)
         }
       }
 
@@ -198,9 +322,12 @@ export function PixelWaves({ active, className = '' }: Props) {
 
     const loop = () => {
       s.level += (s.target - s.level) * 0.06
+      s.vs += (s.vt - s.vs) * 0.12
+      s.vx += (s.px - s.vx) * 0.18
+      s.vy += (s.py - s.vy) * 0.18
       s.t += 1 / 60
       paint()
-      if (s.target > 0 || Math.abs(s.target - s.level) > 0.004) s.raf = requestAnimationFrame(loop)
+      if (s.target > 0 || Math.abs(s.target - s.level) > 0.004 || s.vt > 0 || s.vs > 0.01) s.raf = requestAnimationFrame(loop)
       else {
         s.level = s.target
         s.raf = 0
@@ -215,10 +342,33 @@ export function PixelWaves({ active, className = '' }: Props) {
       } else if (!s.raf) s.raf = requestAnimationFrame(loop)
     }
 
+    // Pusaran hanya untuk tetikus (bukan sentuhan) dan tidak untuk pengguna "gerak dikurangi".
+    const host = canvas.parentElement
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || reduced) return
+      const r = canvas.getBoundingClientRect()
+      s.px = (e.clientX - r.left) / PX
+      s.py = (e.clientY - r.top) / PX
+      if (s.vs < 0.05) {
+        s.vx = s.px
+        s.vy = s.py
+      }
+      s.vt = 1
+      s.kick()
+    }
+    const leave = () => {
+      s.vt = 0
+      s.kick()
+    }
+    host?.addEventListener('pointermove', move)
+    host?.addEventListener('pointerleave', leave)
+
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
     resize()
     return () => {
+      host?.removeEventListener('pointermove', move)
+      host?.removeEventListener('pointerleave', leave)
       ro.disconnect()
       cancelAnimationFrame(s.raf)
       s.raf = 0

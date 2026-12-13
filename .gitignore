@@ -17,3 +17,6 @@ next-env.d.ts
 
 # Surat masuk dari formulir layanan (privat, hanya untuk pengurus)
 /surat
+
+# Catatan kunjungan saat situs dibagikan lewat tunnel (data pribadi pengunjung)
+/logs

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import '@/styles/globals.css'
 import { Footer } from '@/components/layout/Footer'
+import { MobileTabs } from '@/components/layout/MobileTabs'
 import { Navbar } from '@/components/layout/Navbar'
 import { BootScreen } from '@/components/boot/BootScreen'
 import { TransitionPage } from '@/components/page-transition/page-transition'
@@ -87,6 +88,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <HeatTrail />
           <SelectionChip />
           <Navbar orgName={settings.orgName || 'HMTI'} departments={nav.departments} archivedYears={nav.archivedYears} />
+          <MobileTabs />
           <main className="flex-1">
             <TransitionPage>{children}</TransitionPage>
           </main>

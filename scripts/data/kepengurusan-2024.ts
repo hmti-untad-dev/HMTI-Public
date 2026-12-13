@@ -11,7 +11,7 @@ export const PEMBINA_2024: Row[] = [['Septiano Anggun Pratama, M.Kom'], ['Josua 
 export const DE_2024: [position: string, ...Row][] = [
   ['ketua', 'Muammar Arianto', 2021],
   ['ketua1', 'Syarif Mohammad Syakur', 2021],
-  ['ketua2', 'Muh. Ikra Nur Satya', 2021],
+  ['ketua2', 'Muh. Fikri Firman', 2021],
   ['sekum', 'Melsy Patricia Anggelina. E', 2021],
   ['bendum', 'Sahron Angelin Ihalauw', 2021],
 ]

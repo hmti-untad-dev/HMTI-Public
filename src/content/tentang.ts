@@ -108,7 +108,85 @@ export const LINIMASA_HMTI: Tonggak[] = [
       { src: '/sejarah/pdh.webp', alt: 'Rancangan baju PDH HMTI tampak depan dan belakang', w: 1400, h: 532 },
     ],
   },
-  { date: '30 Mei 2015', title: 'Dies Natalis pertama', text: 'Satu tahun HMTI dirayakan dengan tema "First Step for a Better Future", dirangkai bakti sosial di Panti Asuhan As-Salam.', key: true },
+  {
+    date: '30 Mei 2015',
+    title: 'Dies Natalis pertama',
+    text: 'Satu tahun HMTI dirayakan dengan tema "First Step for a Better Future", dirangkai bakti sosial di Panti Asuhan As-Salam.',
+    key: true,
+    images: [{ src: '/sejarah/dies-5.webp', alt: 'Pengurus dan tamu berfoto di depan panggung "First Step for a Better Future", Dies Natalis pertama HMTI', w: 1000, h: 689 }],
+  },
+  {
+    date: '25 November 2015',
+    title: 'Berkunjung ke HIMAKOM UGM',
+    text: 'Pengurus HMTI UNTAD berkunjung ke Himpunan Mahasiswa Komputer (HIMAKOM) Universitas Gadjah Mada: berbagi materi, berdiskusi, dan bertukar cendera mata antarhimpunan.',
+    images: [
+      { src: '/sejarah/ugm-1.webp', alt: 'Foto bersama HMTI UNTAD dan HIMAKOM UGM', w: 1000, h: 664 },
+      { src: '/sejarah/ugm-2.webp', alt: 'Penyerahan cendera mata antara HMTI UNTAD dan HIMAKOM UGM', w: 1000, h: 669 },
+      { src: '/sejarah/ugm-3.webp', alt: 'Pengurus HMTI UNTAD menyimak materi di ruang kelas UGM', w: 1000, h: 675 },
+    ],
+  },
+  {
+    date: '20 Desember 2015',
+    title: 'Musyawarah Besar pertama',
+    text: 'Mubes pertama HMTI bertema "Menuju Gerbang Organisasi Intelektual, Optimis, & Demokratis", ditutup dengan serah terima jabatan dari kepengurusan pertama ke kepengurusan berikutnya.',
+    key: true,
+    images: [
+      { src: '/sejarah/mubes-1.webp', alt: 'Foto bersama peserta Musyawarah Besar pertama HMTI UNTAD', w: 1000, h: 763 },
+      { src: '/sejarah/mubes-3.webp', alt: 'Suasana sidang Musyawarah Besar dari atas', w: 1000, h: 899 },
+      { src: '/sejarah/mubes-4.webp', alt: 'Penyerahan plakat serah terima jabatan ketua umum', w: 1000, h: 900 },
+    ],
+  },
+  {
+    date: 'Januari 2016',
+    title: 'Bina akrab dan penerimaan anggota baru',
+    text: 'Anggota baru diterima lewat bina akrab di tepi pantai, didampingi dosen dan Dekan Fakultas Teknik.',
+    images: [{ src: '/sejarah/bina-akrab-2016.webp', alt: 'Foto bersama peserta bina akrab dengan para dosen dan Dekan Fakultas Teknik UNTAD, 2016', w: 1000, h: 694 }],
+  },
+  {
+    date: 'April 2016',
+    title: 'HMTI Cup',
+    text: 'Turnamen bulu tangkis bertema "Mempererat Kekeluargaan Melalui Semangat Olahraga" di GOR Siranindi Palu.',
+    images: [{ src: '/sejarah/hmti-cup-2016.webp', alt: 'Foto bersama peserta HMTI Cup 2016 di GOR Siranindi Palu', w: 1000, h: 658 }],
+  },
+  {
+    date: '27–28 Agustus 2016',
+    title: 'Latihan Kepemimpinan',
+    text: 'LK bertema "Membentuk Pemimpin Cerdas di Era Digital" di Wisata Tahura Kapopo, Ngatabaru, Kabupaten Sigi.',
+    images: [
+      { src: '/sejarah/lk-2016-2.webp', alt: 'Foto bersama peserta Latihan Kepemimpinan HMTI 2016 di Tahura Kapopo', w: 1000, h: 671 },
+      { src: '/sejarah/lk-2016-3.webp', alt: 'Pemateri menyampaikan materi Latihan Kepemimpinan', w: 1000, h: 671 },
+    ],
+  },
+  {
+    date: '15 April 2017',
+    title: 'Informatika Cup pertama',
+    text: 'Pengembangan minat dan bakat bertema "Mempererat Silaturahmi dengan Semangat Sportifitas", dibuka di Lapangan Futsal FKIK UNTAD dan diikuti mahasiswa dari semua angkatan.',
+  },
+  {
+    date: '22 April 2017',
+    title: 'Aksi Sosial Bersama',
+    text: 'HMTI ikut dalam Aksi Sosial Bersama bertema "Lingkungan Bersih, Hidupku Sehat" bersama berbagai komunitas dan lembaga, menanam pohon bersama siswa SD Inpres 1 Kawatuna.',
+    images: [{ src: '/sejarah/asb-2017-01.webp', alt: 'Menanam pohon bersama siswa SD Inpres 1 Kawatuna pada Aksi Sosial Bersama 2017', w: 1000, h: 1000 }],
+  },
+  {
+    date: '19 Mei 2017',
+    title: 'HMTI Peduli Lingkungan',
+    text: 'Bakti lingkungan "Plant a tree, Save the earth" di Desa Kavatuna, menanam bibit pohon bersama warga.',
+    images: [{ src: '/sejarah/peduli-lingkungan-2017-03.webp', alt: 'Foto bersama warga Desa Kavatuna dengan spanduk HMTI Peduli Lingkungan', w: 1000, h: 700 }],
+  },
+  {
+    date: '20 Mei 2017',
+    title: 'Dies Natalis ke-3',
+    text: 'Tiga tahun HMTI dirayakan di Cafe Mawar dengan tema "Being a Smart Organization, Religious and Caring for Nation", lalu disyukuri lewat buka bersama di Baruga Vatulemo pada 30 Mei 2017.',
+    key: true,
+    images: [{ src: '/sejarah/dies-3-2017-02.webp', alt: 'Foto bersama pengurus dan anggota pada Dies Natalis ke-3 HMTI UNTAD', w: 1000, h: 746 }],
+  },
+  {
+    date: '30 Juli – 1 Agustus 2017',
+    title: 'Kunjungan ke HMIF UB dan HMIF UMM',
+    text: 'Di Malang, HMTI berkunjung dan berbagi pengalaman dengan Himpunan Mahasiswa Informatika FILKOM Universitas Brawijaya dan HMIF FT Universitas Muhammadiyah Malang, sekaligus mendukung tim UNTAD di MTQ Mahasiswa Nasional XV bidang Desain Aplikasi Komputer Al-Qur\'an lewat aplikasi AR-SHALAT.',
+    images: [{ src: '/sejarah/hmif-ub-2017-02.webp', alt: 'Foto bersama HMTI FT-UNTAD dan HMIF FILKOM Universitas Brawijaya', w: 1000, h: 867 }],
+  },
 ]
 
 export const ALASAN_PEMBENTUKAN = [
@@ -131,7 +209,7 @@ export const MISI_AWAL = [
   'Meningkatkan potensi tiap individu mahasiswa dalam bidang akademik maupun non-akademik.',
 ]
 
-/** Arsip foto kegiatan periode 2014-2015 (polaroid di halaman Tentang). */
+/** Arsip foto kegiatan 2014-2016 (polaroid di halaman Tentang). Foto 2015-2016 dari Instagram @hmtiuntad. */
 export const ARSIP_AWAL = [
   { id: 'penerimaan-1', src: '/sejarah/penerimaan-1.webp', caption: 'Penerimaan anggota' },
   { id: 'penerimaan-2', src: '/sejarah/penerimaan-2.webp', caption: 'Bina akrab' },
@@ -144,6 +222,12 @@ export const ARSIP_AWAL = [
   { id: 'baksos-2', src: '/sejarah/baksos-2.webp', caption: 'Bersama adik-adik panti' },
   { id: 'baksos-3', src: '/sejarah/baksos-3.webp', caption: 'Foto bersama di panti' },
   { id: 'foto-bersama', src: '/sejarah/foto-bersama.webp', caption: 'Foto bersama pengurus' },
+  { id: 'dies-6', src: '/sejarah/dies-6.webp', caption: 'Tiup lilin tahun pertama' },
+  { id: 'dies-7', src: '/sejarah/dies-7.webp', caption: 'Potong kue Dies Natalis' },
+  { id: 'danau-tambing-2015', src: '/sejarah/danau-tambing-2015.webp', caption: 'Danau Tambing, Des 2015' },
+  { id: 'mubes-2', src: '/sejarah/mubes-2.webp', caption: 'Presidium sidang Mubes' },
+  { id: 'mubes-5', src: '/sejarah/mubes-5.webp', caption: 'Serah terima jabatan' },
+  { id: 'lk-2016-1', src: '/sejarah/lk-2016-1.webp', caption: 'Malam LK 2016' },
 ]
 
 export const SEJARAH_JUDUL = 'Sejarah Program Studi'

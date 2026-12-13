@@ -84,7 +84,7 @@ export async function documentDies12(payload: any) {
   const albumData = { title: 'Dokumentasi Dies Natalis ke-12', year: 2026, cover: article.cover, photos }
   const albumFound = (await payload.find({ collection: 'albums', where: { title: { in: ['Dokumentasi Dies Natalis 2026', albumData.title] } }, limit: 1, depth: 0 })).docs[0]
   const album = albumFound
-    ? await payload.update({ collection: 'albums', id: albumFound.id, data: albumData })
+    ? await payload.update({ collection: 'albums', id: albumFound.id, data: { ...albumData, slug: 'dokumentasi-dies-natalis-ke-12' } })
     : await payload.create({ collection: 'albums', data: { ...albumData, slug: 'dokumentasi-dies-natalis-ke-12' } })
 
   if (edition) {

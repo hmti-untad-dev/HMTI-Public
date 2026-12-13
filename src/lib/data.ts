@@ -40,15 +40,26 @@ export const getSiteSettings = cache(async () => {
   return payload.findGlobal({ slug: 'site-settings', depth: 1 })
 })
 
-/** Data ringan untuk menu navigasi: departemen dan tahun periode arsip. */
+/**
+ * Data ringan untuk menu navigasi: departemen dan tahun periode arsip. Menu hanya memuat departemen yang punya
+ * pengurus di periode aktif, supaya divisi lama (mis. Kerohanian 2016) tidak muncul.
+ */
 export const getNavData = cache(async () => {
   const payload = await getCms()
   const [{ docs: departments }, { docs: periods }] = await Promise.all([
-    payload.find({ collection: 'departments', sort: 'order', limit: 20, depth: 0 }),
-    payload.find({ collection: 'periods', sort: '-year', limit: 20, depth: 0 }),
+    payload.find({ collection: 'departments', sort: 'order', limit: 100, depth: 0 }),
+    payload.find({ collection: 'periods', sort: '-year', limit: 50, depth: 0 }),
   ])
+  const active = periods.find((p) => p.status === 'active')
+  const used = active
+    ? new Set(
+        (await payload.find({ collection: 'memberships', where: { period: { equals: active.id } }, limit: 500, depth: 0, pagination: false })).docs.map((m) =>
+          typeof m.department === 'object' && m.department ? m.department.id : m.department,
+        ),
+      )
+    : null
   return {
-    departments: departments.map((d) => ({ name: d.name, slug: d.slug })),
+    departments: departments.filter((d) => !used || used.has(d.id)).map((d) => ({ name: d.name, slug: d.slug })),
     archivedYears: periods.filter((p) => p.status === 'archived').map((p) => p.year),
   }
 })
@@ -143,7 +154,9 @@ export async function getCabinet(period: Period | null) {
   const rank = (m: CabinetMember) => departments.findIndex((d) => d.id === m.department?.id)
   coordinators.sort((a, b) => rank(a) - rank(b))
 
-  return { bph, pembina, pengawas, coordinators, byDepartment, departments: named, total: members.length }
+  // Hanya departemen yang punya pengurus di periode ini (divisi lama 2016 tidak ikut di periode lain, dan sebaliknya).
+  const departmentsInPeriod = named.filter((d) => byDepartment.has(d.id))
+  return { bph, pembina, pengawas, coordinators, byDepartment, departments: departmentsInPeriod, total: members.length }
 }
 
 export const getPrograms = cache(async (opts: { featured?: boolean } = {}) => {
@@ -294,6 +307,13 @@ export async function getBestPhotos(year?: number) {
 export async function getAlbum(slug: string) {
   const payload = await getCms()
   const { docs } = await payload.find({ collection: 'albums', where: { slug: { equals: slug } }, limit: 1, depth: 2 })
+  return docs[0] ?? null
+}
+
+/** Edisi kegiatan yang memakai album ini, untuk tautan dari halaman album ke cerita kegiatannya. */
+export async function getAlbumEdition(albumId: number) {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'editions', where: { album: { equals: albumId } }, limit: 1, depth: 1 })
   return docs[0] ?? null
 }
 

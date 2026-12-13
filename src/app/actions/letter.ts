@@ -2,6 +2,7 @@
 
 import { getActiveLoans, getClient, getPublicInventory, getSiteSettings } from '@/lib/data'
 import { availableQty, dayOfInput, today } from '@/lib/inventory'
+import { findRequest, isTrackable, resultFileOf } from '@/lib/lacak'
 
 export type LetterField = 'name' | 'email' | 'phone' | 'organization' | 'subject' | 'letterNumber' | 'neededDate' | 'note' | 'letter' | 'loanFrom' | 'loanTo' | 'items'
 export type LetterState =
@@ -172,7 +173,7 @@ export async function letterAction(_prev: LetterState, formData: FormData): Prom
 }
 
 export type TrackState =
-  | { ok: true; code: string; service: string; subject?: string; status: string; history: { status: string; at?: string; note?: string }[]; at: number }
+  | { ok: true; code: string; email: string; file: string | null; service: string; subject?: string; status: string; history: { status: string; at?: string; note?: string }[]; at: number }
   | { ok: false; error: string; values?: { code: string; email: string }; at: number }
   | null
 
@@ -183,22 +184,16 @@ export async function trackAction(_prev: TrackState, formData: FormData): Promis
   const at = Date.now()
   const code = clean(formData.get('code'), 20).toUpperCase()
   const email = clean(formData.get('email'), 254).toLowerCase()
-  if (!/^HMTI-[0-9A-F]{8}$/.test(code) || !EMAIL_RE.test(email)) {
+  if (!isTrackable(code, email)) {
     return { ok: false, error: 'Periksa lagi kode (contoh: HMTI-1A2B3C4D) dan email.', values: { code, email }, at }
   }
-  const payload = await getClient()
-  const doc = (
-    await payload.find({
-      collection: 'service-requests',
-      where: { and: [{ trackingCode: { equals: code } }, { applicantEmail: { equals: email } }] },
-      limit: 1,
-      depth: 1,
-    })
-  ).docs[0]
+  const doc = await findRequest(code, email)
   if (!doc) return { ok: false, error: 'Permintaan tidak ditemukan. Pastikan kode dan email sama dengan saat mengajukan.', values: { code, email }, at }
   return {
     ok: true,
     code,
+    email,
+    file: resultFileOf(doc)?.filename ?? null,
     service: typeof doc.service === 'object' ? doc.service.name : 'Layanan',
     subject: doc.subject ?? undefined,
     status: STATUS[doc.status] ?? doc.status,

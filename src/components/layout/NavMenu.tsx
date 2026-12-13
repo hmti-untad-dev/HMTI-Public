@@ -4,7 +4,7 @@ import Link from '@/components/ui/AppLink'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
-import type { NavGroup } from '@/lib/nav'
+import { isNavActive, type NavGroup } from '@/lib/nav'
 import { Dissolve, Roll, Ticks, cellWidth } from './Dissolve'
 
 /**
@@ -16,11 +16,6 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
   const timer = useRef<number | undefined>(undefined)
   const root = useRef<HTMLElement>(null)
   const pathname = usePathname()
-  // Grup aktif: halaman saat ini berada di bawah href grup atau salah satu itemnya (mis. /berita di bawah Kegiatan).
-  const isActive = (g: NavGroup) =>
-    [g.href, ...(g.items ?? []).filter((it) => !it.external).map((it) => it.href.split(/[?#]/)[0])].some(
-      (h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`)),
-    )
 
   const hold = (i: number) => {
     window.clearTimeout(timer.current)
@@ -54,7 +49,7 @@ export function NavMenu({ groups }: { groups: NavGroup[] }) {
       {groups.map((g, i) => {
         const hasMenu = Boolean(g.items && g.items.length > 1)
         const isOpen = open === i
-        const active = isActive(g)
+        const active = isNavActive(g, pathname)
         const wide = (g.items?.length ?? 0) > 7
         return (
           <div

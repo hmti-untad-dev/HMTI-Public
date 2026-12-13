@@ -176,7 +176,7 @@ export default async function EditionPage(props: Props) {
         )}
 
         {partners.length > 0 && (
-          <section aria-labelledby="mitra" className="border-t border-line py-12">
+          <section aria-labelledby="mitra" className={`border-t border-line py-12 ${winners.length === 0 && quotes.length === 0 ? 'mt-12' : ''}`}>
             <h2 id="mitra" className="font-display text-2xl font-bold">
               Mitra dan pendukung
             </h2>

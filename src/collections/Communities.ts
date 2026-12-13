@@ -29,11 +29,18 @@ export const Communities: CollectionConfig = {
     },
     { name: 'description', type: 'textarea', label: 'Penjelasan', admin: { description: '2–4 kalimat: komunitas ini apa, fokusnya, dan untuk siapa. Kosong = belum tampil di situs.' } },
     { name: 'focus', type: 'text', label: 'Yang dipelajari', admin: { description: 'Pisahkan dengan koma, mis. "HTML, CSS, JavaScript, Git, React, Golang".' } },
+    { name: 'timelineTitle', type: 'text', label: 'Judul perjalanan', admin: { description: 'Judul di atas daftar berikut, mis. "Daftar ketua". Kosong = "Perjalanan angkatan".' } },
     {
       name: 'timeline',
       type: 'textarea',
-      label: 'Angkatan / perjalanan',
+      label: 'Angkatan / perjalanan / daftar ketua',
       admin: { description: 'Satu baris per angkatan: tahun | nama | catatan. Contoh: "2024 | Soyuz | HTML, CSS, JS, React/Golang".' },
+    },
+    {
+      name: 'works',
+      type: 'textarea',
+      label: 'Karya dan proyek',
+      admin: { description: 'Satu baris per karya: judul | link. Contoh: "Video Dies Natalis | https://www.instagram.com/p/...". Pastikan karyanya memang dikerjakan komunitas ini.' },
     },
     { name: 'benefits', type: 'text', label: 'Manfaat bergabung', admin: { description: 'Pisahkan dengan koma, mis. "Peluang kerja, Pengetahuan dan keterampilan, Relasi".' } },
     {

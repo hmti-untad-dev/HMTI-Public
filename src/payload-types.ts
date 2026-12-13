@@ -817,7 +817,10 @@ export interface ServiceRequest {
     | null;
   status: 'baru' | 'diproses' | 'disetujui' | 'ditolak' | 'selesai';
   staffNote?: string | null;
-  resultFile?: (number | null) | Media;
+  /**
+   * Pemohon bisa mengunduhnya di halaman Lacak setelah status Selesai. PDF, DOCX, JPG, atau PNG.
+   */
+  resultFile?: (number | null) | Letter;
   history?:
     | {
         status?: string | null;
@@ -830,7 +833,7 @@ export interface ServiceRequest {
   createdAt: string;
 }
 /**
- * Berkas surat (PDF, Word, atau foto) yang diunggah pemohon. Hanya bisa dibuka pengurus yang login.
+ * Berkas surat (PDF, Word, atau foto) dari pemohon, termasuk surat balasan dari pengurus. Hanya bisa dibuka pengurus yang login; surat balasan juga bisa diunduh pemohonnya di halaman Lacak.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "letters".
@@ -1100,9 +1103,17 @@ export interface Community {
    */
   focus?: string | null;
   /**
+   * Judul di atas daftar berikut, mis. "Daftar ketua". Kosong = "Perjalanan angkatan".
+   */
+  timelineTitle?: string | null;
+  /**
    * Satu baris per angkatan: tahun | nama | catatan. Contoh: "2024 | Soyuz | HTML, CSS, JS, React/Golang".
    */
   timeline?: string | null;
+  /**
+   * Satu baris per karya: judul | link. Contoh: "Video Dies Natalis | https://www.instagram.com/p/...". Pastikan karyanya memang dikerjakan komunitas ini.
+   */
+  works?: string | null;
   /**
    * Pisahkan dengan koma, mis. "Peluang kerja, Pengetahuan dan keterampilan, Relasi".
    */
@@ -1847,7 +1858,9 @@ export interface CommunitiesSelect<T extends boolean = true> {
   logo?: T;
   description?: T;
   focus?: T;
+  timelineTitle?: T;
   timeline?: T;
+  works?: T;
   benefits?: T;
   alumniAt?: T;
   photos?:

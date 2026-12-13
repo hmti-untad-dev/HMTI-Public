@@ -4,10 +4,12 @@ import { AllBlueSection } from '@/components/kabinet/AllBlueSection'
 import { NewEraSection } from '@/components/kabinet/NewEraSection'
 import { CabinetShowcase, type ShowcaseGroup } from '@/components/sections/CabinetShowcase'
 import { ALL_BLUE, NEW_ERA } from '@/content/kabinet'
+import { FOTO_PERIODE } from '@/content/foto-periode'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
 import type { Fact } from '@/components/ui/FactStrip'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { PhotoMarquee } from '@/components/ui/PhotoMarquee'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { type CabinetMember, getCabinet, getSiteSettings, resolvePeriod } from '@/lib/data'
 import { roleLabel } from '@/lib/format'
@@ -74,6 +76,12 @@ export default async function CabinetPage({ searchParams }: { searchParams: Prom
       {/* Filosofi dan lambang kabinet per periode: All Blue (2026) dan New Era (2025). */}
       {period?.year === ALL_BLUE.year && <AllBlueSection />}
       {period?.year === NEW_ERA.year && <NewEraSection />}
+      {/* Periode tanpa kabinet: foto kepengurusan berjalan, bila ada. */}
+      {period && FOTO_PERIODE[period.year] && (
+        <div className="py-8 sm:py-10">
+          <PhotoMarquee photos={FOTO_PERIODE[period.year]} label={`Foto kepengurusan ${period.year}`} />
+        </div>
+      )}
 
       {period && groups.length > 0 ? (
         // key memaksa state komponen (tab & indeks) direset saat periode berganti.

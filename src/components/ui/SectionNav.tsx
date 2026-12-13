@@ -39,7 +39,7 @@ export function SectionNav({ items, label = 'Daftar isi' }: { items: SectionLink
   }, [active])
 
   return (
-    <nav aria-label={label} className="sticky top-16 z-30 border-b border-line bg-surface" data-lenis-prevent-horizontal>
+    <nav aria-label={label} className="section-nav sticky top-16 z-30 border-b border-line bg-surface" data-lenis-prevent-horizontal>
       <ul ref={list} className="mx-auto flex max-w-site gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
         {items.map((it) => {
           const on = it.id === active

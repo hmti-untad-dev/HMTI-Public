@@ -17,8 +17,8 @@ const TONE: CabinetTone = {
 }
 
 /**
- * Pengenalan Kabinet All Blue (accordion, lihat CabinetAccordion). Kepala accordion punya laut piksel yang
- * pasang saat ditunjuk/difokus. Isinya: filosofi nama, lambang resmi (PNG), dan tiga unsur lambang.
+ * Pengenalan Kabinet All Blue (accordion, lihat CabinetAccordion). Kepala accordion punya langit dan laut piksel:
+ * laut pasang saat ditunjuk/difokus, pusaran air mengikuti tetikus. Isinya: filosofi nama, lambang resmi (PNG), dan tiga unsur lambang.
  * Memilih (klik, fokus, atau arahkan tetikus ke) sebuah unsur menyorot lapisan itu di lambang dan meredupkan
  * yang lain; "Utuh" menampilkan semuanya.
  */
@@ -37,7 +37,7 @@ export function AllBlueSection() {
       logoSrc="/brand/all-blue-logo.webp"
       logoClassName="ab-logo"
       tone={TONE}
-      visual={(on) => <PixelWaves active={on} className="absolute inset-x-0 bottom-0 h-24 w-full sm:h-28" />}
+      visual={(on) => <PixelWaves active={on} className="absolute inset-0 h-full w-full" />}
     >
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div>

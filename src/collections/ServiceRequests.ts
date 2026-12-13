@@ -121,7 +121,14 @@ export const ServiceRequests: CollectionConfig = {
       ],
     },
     { name: 'staffNote', type: 'textarea', label: 'Catatan admin' },
-    { name: 'resultFile', type: 'upload', relationTo: 'media', label: 'Berkas hasil (mis. surat jadi)' },
+    {
+      name: 'resultFile',
+      type: 'upload',
+      // Koleksi privat "letters", bukan "media": berkas hanya keluar lewat halaman Lacak (kode + email pemohon).
+      relationTo: 'letters',
+      label: 'Berkas hasil (mis. surat jadi)',
+      admin: { description: 'Pemohon bisa mengunduhnya di halaman Lacak setelah status Selesai. PDF, DOCX, JPG, atau PNG.' },
+    },
     {
       name: 'history',
       type: 'array',

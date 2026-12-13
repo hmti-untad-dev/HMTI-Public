@@ -14,6 +14,15 @@ function parseTimeline(text?: string | null) {
     .map(([year, name, note]) => ({ year, name, note: note || null }))
 }
 
+/** Baris "judul | link" dari field Karya dan proyek. Hanya tautan http(s) yang ditampilkan. */
+function parseWorks(text?: string | null) {
+  return (text ?? '')
+    .split('\n')
+    .map((line) => line.split('|').map((part) => part.trim()))
+    .filter(([title, href]) => title && /^https?:\/\//i.test(href ?? ''))
+    .map(([title, href]) => ({ title, href }))
+}
+
 const splitList = (text?: string | null) => (text ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 
 function linksOf(c: Community) {
@@ -41,6 +50,7 @@ export async function Communities() {
       {communities.map((c) => {
         const logo = mediaOf(c.logo)
         const timeline = parseTimeline(c.timeline)
+        const works = parseWorks(c.works)
         const links = linksOf(c)
         const focus = splitList(c.focus)
         const benefits = splitList(c.benefits)
@@ -59,7 +69,7 @@ export async function Communities() {
               <div className="flex h-20 w-full shrink-0 items-center justify-center bg-brand px-5 sm:w-64">
                 {logo?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logo.url} alt={`Logo ${c.name}`} width={logo.width ?? 765} height={logo.height ?? 150} loading="lazy" decoding="async" className="h-auto max-h-11 w-auto max-w-full" />
+                  <img src={logo.url} alt={`Logo ${c.name}`} width={logo.width ?? 765} height={logo.height ?? 150} loading="lazy" decoding="async" className={`h-auto w-auto max-w-full ${(logo.width ?? 765) < (logo.height ?? 150) * 2 ? 'max-h-[4.25rem]' : 'max-h-11'}`} />
                 ) : (
                   <span className="font-display text-xl font-bold text-on-brand">{c.name}</span>
                 )}
@@ -97,6 +107,22 @@ export async function Communities() {
                     ))}
                   </ul>
                 )}
+                {works.length > 0 && (
+                  <section aria-labelledby={`karya-${c.id}`} className="mt-6">
+                    <h4 id={`karya-${c.id}`} className="text-sm font-semibold text-ink-muted">
+                      Karya dan proyek
+                    </h4>
+                    <ul className="mt-1">
+                      {works.map((w) => (
+                        <li key={w.href}>
+                          <a href={w.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline decoration-line underline-offset-4 hover:decoration-current">
+                            {w.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 {alumniAt.length > 0 && (
                   <section aria-labelledby={`alumni-${c.id}`} className="mt-6 border border-brand bg-brand-soft/40 p-4 sm:p-5">
                     <div className="flex items-baseline justify-between gap-3">
@@ -120,7 +146,7 @@ export async function Communities() {
               <div className="min-w-0">
                 {timeline.length > 0 && (
                   <>
-                    <h4 className="text-sm font-semibold text-ink-muted">Perjalanan angkatan</h4>
+                    <h4 className="text-sm font-semibold text-ink-muted">{c.timelineTitle || 'Perjalanan angkatan'}</h4>
                     <ol className="mt-2 grid grid-cols-3 border-l border-t border-line sm:grid-cols-4">
                       {timeline.map((t) => (
                         <li key={t.year + t.name} title={t.note ?? undefined} className="dither border-b border-r border-line px-3 py-2 transition-shadow duration-300 hover:shadow-[inset_0_-2px_0_var(--color-link)]">

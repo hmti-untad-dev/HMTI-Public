@@ -156,31 +156,37 @@ export default async function AboutPage() {
           </blockquote>
         </div>
 
-        <Reveal as="ol" stagger className="timeline mt-12">
-          {LINIMASA_HMTI.map((t) => (
-            <li key={t.date + t.title} className="timeline-item" data-key={t.key ? 'true' : undefined}>
-              <p className="text-sm font-semibold text-link">{t.date}</p>
-              <h3 className="mt-1 font-display text-lg font-semibold">{t.title}</h3>
-              <p className="mt-1 max-w-2xl text-ink-muted">{t.text}</p>
-              {t.images && (
-                <div className="mt-4 flex flex-wrap items-end gap-4">
-                  {t.images.map((img) => (
-                    <figure key={img.src} className="cv-frame border border-line bg-surface-raised p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img.src} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="h-28 w-auto object-contain sm:h-32" />
-                    </figure>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </Reveal>
-
-        <FounderMessages className="mt-16" />
+        <FounderMessages className="mt-12" />
 
         <Accordion
           className="mt-12"
           items={[
+            {
+              id: 'linimasa',
+              title: 'Rantai sejarah HMTI',
+              meta: `${LINIMASA_HMTI.length} tonggak, ${LINIMASA_HMTI[0].date} sampai ${LINIMASA_HMTI[LINIMASA_HMTI.length - 1].date}`,
+              content: (
+                <Reveal as="ol" stagger className="timeline mt-4">
+                  {LINIMASA_HMTI.map((t) => (
+                    <li key={t.date + t.title} className="timeline-item" data-key={t.key ? 'true' : undefined}>
+                      <p className="text-sm font-semibold text-link">{t.date}</p>
+                      <h4 className="mt-1 font-display text-lg font-semibold">{t.title}</h4>
+                      <p className="mt-1 max-w-2xl text-ink-muted">{t.text}</p>
+                      {t.images && (
+                        <div className="mt-4 flex flex-wrap items-end gap-4">
+                          {t.images.map((img) => (
+                            <figure key={img.src} className="cv-frame border border-line bg-surface-raised p-2">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={img.src} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="h-28 w-auto object-contain sm:h-32" />
+                            </figure>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </Reveal>
+              ),
+            },
             {
               id: 'alasan',
               title: 'Mengapa HMTI dibentuk',
@@ -227,10 +233,10 @@ export default async function AboutPage() {
         />
 
         <div className="mt-14">
-          <h3 className="font-display text-xl font-semibold">Arsip kegiatan 2014–2015</h3>
-          <p className="mt-1 text-sm text-ink-muted">Penerimaan anggota dan bina akrab, Dies Natalis pertama, dan bakti sosial. Geser untuk melihat semua.</p>
+          <h3 className="font-display text-xl font-semibold">Arsip kegiatan 2014–2016</h3>
+          <p className="mt-1 text-sm text-ink-muted">Penerimaan anggota, Dies Natalis pertama, bakti sosial, Mubes pertama, dan Latihan Kepemimpinan. Geser untuk melihat semua.</p>
           <div className="mt-4">
-            <PolaroidCarousel photos={ARSIP_AWAL} label="Arsip kegiatan HMTI 2014–2015" />
+            <PolaroidCarousel photos={ARSIP_AWAL} label="Arsip kegiatan HMTI 2014–2016" />
           </div>
         </div>
       </Section>

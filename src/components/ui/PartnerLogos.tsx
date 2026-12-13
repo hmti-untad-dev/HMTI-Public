@@ -3,9 +3,9 @@ import type { Partner } from '@/payload-types'
 import { PartnerLogoImg, partnerDarkMode } from './PartnerLogoImg'
 
 /**
- * Logo mitra dalam sel persegi bergaris tipis tanpa latar (halaman edisi). Logo gelap dibuat putih di tema gelap
- * lewat data-dark (lihat globals.css). Sel bertaut bila mitra punya situs. Mitra tanpa logo dilewati; halaman edisi
- * menampilkannya sebagai teks.
+ * Logo mitra dalam sel persegi bergaris tipis tanpa latar. Logo gelap dibuat putih di tema gelap lewat data-dark
+ * (lihat globals.css). Nama mitra muncul di bawah logo saat sel ditunjuk atau difokus (.partner-name). Sel bertaut
+ * bila mitra punya situs. Mitra tanpa logo dilewati; pemanggil menampilkannya sebagai teks.
  */
 export function PartnerLogos({ partners, size = 'md' }: { partners: Partner[]; size?: 'sm' | 'md' }) {
   const items = partners.filter((p) => mediaOf(p.logo)?.url)
@@ -14,9 +14,16 @@ export function PartnerLogos({ partners, size = 'md' }: { partners: Partner[]; s
   return (
     <ul className={`grid gap-2 ${grid}`}>
       {items.map((p) => {
-        const img = <PartnerLogoImg partner={p} alt={p.name} />
+        const img = (
+          <>
+            <PartnerLogoImg partner={p} alt={p.name} />
+            <span className="partner-name" aria-hidden="true">
+              {p.name}
+            </span>
+          </>
+        )
         return (
-          <li key={p.id} title={p.name} data-dark={partnerDarkMode(p)}>
+          <li key={p.id} data-dark={partnerDarkMode(p)}>
             {p.url ? (
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="partner-logo">
                 {img}

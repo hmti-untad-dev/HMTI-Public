@@ -133,7 +133,15 @@ export function Footer({ settings }: { settings: SiteSetting }) {
               </Link>
             </li>
           </ul>
-          <p className="w-full border-t border-line pt-3 font-mono text-[0.68rem] tracking-[0.06em]">{CREDIT}</p>
+          <div className="flex w-full flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-mono text-[0.68rem] tracking-[0.06em]">{CREDIT}</p>
+            <p className="flex items-center gap-2 text-[0.7rem]">
+              Powered by
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/rinoya-untad.webp" alt="" width={156} height={160} className="h-7 w-auto" />
+              <span className="font-semibold text-ink">RINOYA UNTAD</span>
+            </p>
+          </div>
           <p className="w-full text-[0.7rem]">
             Ikon piksel oleh{' '}
             <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">

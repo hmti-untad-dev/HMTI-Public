@@ -18,7 +18,9 @@ export function Img({ media, label, placeholder, className = '' }: Props) {
   const src = media?.sizes?.card?.url ?? media?.url
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={media?.alt ?? label ?? ''} className={`skeleton object-cover ${className}`} loading="lazy" />
+    // Titik fokus dari admin Payload menjaga subjek tetap terlihat saat foto lebar dipotong ke kartu tegak.
+    const focus = media?.focalX != null && media?.focalY != null ? { objectPosition: `${media.focalX}% ${media.focalY}%` } : undefined
+    return <img src={src} alt={media?.alt ?? label ?? ''} className={`skeleton object-cover ${className}`} style={focus} loading="lazy" />
   }
   return <PixelTile title={placeholder ?? label ?? 'Gambar belum tersedia'} label={label} className={className} />
 }

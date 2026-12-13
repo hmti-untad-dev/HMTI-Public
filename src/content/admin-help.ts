@@ -156,7 +156,8 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
       'Buka permintaan, periksa surat di bagian "Surat dari pemohon", lalu ubah status ke Diproses.',
       'Putuskan: Disetujui atau Ditolak. Isi Catatan admin bila perlu (tidak terlihat oleh pemohon).',
       'Peminjaman inventaris yang Disetujui otomatis membuat catatan Peminjaman per barang, dan stok di katalog berkurang untuk tanggal itu.',
-      'Setelah barang kembali atau layanan tuntas, ubah ke Selesai. Peminjamannya ikut ditandai Dikembalikan.',
+      'Bila ada surat balasan, unggah di "Berkas hasil" sebelum menyelesaikan permintaan.',
+      'Setelah barang kembali atau layanan tuntas, ubah ke Selesai. Peminjamannya ikut ditandai Dikembalikan, dan Berkas hasil bisa diunduh pemohon di halaman Lacak.',
     ],
     notes: [
       'Setiap perubahan status tercatat di Riwayat status dan bisa dilihat pemohon di halaman Lacak dengan kode dan email.',
@@ -164,7 +165,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     ],
   },
   letters: {
-    summary: 'Berkas surat (PDF, Word, atau foto) yang diunggah pemohon. Hanya bisa dibuka pengurus yang login.',
+    summary: 'Berkas surat (PDF, Word, atau foto) dari pemohon, termasuk surat balasan dari pengurus. Hanya bisa dibuka pengurus yang login; surat balasan juga bisa diunduh pemohonnya di halaman Lacak.',
     notes: ['Surat terhubung ke Permintaan Layanan; buka dari permintaannya agar konteksnya jelas.'],
   },
   'chat-messages': {

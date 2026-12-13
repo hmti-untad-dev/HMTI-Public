@@ -52,6 +52,17 @@ export function TrackForm() {
                 ))}
               </ol>
             )}
+            {result.file && (
+              // POST ke rute unduh, supaya email tidak ikut di alamat.
+              <form method="post" action="/layanan/lacak/unduh" className="mt-6 border-t border-line pt-5">
+                <input type="hidden" name="code" value={result.code} />
+                <input type="hidden" name="email" value={result.email} />
+                <p className="text-sm">Surat balasan dari pengurus sudah tersedia.</p>
+                <button type="submit" className="mt-3 min-h-11 border border-brand bg-brand px-5 py-2.5 font-medium text-on-brand hover:bg-brand-strong">
+                  Unduh surat ({result.file.split('.').pop()?.toUpperCase()})
+                </button>
+              </form>
+            )}
           </section>
         )}
       </div>

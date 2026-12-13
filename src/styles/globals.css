@@ -2674,6 +2674,7 @@ html.lenis {
 
 /* Grid logo di halaman edisi: sel persegi bergaris tipis, tanpa latar. */
 .partner-logo {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -2691,6 +2692,35 @@ html.lenis {
 a.partner-logo:hover,
 a.partner-logo:focus-visible {
   border-color: var(--link);
+}
+/* Nama mitra: pita di dasar sel yang naik saat sel ditunjuk/difokus. Di layar sentuh (tanpa hover) tidak muncul;
+   nama tetap terbaca pembaca layar lewat alt gambar. */
+.partner-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.35rem 0.4rem;
+  background: var(--color-surface-raised);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.partner-logo:hover .partner-name,
+.partner-logo:focus-visible .partner-name {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-name {
+    transform: none;
+    transition: opacity 0.1s linear;
+  }
 }
 
 /* Marquee mitra di beranda: berjalan tanpa henti, berhenti saat ditunjuk/difokus, lanjut saat dilepas. */
@@ -2747,6 +2777,24 @@ a.partner-logo:focus-visible {
   }
 }
 
+/* Foto berjalan di halaman Kepengurusan (periode tanpa kabinet). */
+.photo-marquee {
+  --marquee-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+.photo-marquee li {
+  flex: none;
+}
+.photo-marquee img {
+  height: clamp(13rem, 26vw, 21rem);
+  width: auto;
+  max-width: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-marquee [aria-hidden='true'] {
+    display: none;
+  }
+}
+
 /* ---------- Scrollbar senada tema ---------- */
 /* Batang kotak (radius 0, seperti piksel situs) warna merek di atas lintasan latar; lebih terang saat ditunjuk.
    Firefox memakai scrollbar-color; Chrome/Safari/Edge memakai ::-webkit-scrollbar. Ikut berganti saat tema berganti. */
@@ -2777,4 +2825,89 @@ a.partner-logo:focus-visible {
 }
 ::-webkit-scrollbar-corner {
   background: var(--bg-alt);
+}
+
+/* Tab halaman utama di HP dan tablet (MobileTabs). Menempel di bawah navbar (4rem) dan bersembunyi di baliknya. */
+.mobile-tabs {
+  position: sticky;
+  top: 4rem;
+  z-index: 35;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-tabs[data-hidden='true']:not(:has(:focus-visible)) {
+  transform: translateY(-101%);
+}
+/* Halaman dengan daftar isi lengket (Tentang): tab ikut tergulung supaya tidak ada tiga baris menu menempel. */
+html:has(.section-nav) .mobile-tabs {
+  position: relative;
+  top: 0;
+  transform: none;
+}
+.mobile-tabs ul {
+  --fl: 0px;
+  --fr: 0px;
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-inline: 0.25rem;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+}
+.mobile-tabs ul::-webkit-scrollbar {
+  display: none;
+}
+.mobile-tabs ul[data-more~='kiri'] {
+  --fl: 2.5rem;
+}
+.mobile-tabs ul[data-more~='kanan'] {
+  --fr: 2.5rem;
+}
+.mobile-tabs li {
+  flex: none;
+}
+.mobile-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+  transition: color 160ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-tabs a:hover,
+.mobile-tabs a:active,
+.mobile-tabs a[aria-current='page'] {
+  color: var(--color-ink);
+}
+.mobile-tabs a:focus-visible {
+  outline-offset: -3px;
+}
+.mobile-tabs-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  opacity: 0;
+  background: var(--color-link);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 640px) {
+  .mobile-tabs ul {
+    padding-inline: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-tabs,
+  .mobile-tabs-bar {
+    transition: none;
+  }
 }

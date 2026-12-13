@@ -66,6 +66,12 @@ export const NAV_GROUPS: NavGroup[] = [
   { label: 'Kontak', href: '/kontak' },
 ]
 
+/** Grup aktif: halaman saat ini berada di bawah href grup atau salah satu itemnya (mis. /berita di bawah Kegiatan). */
+export const isNavActive = (g: NavGroup, pathname: string) =>
+  [g.href, ...(g.items ?? []).filter((it) => !it.external).map((it) => it.href.split(/[?#]/)[0])].some(
+    (h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`)),
+  )
+
 /** Daftar datar untuk footer. */
 export const NAV_ITEMS = [{ href: '/', label: 'Beranda' }, ...NAV_GROUPS.map(({ href, label }) => ({ href, label }))]
 
