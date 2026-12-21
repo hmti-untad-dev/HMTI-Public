@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, hasRole } from '../access'
+import { tidySlug } from '../lib/slug'
 
 /** Proker sebagai seri berulang (I-Fest, IBM, ...). Tiap tahun = satu Edition. */
 export const Programs: CollectionConfig = {
@@ -16,7 +17,7 @@ export const Programs: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', label: 'Nama', required: true, admin: { description: 'Mis. "Informatics Festival"' } },
     { name: 'shortName', type: 'text', label: 'Singkatan', admin: { description: 'Mis. "I-Fest"' } },
-    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true },
+    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true, hooks: { beforeValidate: [tidySlug] }, admin: { description: 'Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.' } },
     {
       name: 'department',
       type: 'relationship',

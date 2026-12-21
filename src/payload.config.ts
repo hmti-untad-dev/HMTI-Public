@@ -14,14 +14,20 @@ import { Albums } from './collections/Albums'
 import { Articles } from './collections/Articles'
 import { BestPhotos } from './collections/BestPhotos'
 import { ChatMessages } from './collections/ChatMessages'
+import { Budgets } from './collections/Budgets'
+import { CashAccounts } from './collections/CashAccounts'
 import { Communities } from './collections/Communities'
 import { Departments } from './collections/Departments'
 import { Documents } from './collections/Documents'
 import { Editions } from './collections/Editions'
 import { Faqs } from './collections/Faqs'
+import { FinanceFiles } from './collections/FinanceFiles'
+import { FinanceReports } from './collections/FinanceReports'
+import { FinanceTransactions } from './collections/FinanceTransactions'
 import { Inventory } from './collections/Inventory'
 import { Loans } from './collections/Loans'
 import { Media } from './collections/Media'
+import { MemberRecords } from './collections/MemberRecords'
 import { Memberships } from './collections/Memberships'
 import { Partners } from './collections/Partners'
 import { People } from './collections/People'
@@ -36,6 +42,7 @@ import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
 import { ADMIN_HELP } from './content/admin-help'
+import { groupHref, GROUPS } from './lib/admin-groups'
 import { withAudit, withGlobalAudit } from './lib/audit'
 import { withGlobalRevalidate, withRevalidate } from './lib/cms-cache'
 import { dataPath } from './lib/data-dir'
@@ -76,7 +83,11 @@ function withHelp(c: CollectionConfig): CollectionConfig {
       // Tab "API" (JSON mentah) tidak berguna bagi pengurus dan sering membingungkan.
       hideAPIURL: true,
       ...(h && { description: c.admin?.description ?? h.summary }),
-      components: h ? { ...components, Description: components.Description ?? help(c.slug) } : components,
+      components: {
+        ...components,
+        ...(h && { Description: components.Description ?? help(c.slug) }),
+        edit: { ...components.edit, beforeDocumentControls: [...(components.edit?.beforeDocumentControls ?? []), '/components/admin/NewDocTitle#NewDocTitle'] },
+      },
     },
   }
 }
@@ -127,7 +138,12 @@ export default buildConfig({
     meta: { titleSuffix: ' — HMTI Admin', icons: [{ rel: 'icon', type: 'image/webp', url: '/brand/hmti-logo.webp' }] },
     components: {
       graphics: { Logo: '/components/admin/AdminGraphics#AdminLogo', Icon: '/components/admin/AdminGraphics#AdminIcon' },
-      beforeDashboard: ['/components/admin/AdminWelcome#AdminWelcome'],
+      header: ['/components/admin/TrainingBanner#TrainingBanner'],
+      Nav: '/components/admin/AdminNav#AdminNav',
+      views: {
+        dashboard: { Component: '/components/admin/dashboard/views#HomeView' },
+        ...Object.fromEntries(GROUPS.map((g) => [g.key, { Component: '/components/admin/dashboard/views#GroupView', path: groupHref(g.key).replace('/admin', '') as `/${string}`, exact: true, meta: { title: g.label } }])),
+      },
     },
     importMap: { baseDir: path.resolve(dirname) },
   },
@@ -154,11 +170,18 @@ export default buildConfig({
     ChatMessages,
     Inventory,
     Loans,
+    // Keuangan
+    FinanceTransactions,
+    Budgets,
+    FinanceReports,
+    CashAccounts,
+    FinanceFiles,
     // Kepengurusan
     Periods,
     People,
     Departments,
     Memberships,
+    MemberRecords,
     Communities,
     // Sistem
     Users,

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, hasRole } from '../access'
+import { tidySlug } from '../lib/slug'
 
 export const Albums: CollectionConfig = {
   slug: 'albums',
@@ -14,7 +15,7 @@ export const Albums: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', label: 'Judul', required: true },
-    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true },
+    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true, hooks: { beforeValidate: [tidySlug] }, admin: { description: 'Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.' } },
     { name: 'year', type: 'number', label: 'Tahun', required: true, index: true },
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Sampul' },
     { name: 'bestOfYear', type: 'checkbox', label: 'Masuk "The Best of" tahun ini', defaultValue: false },

@@ -1,6 +1,6 @@
 # HMTI Public
 
-Situs publik Himpunan Mahasiswa Teknologi Informasi Universitas Tadulako (HMTI UNTAD), lengkap dengan panel admin
+Situs publik Himpunan Mahasiswa Teknik Informatika Universitas Tadulako (HMTI UNTAD), lengkap dengan panel admin
 agar pengurus bisa mengelola isinya sendiri tanpa menyentuh kode.
 
 **Status:** fitur utama sudah berjalan di lokal, belum di-deploy. Yang masih kurang ada di bagian
@@ -25,7 +25,7 @@ pengembangan; adapter Postgres sudah disiapkan untuk production.
 
 ## Menjalankan di komputer sendiri
 
-Butuh Node.js 20.9 atau lebih baru.
+Butuh Node.js 22 atau lebih baru.
 
 ```bash
 cp .env.example .env
@@ -47,7 +47,8 @@ dan sebagian isi seed (berita, testimoni, prestasi) hanya contoh.
 | Nama | Kegunaan |
 |---|---|
 | `PAYLOAD_SECRET` | Wajib. String acak panjang, berbeda untuk setiap lingkungan |
-| `DATABASE_URI` | `file:./hmti.db` untuk SQLite, atau `postgres://...` |
+| `DATA_DIR` | Folder database, media, surat, dan bukti kas. Kosong di laptop, wajib diisi di hosting |
+| `DATABASE_URI` | Kosong untuk SQLite di folder data, atau `postgres://...` |
 | `NEXT_PUBLIC_SITE_URL` | Alamat situs, dipakai untuk metadata dan gambar pratinjau tautan |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Akun admin pertama, hanya dipakai saat seed |
 | `SMTP_*` | Email keluar. Bila kosong, pesan tetap tersimpan di admin tetapi email tidak terkirim |
@@ -70,11 +71,17 @@ Satu akun boleh punya beberapa peran. Aturan lengkapnya ada di `src/access.ts` d
 
 | Peran | Yang dikelola |
 |---|---|
-| `superadmin` | Semuanya, termasuk akun admin dan log aktivitas |
+| `superadmin` | Semuanya, termasuk akun admin dan log aktivitas, dan keuangan |
 | `humas` | Berita, album, prestasi, testimoni, mitra, kegiatan, pesan masuk |
 | `sekretaris` | Kepengurusan, dokumen, surat masuk, permintaan layanan, kegiatan, pesan masuk |
 | `inventaris` | Inventaris, peminjaman, permintaan layanan |
 | `bisnis` | Layanan, permintaan layanan, mitra |
+| `bendahara` | Kas, anggaran, transaksi, dan bukti transaksi |
+| `ketua` | Melihat keuangan saja |
+| `pengawas` | Melihat keuangan dan memeriksa laporan 3 bulanan |
+
+Semua akun bisa melihat anggaran dan ringkasan keuangan, tanpa daftar transaksi dan bukti. Laporan 3 bulanan yang sudah
+diterbitkan tampil di `/tentang/keuangan`; halaman dan menunya baru ada setelah laporan pertama terbit.
 
 ## Periode kepengurusan
 
@@ -104,7 +111,7 @@ di `seed-assets/`, yang tidak ada di repo.
 
 ## Data yang tidak masuk repo
 
-`.env`, database (`*.db`), `media/`, `seed-assets/`, `surat/`, dan `logs/` ada di `.gitignore` karena berisi rahasia,
+`.env`, database (`*.db`), `media/`, `seed-assets/`, `surat/`, `keuangan/`, dan `logs/` ada di `.gitignore` karena berisi rahasia,
 foto, atau data pribadi. Cadangkan semuanya secara terpisah, karena tidak bisa dipulihkan dari GitHub.
 
 Jangan menaruh NIM, nomor telepon, surat, atau kata sandi di kode, issue, maupun pesan commit.
@@ -117,9 +124,11 @@ jangan dibagikan.
 
 ## Sebelum online
 
-- [ ] Buat migrasi database untuk production. Saat ini tabel hanya dibuat otomatis di mode pengembangan.
-- [ ] Coba situs dengan Postgres.
-- [ ] Siapkan penyimpanan tetap untuk `media/` dan `surat/`, beserta cadangannya.
+Langkah pemasangan ada di [docs/PASANG-HOSTINGER.md](docs/PASANG-HOSTINGER.md).
+
+- [ ] Pasang di Hostinger dan pastikan data bertahan setelah deploy ulang.
+- [ ] Buat migrasi database sebelum mengubah collection berikutnya. Tabel hanya dibuat otomatis di mode pengembangan.
+- [ ] Jadwalkan cadangan folder data.
 - [ ] Isi SMTP agar email terkirim.
 - [ ] Ganti konten contoh yang tersisa.
 - [ ] Tambahkan `sitemap.xml` dan `robots.txt`.

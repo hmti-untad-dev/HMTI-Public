@@ -51,6 +51,19 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     shownAt: [{ label: 'Kepengurusan per departemen', href: '/kepengurusan' }],
     notes: ['Isi "Nama sebelumnya" dan "Nama sebelumnya dipakai sampai tahun" bila departemen berganti nama, supaya arsip periode lama tetap memakai nama yang benar.'],
   },
+  'member-records': {
+    summary: 'Buku induk semua anggota dan alumni per angkatan. Hanya untuk pengurus, tidak tampil di situs.',
+    steps: [
+      'Pilih tab Belum alumni atau Alumni, lalu saring menurut angkatan, program studi, atau status. Cari orang lewat nama atau stambuk.',
+      'Setelah seseorang lulus, buka datanya, ubah Status ke Purna (alumni), lalu simpan. Ia langsung pindah ke tab Alumni.',
+      'Bila seseorang pindah atau berhenti, ubah Status ke Keluar dan tulis alasannya di Keterangan. Datanya tidak perlu dihapus.',
+    ],
+    notes: [
+      'Belum alumni berarti Muda, Biasa, Demisioner, dan Pasif.',
+      'Tab Perlu dicek berisi data yang janggal, mis. satu stambuk tercatat dua kali. Barisnya hilang sendiri setelah dibetulkan.',
+      'Angka keanggotaan di beranda dan halaman Tentang tidak ikut berubah otomatis.',
+    ],
+  },
   memberships: {
     summary: 'Siapa menjabat apa di periode mana. Satu baris = satu orang di satu periode dengan satu jabatan.',
     shownAt: [{ label: 'Kepengurusan', href: '/kepengurusan' }],
@@ -197,12 +210,63 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     notes: ['Peminjaman bisa juga dibuat manual di sini untuk pinjaman yang tidak lewat formulir situs.'],
   },
 
+  // ---------- Keuangan ----------
+  'finance-transactions': {
+    summary: 'Catatan uang masuk, keluar, dan pindah kas. Hanya Bendahara, Ketua Umum, BPO, dan superadmin yang bisa melihatnya, dan tidak tampil di situs.',
+    steps: [
+      'Pastikan kas (mis. Kas tunai) sudah ada di Daftar kas beserta saldo awalnya.',
+      'Tekan Catat transaksi, pilih Masuk, Keluar, atau Pindah, isi jumlahnya, lalu foto notanya. Di HP, kamera langsung bisa dipakai.',
+      'Setelah disimpan sebagai draf, cocokkan angkanya dengan nota di halaman yang sama, lalu tekan Catat ke buku kas.',
+      'Unduh Excel per tahun kapan saja dari ringkasan di atas daftar, sebagai cadangan atau lampiran LPJ.',
+    ],
+    notes: [
+      'Tab Draf berisi yang belum dicatat, dan Tanpa bukti berisi draf yang notanya belum ada. Keduanya menampilkan semua tahun.',
+      'Draf belum dihitung; hanya yang sudah tercatat yang masuk saldo dan Excel.',
+      'Transaksi tidak bisa dihapus. Draf bisa dibatalkan dengan alasan; yang sudah tercatat diperbaiki lewat tombol "Buat koreksi", lalu catat lagi transaksi yang benar.',
+      'Ketua Umum dan BPO bisa melihat semua transaksi beserta nota dan riwayatnya, tetapi tidak bisa mengubahnya.',
+      'Perbaiki data di sini, bukan di berkas Excel, supaya angkanya tidak berbeda.',
+      'Kwitansi bermaterai yang asli tetap disimpan Bendahara.',
+    ],
+  },
+  budgets: {
+    summary: 'Pagu tiap kegiatan, disusun koordinator bersama Bendahara. Semua pengurus bisa melihatnya. Dana yang sudah diambil dan sisanya dihitung dari Buku kas.',
+    steps: [
+      'Tekan Tambah pos, lalu isi nama kegiatan, departemen, dan pagunya.',
+      'Saat PJ mengambil uang, tekan Catat diambil pada kegiatannya. Isiannya sudah disiapkan; tinggal cocokkan jumlah, unggah kwitansi, lalu catat ke buku kas.',
+      'Bila ada sisa dana, tekan Catat sisa. Buktinya lembar sisa dana yang sudah ditandatangani koordinator.',
+    ],
+    notes: ['Pengeluaran yang melewati pagu tetap bisa dicatat, tetapi diberi peringatan.', 'Draf belum mengurangi pagu.', 'Pos yang sudah dipakai di Buku kas tidak bisa dihapus.'],
+  },
+  'finance-reports': {
+    summary: 'Laporan ringkas setiap 3 bulan. Setelah diterbitkan Bendahara, tampil di halaman Laporan keuangan di situs.',
+    steps: [
+      'Setelah triwulan selesai dan semua transaksinya dicatat, Bendahara menekan Buat Baru dan memilih bulannya.',
+      'BPO mencocokkan angkanya dengan Buku kas dan bukti, lalu menekan Tandai sudah diperiksa.',
+      'Bendahara menekan Terbitkan di situs.',
+    ],
+    notes: [
+      'Yang terbit hanya jumlah. Nama orang, uraian transaksi, saldo tiap kas, dan foto bukti tidak ikut.',
+      'Penerbitan tidak harus menunggu BPO, tetapi statusnya tertulis di situs.',
+      'Orang yang ikut mencatat transaksi triwulan itu tidak bisa memeriksanya sendiri.',
+      'Bila Buku kas berubah setelah laporan dibuat, muncul peringatan. Hitung ulang dulu sebelum menerbitkannya, lalu BPO memeriksa lagi.',
+    ],
+  },
+  'cash-accounts': {
+    summary: 'Tempat uang himpunan disimpan, mis. kas tunai atau rekening. Saldo awal terkunci setelah kas punya transaksi yang tercatat.',
+    notes: ['Jangan tulis nomor rekening lengkap.', 'Kas yang tidak dipakai lagi cukup dihilangkan centang "Masih dipakai"; tidak bisa dihapus karena riwayatnya masih dibutuhkan.'],
+  },
+  'finance-files': {
+    summary: 'Foto nota, kwitansi, dan arsip Excel lama. Berkas tidak bisa diganti atau dihapus supaya bukti tetap utuh.',
+    notes: ['Salah unggah? Unggah berkas yang benar, lalu pilih berkas itu di transaksinya sebelum dicatat.'],
+  },
   // ---------- Sistem ----------
   media: { summary: 'Semua foto dan berkas yang diunggah. Isi teks alternatif agar foto bisa "dibaca" pembaca layar.' },
   users: {
     summary: 'Akun pengurus yang bisa masuk ke admin ini. Role menentukan koleksi mana yang boleh diubah.',
     notes: [
-      'superadmin: semua. humas: berita, galeri, kegiatan. sekretaris: kepengurusan dan penyuratan. inventaris: barang dan peminjaman. bisnis: layanan jasa.',
+      'superadmin: semua. humas: berita, galeri, kegiatan. sekretaris: kepengurusan dan penyuratan. inventaris: barang dan peminjaman. bisnis: layanan jasa. bendahara: mencatat kas. ketua: melihat keuangan. pengawas (BPO): melihat keuangan dan memeriksa laporan 3 bulanan.',
+      'Semua akun bisa melihat anggaran dan ringkasan keuangan. Daftar transaksi dan bukti hanya untuk Bendahara, Ketua Umum, BPO, dan superadmin.',
+      'Superadmin juga bisa mencatat dan mengubah keuangan, jadi beri peran ini hanya kepada yang memang perlu. Perubahan role tercatat di Log Aktivitas.',
       'Admin hanya dibuka lewat alamat /admin; tidak ada tombol masuk di situs.',
     ],
   },

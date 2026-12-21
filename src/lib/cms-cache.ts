@@ -29,7 +29,7 @@ export function refreshSiteCache() {
 }
 
 /** Koleksi yang tidak pernah tampil di situs publik: perubahannya tidak perlu membuang cache. */
-const PRIVATE_SLUGS = new Set(['admin-logs', 'chat-messages', 'users'])
+const PRIVATE_SLUGS = new Set(['admin-logs', 'chat-messages', 'users', 'finance-transactions', 'cash-accounts', 'finance-files', 'budgets', 'member-records'])
 
 type Hooked = { slug: string; hooks?: { afterChange?: unknown[]; afterDelete?: unknown[] } }
 

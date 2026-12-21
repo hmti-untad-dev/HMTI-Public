@@ -12,28 +12,32 @@ type Props = {
   orgName: string
   departments: { name: string; slug: string }[]
   archivedYears: number[]
+  /** Menu Laporan keuangan baru muncul setelah ada laporan yang terbit. */
+  hasReports: boolean
 }
 
 /** Menyusun menu dari konfigurasi statis + data CMS (departemen dan arsip periode). */
-function buildGroups({ departments, archivedYears }: Pick<Props, 'departments' | 'archivedYears'>): NavGroup[] {
-  return NAV_GROUPS.map((g) =>
-    g.label !== 'Kepengurusan'
-      ? g
-      : {
-          ...g,
-          items: [
-            ...(g.items ?? []),
-            ...departments.map((d) => ({ href: `/kepengurusan/${d.slug}`, label: d.name })),
-            // Satu tautan saja untuk arsip; tahun lain dipilih lewat pemilih periode di halaman Kepengurusan.
-            ...(archivedYears.length ? [{ href: `/kepengurusan?periode=${archivedYears[0]}`, label: 'Periode sebelumnya' }] : []),
-          ],
-        },
-  )
+function buildGroups({ departments, archivedYears, hasReports }: Omit<Props, 'orgName'>): NavGroup[] {
+  return NAV_GROUPS.map((g) => {
+    const items = g.items ?? []
+    if (g.label === 'Tentang' && hasReports)
+      return { ...g, items: [...items.filter((i) => !i.external), { href: '/tentang/keuangan', label: 'Laporan keuangan' }, ...items.filter((i) => i.external)] }
+    if (g.label !== 'Kepengurusan') return g
+    return {
+      ...g,
+      items: [
+        ...items,
+        ...departments.map((d) => ({ href: `/kepengurusan/${d.slug}`, label: d.name })),
+        // Satu tautan saja untuk arsip; tahun lain dipilih lewat pemilih periode di halaman Kepengurusan.
+        ...(archivedYears.length ? [{ href: `/kepengurusan?periode=${archivedYears[0]}`, label: 'Periode sebelumnya' }] : []),
+      ],
+    }
+  })
 }
 
 /** Navigasi desktop = komponen client kecil (NavMenu); menu mobile memakai <details> tanpa JS. */
-export function Navbar({ orgName, departments, archivedYears }: Props) {
-  const groups = buildGroups({ departments, archivedYears })
+export function Navbar({ orgName, departments, archivedYears, hasReports }: Props) {
+  const groups = buildGroups({ departments, archivedYears, hasReports })
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <Container className="flex h-16 items-stretch justify-between gap-2 min-[400px]:gap-4">

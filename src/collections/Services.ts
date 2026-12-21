@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, hasRole } from '../access'
+import { tidySlug } from '../lib/slug'
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -14,7 +15,7 @@ export const Services: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text', label: 'Nama', required: true },
-    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true },
+    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true, hooks: { beforeValidate: [tidySlug] }, admin: { description: 'Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.' } },
     {
       name: 'group',
       type: 'select',

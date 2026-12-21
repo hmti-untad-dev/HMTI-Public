@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import { CMS_TAG, CMS_TTL } from '@/lib/cms-cache'
+import type { ReportData } from '@/lib/finance-report'
 import { type Focus, hasFocus } from '@/lib/focus'
 import type { ActiveLoan, PublicItem } from '@/lib/inventory'
 import type { Department, Media, Membership, Period, Person } from '@/payload-types'
@@ -61,7 +62,19 @@ export const getNavData = cache(async () => {
   return {
     departments: departments.filter((d) => !used || used.has(d.id)).map((d) => ({ name: d.name, slug: d.slug })),
     archivedYears: periods.filter((p) => p.status === 'archived').map((p) => p.year),
+    hasReports: (await getFinanceReports()).length > 0,
   }
+})
+
+export type PublicReport = { id: number; year: number; quarter: number; publishedAt: string | null; checkedAt: string | null; data: ReportData }
+
+/** Laporan keuangan yang sudah diterbitkan, terbaru dulu. Nama pemeriksa sengaja tidak ikut. */
+export const getFinanceReports = cache(async (): Promise<PublicReport[]> => {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'finance-reports', where: { status: { equals: 'terbit' } }, pagination: false, depth: 0 })
+  return docs
+    .map((r) => ({ id: r.id, year: r.year, quarter: Number(r.quarter), publishedAt: r.publishedAt ?? null, checkedAt: r.checkedAt ?? null, data: r.data as unknown as ReportData }))
+    .sort((a, b) => b.year - a.year || b.quarter - a.quarter)
 })
 
 export const getPeriods = cache(async () => {

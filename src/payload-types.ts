@@ -85,10 +85,16 @@ export interface Config {
     'chat-messages': ChatMessage;
     inventory: InventoryItem;
     loans: Loan;
+    'finance-transactions': FinanceTransaction;
+    budgets: Budget;
+    'finance-reports': FinanceReport;
+    'cash-accounts': CashAccount;
+    'finance-files': FinanceFile;
     periods: Period;
     people: Person;
     departments: Department;
     memberships: Membership;
+    'member-records': MemberRecord;
     communities: Community;
     users: User;
     media: Media;
@@ -118,10 +124,16 @@ export interface Config {
     'chat-messages': ChatMessagesSelect<false> | ChatMessagesSelect<true>;
     inventory: InventorySelect<false> | InventorySelect<true>;
     loans: LoansSelect<false> | LoansSelect<true>;
+    'finance-transactions': FinanceTransactionsSelect<false> | FinanceTransactionsSelect<true>;
+    budgets: BudgetsSelect<false> | BudgetsSelect<true>;
+    'finance-reports': FinanceReportsSelect<false> | FinanceReportsSelect<true>;
+    'cash-accounts': CashAccountsSelect<false> | CashAccountsSelect<true>;
+    'finance-files': FinanceFilesSelect<false> | FinanceFilesSelect<true>;
     periods: PeriodsSelect<false> | PeriodsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     departments: DepartmentsSelect<false> | DepartmentsSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
+    'member-records': MemberRecordsSelect<false> | MemberRecordsSelect<true>;
     communities: CommunitiesSelect<false> | CommunitiesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -178,6 +190,9 @@ export interface UserAuthOperations {
 export interface Article {
   id: number;
   title: string;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
   slug: string;
   category?: ('berita' | 'pengumuman' | 'artikel') | null;
   excerpt?: string | null;
@@ -264,6 +279,9 @@ export interface Media {
 export interface Album {
   id: number;
   title: string;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
   slug: string;
   year: number;
   cover?: (number | null) | Media;
@@ -470,6 +488,9 @@ export interface Program {
    * Mis. "I-Fest"
    */
   shortName?: string | null;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
   slug: string;
   /**
    * Mis. Intelektual atau RINOYA.
@@ -538,6 +559,9 @@ export interface Program {
 export interface Department {
   id: number;
   name: string;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
   slug: string;
   group: 'internal' | 'eksternal';
   /**
@@ -731,6 +755,9 @@ export interface SpecialDay {
 export interface Service {
   id: number;
   name: string;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
   slug: string;
   group: 'organisasi' | 'bisnis';
   summary?: string | null;
@@ -989,6 +1016,257 @@ export interface Loan {
   createdAt: string;
 }
 /**
+ * Catatan uang masuk, keluar, dan pindah kas. Hanya Bendahara, Ketua Umum, BPO, dan superadmin yang bisa melihatnya, dan tidak tampil di situs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "finance-transactions".
+ */
+export interface FinanceTransaction {
+  id: number;
+  type: 'masuk' | 'keluar' | 'pindah';
+  date: string;
+  /**
+   * Mis. "Cetak spanduk Dies Natalis".
+   */
+  description: string;
+  amount: number;
+  /**
+   * Kas yang menerima atau mengeluarkan uang. Untuk pindah kas: kas asal.
+   */
+  account: number | CashAccount;
+  /**
+   * Wajib untuk pindah kas.
+   */
+  toAccount?: (number | null) | CashAccount;
+  /**
+   * Wajib untuk uang masuk.
+   */
+  source?:
+    | (
+        | 'fakultas'
+        | 'kewirausahaan'
+        | 'sponsor'
+        | 'donatur'
+        | 'kemitraan'
+        | 'iuran'
+        | 'pendaftaran'
+        | 'reimburse'
+        | 'sisa'
+        | 'koreksi'
+        | 'lainnya'
+      )
+    | null;
+  /**
+   * Wajib untuk uang keluar.
+   */
+  expenseType?:
+    | (
+        | 'kegiatan'
+        | 'acara'
+        | 'konsumsi'
+        | 'perlengkapan'
+        | 'publikasi'
+        | 'administrasi'
+        | 'transportasi'
+        | 'honor'
+        | 'inventaris'
+        | 'koreksi'
+        | 'lainnya'
+      )
+    | null;
+  /**
+   * Nama toko, sponsor, atau penanggung jawab.
+   */
+  party?: string | null;
+  /**
+   * Pagu kegiatan yang dipakai. Kosongkan bila di luar anggaran.
+   */
+  budget?: (number | null) | Budget;
+  /**
+   * Kosongkan bila untuk kas umum himpunan. Dipakai untuk menyusun LPJ kegiatan.
+   */
+  edition?: (number | null) | Edition;
+  /**
+   * Foto atau PDF yang jelas terbaca. Wajib ada sebelum dicatat ke buku kas, kecuali untuk pindah kas.
+   */
+  receipts?: (number | FinanceFile)[] | null;
+  note?: string | null;
+  /**
+   * Simpan dulu. Setelah itu kamu bisa mencocokkan dengan nota dan mencatatnya ke buku kas.
+   */
+  status: 'draf' | 'tercatat' | 'batal';
+  cancelReason?: string | null;
+  /**
+   * Terisi otomatis.
+   */
+  number?: string | null;
+  corrects?: (number | null) | FinanceTransaction;
+  /**
+   * Kosong = periode aktif.
+   */
+  period?: (number | null) | Period;
+  createdBy?: (number | null) | User;
+  recordedBy?: (number | null) | User;
+  recordedAt?: string | null;
+  history?:
+    | {
+        at?: string | null;
+        byId?: number | null;
+        by?: string | null;
+        changes?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Tempat uang himpunan disimpan, mis. kas tunai atau rekening. Saldo awal terkunci setelah kas punya transaksi yang tercatat.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cash-accounts".
+ */
+export interface CashAccount {
+  id: number;
+  /**
+   * Mis. "Kas tunai" atau "Rekening BRI". Jangan tulis nomor rekening lengkap.
+   */
+  name: string;
+  kind: 'tunai' | 'bank' | 'digital';
+  /**
+   * Uang yang sudah ada saat mulai memakai buku kas ini. Bukan pemasukan.
+   */
+  openingBalance: number;
+  /**
+   * Hapus centangnya bila kas ini sudah ditutup. Riwayatnya tetap ada.
+   */
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Pagu tiap kegiatan, disusun koordinator bersama Bendahara. Semua pengurus bisa melihatnya. Dana yang sudah diambil dan sisanya dihitung dari Buku kas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "budgets".
+ */
+export interface Budget {
+  id: number;
+  /**
+   * Mis. "Latihan Kepemimpinan".
+   */
+  name: string;
+  department: number | Department;
+  /**
+   * Batas dana yang sudah disetujui untuk dikeluarkan.
+   */
+  amount?: number | null;
+  /**
+   * Untuk pos yang disesuaikan dengan kebutuhan, seperti Kesekretariatan.
+   */
+  flexible?: boolean | null;
+  /**
+   * Opsional. Bila diisi, kolom Kegiatan di Buku kas ikut terisi saat pos ini dipilih.
+   */
+  edition?: (number | null) | Edition;
+  agreedOn?: string | null;
+  note?: string | null;
+  /**
+   * Kosong = periode aktif.
+   */
+  period: number | Period;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Foto nota, kwitansi, dan arsip Excel lama. Berkas tidak bisa diganti atau dihapus supaya bukti tetap utuh.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "finance-files".
+ */
+export interface FinanceFile {
+  id: number;
+  kind: 'bukti' | 'arsip';
+  /**
+   * Mis. "Nota cetak spanduk" atau "Buku kas 2025".
+   */
+  label?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Akun pengurus yang bisa masuk ke admin ini. Role menentukan koleksi mana yang boleh diubah.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  /**
+   * Nama ini muncul di sapaan dasbor dan Log Aktivitas.
+   */
+  name?: string | null;
+  /**
+   * Menentukan menu yang bisa dibuka. Satu akun boleh punya lebih dari satu role.
+   */
+  roles: ('superadmin' | 'humas' | 'sekretaris' | 'inventaris' | 'bisnis' | 'bendahara' | 'ketua' | 'pengawas')[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * Laporan ringkas setiap 3 bulan. Setelah diterbitkan Bendahara, tampil di halaman Laporan keuangan di situs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "finance-reports".
+ */
+export interface FinanceReport {
+  id: number;
+  title: string;
+  year: number;
+  quarter: '1' | '2' | '3' | '4';
+  status: 'draf' | 'terbit';
+  data?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  checkedAt?: string | null;
+  checkedBy?: (number | null) | User;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Data orang (pengurus, pembina, pengawas): nama, foto, angkatan, akun sosial. Jabatan per tahun diatur di Keanggotaan, bukan di sini.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1078,6 +1356,42 @@ export interface Membership {
   createdAt: string;
 }
 /**
+ * Buku induk semua anggota dan alumni per angkatan. Hanya untuk pengurus, tidak tampil di situs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-records".
+ */
+export interface MemberRecord {
+  id: number;
+  /**
+   * Nama lengkap. Gelar ditulis setelah koma, mis. "Nama Lengkap, S.Kom."
+   */
+  name: string;
+  /**
+   * Mis. F551 24 001. Spasi dirapikan otomatis.
+   */
+  stambuk: string;
+  prodi: 'ti' | 'si';
+  /**
+   * Tahun masuk, mis. 2024.
+   */
+  angkatan: number;
+  /**
+   * Ubah ke Purna (alumni) setelah lulus.
+   */
+  status: 'muda' | 'biasa' | 'demisioner' | 'pasif' | 'purna' | 'keluar';
+  /**
+   * Angkatan kaderisasi yang diikuti, mis. Algomatik XIII. Kosongkan bila belum ikut.
+   */
+  algomatik?: string | null;
+  /**
+   * Mis. alasan keluar: Pindah, SP 3, atau Berhenti.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Komunitas binaan HMTI UNTAD, mis. Programming Tadulako dan Animedia Tadulako. Komunitas tanpa penjelasan belum tampil di situs.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1146,42 +1460,6 @@ export interface Community {
   order?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * Akun pengurus yang bisa masuk ke admin ini. Role menentukan koleksi mana yang boleh diubah.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  /**
-   * Nama ini muncul di sapaan dasbor dan Log Aktivitas.
-   */
-  name?: string | null;
-  /**
-   * Menentukan menu yang bisa dibuka. Satu akun boleh punya lebih dari satu role.
-   */
-  roles: ('superadmin' | 'humas' | 'sekretaris' | 'inventaris' | 'bisnis')[];
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * Catatan otomatis siapa membuat, mengubah, menghapus, atau masuk ke admin, kapan, dan kolom apa yang berubah. Hanya superadmin yang bisa melihatnya.
@@ -1299,6 +1577,26 @@ export interface PayloadLockedDocument {
         value: number | Loan;
       } | null)
     | ({
+        relationTo: 'finance-transactions';
+        value: number | FinanceTransaction;
+      } | null)
+    | ({
+        relationTo: 'budgets';
+        value: number | Budget;
+      } | null)
+    | ({
+        relationTo: 'finance-reports';
+        value: number | FinanceReport;
+      } | null)
+    | ({
+        relationTo: 'cash-accounts';
+        value: number | CashAccount;
+      } | null)
+    | ({
+        relationTo: 'finance-files';
+        value: number | FinanceFile;
+      } | null)
+    | ({
         relationTo: 'periods';
         value: number | Period;
       } | null)
@@ -1313,6 +1611,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'memberships';
         value: number | Membership;
+      } | null)
+    | ({
+        relationTo: 'member-records';
+        value: number | MemberRecord;
       } | null)
     | ({
         relationTo: 'communities';
@@ -1768,6 +2070,107 @@ export interface LoansSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "finance-transactions_select".
+ */
+export interface FinanceTransactionsSelect<T extends boolean = true> {
+  type?: T;
+  date?: T;
+  description?: T;
+  amount?: T;
+  account?: T;
+  toAccount?: T;
+  source?: T;
+  expenseType?: T;
+  party?: T;
+  budget?: T;
+  edition?: T;
+  receipts?: T;
+  note?: T;
+  status?: T;
+  cancelReason?: T;
+  number?: T;
+  corrects?: T;
+  period?: T;
+  createdBy?: T;
+  recordedBy?: T;
+  recordedAt?: T;
+  history?:
+    | T
+    | {
+        at?: T;
+        byId?: T;
+        by?: T;
+        changes?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "budgets_select".
+ */
+export interface BudgetsSelect<T extends boolean = true> {
+  name?: T;
+  department?: T;
+  amount?: T;
+  flexible?: T;
+  edition?: T;
+  agreedOn?: T;
+  note?: T;
+  period?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "finance-reports_select".
+ */
+export interface FinanceReportsSelect<T extends boolean = true> {
+  title?: T;
+  year?: T;
+  quarter?: T;
+  status?: T;
+  data?: T;
+  checkedAt?: T;
+  checkedBy?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cash-accounts_select".
+ */
+export interface CashAccountsSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  openingBalance?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "finance-files_select".
+ */
+export interface FinanceFilesSelect<T extends boolean = true> {
+  kind?: T;
+  label?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "periods_select".
  */
 export interface PeriodsSelect<T extends boolean = true> {
@@ -1845,6 +2248,21 @@ export interface MembershipsSelect<T extends boolean = true> {
         zoom?: T;
       };
   photoIsPoster?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-records_select".
+ */
+export interface MemberRecordsSelect<T extends boolean = true> {
+  name?: T;
+  stambuk?: T;
+  prodi?: T;
+  angkatan?: T;
+  status?: T;
+  algomatik?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
