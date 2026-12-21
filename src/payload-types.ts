@@ -73,6 +73,7 @@ export interface Config {
     achievements: Achievement;
     testimonials: Testimonial;
     researches: Research;
+    digests: Digest;
     faqs: Faq;
     documents: Document;
     partners: Partner;
@@ -112,6 +113,7 @@ export interface Config {
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     researches: ResearchesSelect<false> | ResearchesSelect<true>;
+    digests: DigestsSelect<false> | DigestsSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
@@ -612,7 +614,7 @@ export interface Period {
   createdAt: string;
 }
 /**
- * Hasil riset, temuan, dan artikel keilmuan dari Rinoya, Humas, dan Intelektual.
+ * Arsip riset himpunan. Satu entri untuk satu riset; halamannya di situs dibuat otomatis.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "researches".
@@ -620,15 +622,28 @@ export interface Period {
 export interface Research {
   id: number;
   title: string;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
   slug: string;
-  kind: 'riset' | 'temuan' | 'artikel';
+  kind: 'riset-dasar' | 'riset-konten' | 'temuan' | 'artikel';
+  /**
+   * Dipakai untuk filter di halaman Riset. Tanpa kategori, riset hanya muncul di "Semua".
+   */
+  category?: ('ai' | 'keamanan-siber' | 'infrastruktur' | 'ai-lingkungan') | null;
   department?: (number | null) | Department;
   /**
-   * Pisahkan dengan koma.
+   * Nama saja, pisahkan dengan koma. Jangan isi NIM, email, atau nomor HP.
    */
   authors?: string | null;
+  /**
+   * Maksimal 2 kalimat. Tampil di kartu dan di awal halaman riset.
+   */
   summary: string;
   cover?: (number | null) | Media;
+  /**
+   * Susun dengan Heading 2: Latar Belakang, Temuan Utama, Analisis, Referensi. Bagian yang belum ada jangan ditulis; catat di "Catatan internal".
+   */
   content?: {
     root: {
       type: string;
@@ -646,14 +661,42 @@ export interface Research {
   } | null;
   file?: (number | null) | Media;
   externalUrl?: string | null;
+  instagramUrl?: string | null;
   /**
    * Pisahkan dengan koma.
    */
   tags?: string | null;
   publishedAt?: string | null;
+  /**
+   * Pilih bulan atau tahun bila tanggal pastinya tidak diketahui. Tahunnya dipakai untuk filter di halaman Riset.
+   */
+  datePrecision?: ('hari' | 'bulan' | 'tahun') | null;
+  /**
+   * Bagian yang belum lengkap dari dokumen aslinya. Tidak pernah tampil di situs.
+   */
+  note?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Postingan Instagram Digital Digest dan info lomba yang tampil sebagai kartu di halaman Riset.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "digests".
+ */
+export interface Digest {
+  id: number;
+  title: string;
+  date: string;
+  url: string;
+  type: 'edukasi' | 'lomba';
+  /**
+   * Isi hanya bila postingan ini memang membahas riset tersebut.
+   */
+  research?: (number | null) | Research;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.
@@ -1529,6 +1572,10 @@ export interface PayloadLockedDocument {
         value: number | Research;
       } | null)
     | ({
+        relationTo: 'digests';
+        value: number | Digest;
+      } | null)
+    | ({
         relationTo: 'faqs';
         value: number | Faq;
       } | null)
@@ -1772,6 +1819,7 @@ export interface ResearchesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   kind?: T;
+  category?: T;
   department?: T;
   authors?: T;
   summary?: T;
@@ -1779,11 +1827,27 @@ export interface ResearchesSelect<T extends boolean = true> {
   content?: T;
   file?: T;
   externalUrl?: T;
+  instagramUrl?: T;
   tags?: T;
   publishedAt?: T;
+  datePrecision?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "digests_select".
+ */
+export interface DigestsSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  url?: T;
+  type?: T;
+  research?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

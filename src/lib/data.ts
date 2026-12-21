@@ -446,26 +446,29 @@ export const getDocuments = cache(async () => {
   return docs
 })
 
-/** Hasil riset terbit, bisa disaring per departemen penyusun. */
-export async function getResearches(opts: { department?: string; limit?: number; page?: number } = {}) {
+/**
+ * Semua riset terbit tanpa isi lengkapnya, terbaru dulu (yang belum bertanggal di akhir). Filter dan pencarian
+ * dilakukan di halaman, bukan di query, supaya kata kunci pengunjung tidak menumpuk sebagai cache baru.
+ */
+export const getResearches = cache(async () => {
   const payload = await getCms()
-  return payload.find({
+  const { docs } = await payload.find({
     collection: 'researches',
-    // Local API melewati access control: draft harus disaring manual.
-    where: {
-      // Tulisan contoh (judul bertanda "(contoh)") tidak diterbitkan ke publik; disaring di query agar paginasi tetap benar.
-      and: [
-        { _status: { equals: 'published' } },
-        { title: { not_like: `%${SAMPLE_MARK}%` } },
-        ...(opts.department ? [{ 'department.slug': { equals: opts.department } }] : []),
-      ],
-    },
-    sort: '-publishedAt',
-    limit: opts.limit ?? 12,
-    page: opts.page ?? 1,
+    // Local API melewati access control: draft harus disaring manual. Tulisan bertanda "(contoh)" tidak diterbitkan.
+    where: { and: [{ _status: { equals: 'published' } }, { title: { not_like: `%${SAMPLE_MARK}%` } }] },
+    select: { title: true, slug: true, kind: true, category: true, authors: true, summary: true, cover: true, publishedAt: true, datePrecision: true },
+    limit: 500,
     depth: 1,
   })
-}
+  return docs.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+})
+
+/** Postingan Digital Digest, terbaru dulu. */
+export const getDigests = cache(async () => {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'digests', sort: '-date', limit: 100, depth: 1 })
+  return docs
+})
 
 export async function getResearch(slug: string) {
   const payload = await getCms()

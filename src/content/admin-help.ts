@@ -139,7 +139,19 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     ],
     notes: ['Jenis "Kutipan tokoh" tampil di bagian Jejak Kepemimpinan, bukan di Testimoni.', 'Jenis "Pesan dosen pendiri" tampil di bagian Sejarah halaman Tentang. Kutipan yang diawali "(menyusul)" tampil sebagai pesan yang belum diisi.', 'Isi tautan sumber bila kutipan diambil dari berita.'],
   },
-  researches: { summary: 'Hasil riset, temuan, dan artikel keilmuan dari Rinoya, Humas, dan Intelektual.', shownAt: [{ label: 'Riset', href: '/riset' }] },
+  researches: {
+    summary: 'Arsip riset himpunan. Satu entri untuk satu riset; halamannya di situs dibuat otomatis.',
+    shownAt: [{ label: 'Riset', href: '/riset' }],
+    notes: [
+      'Isi judul, slug, jenis, kategori, peneliti, ringkasan, dan tanggal, lalu salin isi dokumen ke kolom Isi.',
+      'Salin hanya yang ada di dokumen. Bagian kosong tidak usah ditulis; catat di "Catatan internal".',
+      'Jangan mencantumkan NIM, email, atau nomor HP peneliti.',
+    ],
+  },
+  digests: {
+    summary: 'Postingan Instagram Digital Digest dan info lomba yang tampil sebagai kartu di halaman Riset.',
+    shownAt: [{ label: 'Riset: Digital Digest', href: '/riset#digital-digest' }],
+  },
   faqs: { summary: 'Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.', shownAt: [{ label: 'Beranda: FAQ', href: '/#faq' }] },
   documents: {
     summary: 'Dokumen yang bisa dibaca pengunjung tanpa diunduh, mis. proposal sponsor. Jenis AD/ART dan GBHO tidak dipajang di situs.',

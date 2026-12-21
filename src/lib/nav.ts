@@ -37,19 +37,13 @@ export const NAV_GROUPS: NavGroup[] = [
     href: '/kegiatan',
     items: [
       { href: '/kegiatan', label: 'Program kerja' },
-      { href: '/riset', label: 'Hasil riset' },
       { href: '/berita', label: 'Berita' },
-    ],
-  },
-  {
-    label: 'Galeri',
-    href: '/galeri',
-    items: [
-      { href: '/galeri', label: 'Album' },
+      { href: '/galeri', label: 'Galeri' },
       { href: '/galeri/dokumentasi', label: 'Dokumentasi kegiatan' },
       { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
     ],
   },
+  { label: 'Riset', href: '/riset' },
   {
     label: 'Layanan',
     href: '/layanan',

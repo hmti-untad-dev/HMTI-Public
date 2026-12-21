@@ -7,6 +7,19 @@ export function formatDate(value?: string | null) {
   return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date)
 }
 
+const monthFormatter = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' })
+const yearFormatter = new Intl.DateTimeFormat('id-ID', { year: 'numeric', timeZone: 'Asia/Makassar' })
+
+/** Tahun (WITA) dari sebuah tanggal, mis. "2026"; kosong bila tidak bertanggal. */
+export const yearOf = (value?: string | null) => (formatDate(value) ? yearFormatter.format(new Date(value!)) : '')
+
+/** Tanggal sesuai ketelitiannya: lengkap, "September 2026", atau "2026". */
+export function formatDateBy(value?: string | null, precision?: 'hari' | 'bulan' | 'tahun' | null) {
+  if (precision === 'tahun') return yearOf(value)
+  if (precision === 'bulan' && formatDate(value)) return monthFormatter.format(new Date(value!))
+  return formatDate(value)
+}
+
 /** Rentang tanggal ringkas: "11–12 November 2025", "28 Oktober – 2 November 2025", atau satu tanggal saja. */
 export function formatDateRange(start?: string | null, end?: string | null) {
   const a = formatDate(start)

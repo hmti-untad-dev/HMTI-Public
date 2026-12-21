@@ -18,6 +18,7 @@ import { Budgets } from './collections/Budgets'
 import { CashAccounts } from './collections/CashAccounts'
 import { Communities } from './collections/Communities'
 import { Departments } from './collections/Departments'
+import { Digests } from './collections/Digests'
 import { Documents } from './collections/Documents'
 import { Editions } from './collections/Editions'
 import { Faqs } from './collections/Faqs'
@@ -156,6 +157,7 @@ export default buildConfig({
     Achievements,
     Testimonials,
     Researches,
+    Digests,
     Faqs,
     Documents,
     Partners,

@@ -1,24 +1,27 @@
 import Link from '@/components/ui/AppLink'
 
+import type { getResearches } from '@/lib/data'
 import { mediaOf } from '@/lib/data'
-import { formatDate } from '@/lib/format'
-import type { Research } from '@/payload-types'
+import { formatDateBy } from '@/lib/format'
+import { categoryLabel, kindLabel } from '@/lib/research'
 import { Img } from '../ui/Img'
 
-export const KIND_LABEL: Record<Research['kind'], string> = { riset: 'Hasil riset', temuan: 'Temuan', artikel: 'Artikel' }
+type Item = Awaited<ReturnType<typeof getResearches>>[number]
 
-export function ResearchCard({ item }: { item: Research }) {
-  const dept = typeof item.department === 'object' ? item.department : null
+/** Kartu riset. Tanpa gambar sampul, kartunya cukup teks (tidak memakai ubin pengganti). */
+export function ResearchCard({ item }: { item: Item }) {
+  const cover = mediaOf(item.cover)
+  const date = formatDateBy(item.publishedAt, item.datePrecision)
   return (
-    <Link href={`/riset/${item.slug}`} className="group block">
-      <div className="cv-frame">
-        <Img media={mediaOf(item.cover)} label={item.title} placeholder={KIND_LABEL[item.kind] ?? 'Riset'} className="aspect-video w-full" />
-      </div>
-      <p className="mt-3 text-xs font-semibold text-ink-muted">
-        {[KIND_LABEL[item.kind], dept?.name, item.publishedAt && formatDate(item.publishedAt)].filter(Boolean).join(' · ')}
+    <Link href={`/riset/${item.slug}`} className="group flex h-full flex-col border border-line bg-surface p-5 hover:border-brand">
+      {cover && <Img media={cover} label={item.title} className="mb-4 aspect-video w-full" />}
+      <p className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <span className="text-link">{categoryLabel(item.category)}</span>
+        <span className="border border-line px-2 py-0.5 text-ink-muted">{kindLabel(item.kind)}</span>
       </p>
-      <h3 className="font-display text-lg font-semibold group-hover:text-link">{item.title}</h3>
-      <p className="mt-1 line-clamp-3 text-sm text-ink-muted">{item.summary}</p>
+      <h3 className="mt-3 font-display text-lg font-semibold leading-snug group-hover:text-link">{item.title}</h3>
+      <p className="mt-2 text-sm text-ink-muted">{item.summary}</p>
+      <p className="mt-auto pt-4 text-xs text-ink-muted">{[item.authors, date].filter(Boolean).join(' · ')}</p>
     </Link>
   )
 }
