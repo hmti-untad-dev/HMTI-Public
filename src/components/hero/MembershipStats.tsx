@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import {
   aktifOf,
+  CATATAN_GRAFIK,
   COHORTS,
   KEANGGOTAAN_PER,
   TOTAL_AKTIF,
@@ -277,6 +278,9 @@ export function MembershipStats({
           <p className="mt-2 text-center font-mono text-[0.65rem] text-ink-muted">
             angkatan (20xx)
           </p>
+          {CATATAN_GRAFIK && (
+            <p className="mt-2 text-xs text-ink-muted">{CATATAN_GRAFIK}</p>
+          )}
 
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer text-ink-muted hover:text-ink">

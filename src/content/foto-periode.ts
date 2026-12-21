@@ -11,6 +11,8 @@ export const FOTO_PERIODE: Record<number, FotoPeriode[]> = {
   2023: [
     { src: '/periode/2023/pengurus.webp', alt: 'Foto bersama pengurus HMTI UNTAD 2023 dengan kemeja himpunan', w: 1200, h: 849 },
     { src: '/periode/2023/kunjungan.webp', alt: 'Pengurus HMTI berfoto bersama aparat setempat di depan gedung dengan spanduk himpunan', w: 904, h: 646 },
+    { src: '/periode/2023/gaya-bebas.webp', alt: 'Foto bersama pengurus HMTI UNTAD 2023 bergaya bebas dengan kemeja himpunan', w: 1200, h: 857 },
     { src: '/periode/2023/diskusi.webp', alt: 'Peserta menyimak dan berdiskusi dalam kegiatan bersama pengurus HMTI', w: 904, h: 646 },
+    { src: '/periode/2023/kaus-putih.webp', alt: 'Foto bersama pengurus HMTI UNTAD 2023 bergaya santai dengan pakaian putih', w: 1200, h: 798 },
   ],
 }
