@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import type { CollectionConfig } from 'payload'
-import { anyone, hasRole, isStaff } from '../access'
+import { hasRole, isStaff } from '../access'
 
 /**
  * Permintaan layanan dari publik. Layanan organisasi (peminjaman inventaris, penyuratan, media partner, kerja sama)
@@ -17,7 +17,9 @@ export const ServiceRequests: CollectionConfig = {
     group: 'Layanan',
   },
   access: {
-    create: anyone,
+    // Publik mengajukan lewat actions/letter.ts, bukan API. Bila dibuka, siapa pun bisa menautkan surat privat orang lain
+    // lewat resultFile lalu mengunduhnya di halaman Lacak.
+    create: hasRole('sekretaris', 'inventaris', 'bisnis'),
     read: isStaff,
     update: hasRole('sekretaris', 'inventaris', 'bisnis'),
     delete: hasRole(),

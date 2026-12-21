@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, hasRole } from '../access'
+import { dataPath } from '../lib/data-dir'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -13,6 +14,7 @@ export const Media: CollectionConfig = {
     delete: hasRole('humas'),
   },
   upload: {
+    staticDir: dataPath('media'),
     mimeTypes: ['image/*', 'application/pdf'],
     // Semua gambar yang diunggah otomatis diubah ke WebP (berkas asli dan semua ukuran turunan) dan dibatasi
     // lebarnya 2000px supaya ringan dimuat. PDF tidak tersentuh.

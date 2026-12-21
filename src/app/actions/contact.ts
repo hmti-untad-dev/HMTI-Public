@@ -58,7 +58,6 @@ export async function sendContactMessage(input: ContactInput): Promise<ContactRe
     await payload.create({
       collection: 'chat-messages',
       data: { name, email, phone: phone || undefined, topic: topic || undefined, message, source },
-      overrideAccess: false,
     })
   } catch {
     return { ok: false, error: 'Pesan belum terkirim karena gangguan server. Coba lagi, atau email kami langsung.' }

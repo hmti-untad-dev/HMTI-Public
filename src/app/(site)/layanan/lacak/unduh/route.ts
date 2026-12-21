@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { dataPath } from '@/lib/data-dir'
 import { findRequest, isTrackable, resultFileOf } from '@/lib/lacak'
 
 /**
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   const doc = await findRequest(code, email)
   const file = doc && resultFileOf(doc)
   if (!file?.filename) return missing()
-  const data = await readFile(path.join(process.cwd(), 'surat', path.basename(file.filename))).catch(() => null)
+  const data = await readFile(dataPath('surat', path.basename(file.filename))).catch(() => null)
   if (!data) return missing()
 
   return new Response(new Uint8Array(data), {

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, hasRole } from '../access'
+import { hasRole } from '../access'
 
 /** Pesan masuk dari situs: chat FAQ, form Kontak, dan form tiap layanan. Admin membalas lewat email/WhatsApp. */
 export const ChatMessages: CollectionConfig = {
@@ -8,8 +8,8 @@ export const ChatMessages: CollectionConfig = {
   labels: { singular: 'Pesan Masuk', plural: 'Pesan Masuk' },
   admin: { useAsTitle: 'email', defaultColumns: ['email', 'source', 'topic', 'status', 'createdAt'], group: 'Layanan' },
   access: {
-    // Pengunjung hanya boleh mengirim; isi pesan dan email tidak pernah bisa dibaca lewat API publik.
-    create: anyone,
+    // Pesan hanya masuk lewat server action (actions/chat.ts dan contact.ts) yang punya honeypot dan batas laju.
+    create: () => false,
     read: hasRole('humas', 'sekretaris'),
     update: hasRole('humas', 'sekretaris'),
     delete: hasRole('humas', 'sekretaris'),

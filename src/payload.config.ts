@@ -38,6 +38,8 @@ import { SiteSettings } from './globals/SiteSettings'
 import { ADMIN_HELP } from './content/admin-help'
 import { withAudit, withGlobalAudit } from './lib/audit'
 import { withGlobalRevalidate, withRevalidate } from './lib/cms-cache'
+import { dataPath } from './lib/data-dir'
+import { siteOrigins } from './lib/site-origins'
 import { LEXICAL_ID } from './content/admin-i18n'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -93,9 +95,9 @@ function withGlobalHelp(g: GlobalConfig): GlobalConfig {
     },
   }
 }
-const databaseURI = process.env.DATABASE_URI || 'file:./hmti.db'
+const databaseURI = process.env.DATABASE_URI || `file:${dataPath('hmti.db')}`
 
-// SQLite untuk dev lokal tanpa instalasi apa pun; Postgres untuk production (isi DATABASE_URI=postgres://...).
+// Bawaan SQLite di folder data (lib/data-dir.ts), termasuk di hosting. Postgres tetap bisa: DATABASE_URI=postgres://...
 const db = databaseURI.startsWith('postgres')
   ? postgresAdapter({ pool: { connectionString: databaseURI } })
   : sqliteAdapter({ client: { url: databaseURI } })
@@ -172,6 +174,8 @@ export default buildConfig({
   i18n: { supportedLanguages: { id }, fallbackLanguage: 'id', translations: { id: { lexical: LEXICAL_ID } } },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
+  // Di domain sungguhan, login admin hanya berlaku untuk permintaan dari situs ini sendiri.
+  csrf: siteOrigins,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db,
   email,

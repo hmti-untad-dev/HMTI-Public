@@ -35,7 +35,7 @@ export async function sendChatMessage(input: { email: string; message: string; w
   }
 
   try {
-    await payload.create({ collection: 'chat-messages', data: { email, message }, overrideAccess: false })
+    await payload.create({ collection: 'chat-messages', data: { email, message } })
   } catch {
     return { ok: false, error: 'Pesan belum terkirim. Coba lagi.' }
   }

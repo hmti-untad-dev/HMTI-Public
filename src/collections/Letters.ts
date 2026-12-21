@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { hasRole, isStaff } from '../access'
+import { dataPath } from '../lib/data-dir'
 
 /** Jenis berkas surat yang diterima dari formulir layanan publik. */
 export const LETTER_MIME = [
@@ -28,7 +29,7 @@ export const Letters: CollectionConfig = {
     delete: hasRole('sekretaris'),
   },
   upload: {
-    staticDir: 'surat',
+    staticDir: dataPath('surat'),
     mimeTypes: LETTER_MIME,
   },
   fields: [],

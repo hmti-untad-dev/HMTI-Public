@@ -18,6 +18,10 @@ export const AUDIT_SLUG = 'admin-logs'
 /** Kolom yang tidak perlu dilaporkan sebagai perubahan. */
 const IGNORED = new Set(['updatedAt', 'createdAt', 'history', 'hash', 'salt', 'sessions', 'resetPasswordToken', 'resetPasswordExpiration', 'loginAttempts', 'lockUntil', '_status'])
 
+/** Kolom yang nilai lama dan barunya ikut dicatat. Pemberian role menentukan siapa yang bisa membuka data sensitif. */
+const DETAILED = new Set(['roles'])
+const plain = (v: unknown) => (Array.isArray(v) ? v.join(', ') : String(v ?? '-')) || '-'
+
 type Labeled = { name: string; label: string }
 
 /** Nama dan label kolom tingkat atas, termasuk yang ada di dalam row/collapsible/tabs tanpa nama. */
@@ -41,7 +45,7 @@ const norm = (v: unknown) => JSON.stringify(v ?? null, (_k, x) => (x && typeof x
 
 function changedLabels(fields: Labeled[], doc: Record<string, unknown>, prev: Record<string, unknown> | undefined) {
   if (!prev) return []
-  return fields.filter((f) => !IGNORED.has(f.name) && norm(doc[f.name]) !== norm(prev[f.name])).map((f) => f.label)
+  return fields.filter((f) => !IGNORED.has(f.name) && norm(doc[f.name]) !== norm(prev[f.name])).map((f) => (DETAILED.has(f.name) ? `${f.label}: ${plain(prev[f.name])} → ${plain(doc[f.name])}` : f.label))
 }
 
 const labelOf = (l: unknown, fallback: string) => (typeof l === 'string' ? l : l && typeof l === 'object' ? (Object.values(l)[0] as string) : fallback)
