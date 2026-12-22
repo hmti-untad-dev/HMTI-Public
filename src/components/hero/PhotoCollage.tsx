@@ -206,7 +206,7 @@ function StickerView({ s, label, i }: { s: Sticker; label: string; i: number }) 
     <span data-drag className={cls} style={style} aria-hidden="true">
       {s.kind === 'logo' ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/brand/hmti-logo.webp" alt="" width={64} height={64} draggable={false} />
+        <img src="/brand/hmti-logo-192.webp" alt="" width={64} height={64} draggable={false} />
       ) : s.kind === 'text' ? (
         label
       ) : s.kind === 'icon' ? (

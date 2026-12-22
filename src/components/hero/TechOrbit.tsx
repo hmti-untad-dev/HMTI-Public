@@ -127,7 +127,7 @@ export function TechOrbit({ compact = false }: { compact?: boolean }) {
 
       <div className="orbit-core" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/hmti-logo.webp" alt="" width={64} height={64} className="size-12 rounded-full lg:size-14" />
+        <img src="/brand/hmti-logo-192.webp" alt="" width={64} height={64} className="size-12 rounded-full lg:size-14" />
         <span className="text-xs font-semibold">hmti.core</span>
       </div>
 

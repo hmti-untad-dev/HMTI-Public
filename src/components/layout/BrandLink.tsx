@@ -24,7 +24,7 @@ export function BrandLink({ orgName }: { orgName: string }) {
       className="brand flex shrink-0 items-center overflow-hidden whitespace-nowrap font-display text-base font-bold text-ink sm:text-lg"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/hmti-logo.webp" alt="" width={36} height={36} className="relative z-10 size-9 rounded-full" />
+      <img src="/brand/hmti-logo-192.webp" alt="" width={36} height={36} className="relative z-10 size-9 rounded-full" />
       <span className="brand-word ml-2.5 sm:ml-3">{orgName}</span>
     </Link>
   )

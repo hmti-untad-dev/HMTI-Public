@@ -92,7 +92,7 @@ export function BootScreen() {
       <div className="boot-core">
         <div className="boot-mark">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/hmti-logo.webp" alt="" width={88} height={88} />
+          <img src="/brand/hmti-logo-192.webp" alt="" width={88} height={88} fetchPriority="high" />
           <div className="boot-mark-px">
             {MARK.map((t, i) => (
               <i key={i} style={{ '--t': t } as CSSProperties} />

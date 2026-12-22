@@ -157,7 +157,7 @@ export function MarsPlayer({ src, title, composer, youtube, bait, cues, end }: P
       <div className="mars-box">
         <div className="mars-cover" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/hmti-logo.webp" alt="" width={96} height={96} />
+          <img src="/brand/hmti-logo-192.webp" alt="" width={96} height={96} />
           <span className="mars-eq">
             <i />
             <i />

@@ -41,7 +41,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/untad-logo.webp" alt="Universitas Tadulako" width={48} height={48} className="size-12 object-contain" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/hmti-logo.webp" alt="HMTI UNTAD" width={48} height={48} className="size-12 rounded-full" />
+            <img src="/brand/hmti-logo-192.webp" alt="HMTI UNTAD" width={48} height={48} className="size-12 rounded-full" />
           </div>
           <p className="mt-4 max-w-xs text-sm text-ink-muted">{settings.orgFullName}</p>
           <p className="mt-2 font-display text-sm font-bold">{settings.motto || MOTTO}</p>

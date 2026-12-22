@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = settings.tagline || 'Situs resmi himpunan mahasiswa.'
   return {
     metadataBase: base,
-    icons: { icon: '/brand/hmti-logo.webp', apple: '/brand/hmti-logo.webp' },
+    icons: { icon: '/brand/hmti-logo-192.webp', apple: '/brand/hmti-logo-192.webp' },
     title: { default: title, template: `%s | ${settings.orgName || 'HMTI'}` },
     description,
     // Gambar pratinjau dari opengraph-image.tsx / twitter-image.tsx di folder ini. Judul og sengaja tidak diisi

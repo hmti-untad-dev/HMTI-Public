@@ -10,7 +10,7 @@ type Bubble = { from: 'hmti' | 'user'; text: string }
 /** Avatar HMTI (lambang) untuk sisi yang menjawab. */
 function HmtiAvatar({ className = 'size-7' }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/hmti-logo.webp" alt="" width={28} height={28} className={`${className} shrink-0 rounded-full`} />
+  return <img src="/brand/hmti-logo-192.webp" alt="" width={28} height={28} className={`${className} shrink-0 rounded-full`} />
 }
 
 /** Avatar pengguna kecil untuk sisi yang bertanya. */

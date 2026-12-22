@@ -136,7 +136,7 @@ export default buildConfig({
     user: Users.slug,
     // Tanggal gaya Indonesia, mis. "7 November 2026, 14.54" (bawaan Payload menghasilkan "November ke-7 2026").
     dateFormat: 'd MMMM yyyy, HH.mm',
-    meta: { titleSuffix: ' — HMTI Admin', icons: [{ rel: 'icon', type: 'image/webp', url: '/brand/hmti-logo.webp' }] },
+    meta: { titleSuffix: ' — HMTI Admin', icons: [{ rel: 'icon', type: 'image/webp', url: '/brand/hmti-logo-192.webp' }] },
     components: {
       graphics: { Logo: '/components/admin/AdminGraphics#AdminLogo', Icon: '/components/admin/AdminGraphics#AdminIcon' },
       header: ['/components/admin/TrainingBanner#TrainingBanner'],

@@ -50,7 +50,7 @@ export async function AboutPreview() {
           <div className="mt-8 flex items-center gap-4 border-t border-line pt-6">
             <span className="shine shrink-0" data-pause-offscreen>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/hmti-logo.webp" alt="Lambang HMTI UNTAD" width={56} height={56} className="block size-14 rounded-full" />
+              <img src="/brand/hmti-logo-192.webp" alt="Lambang HMTI UNTAD" width={56} height={56} className="block size-14 rounded-full" />
             </span>
             <div>
               <p className="text-xs font-semibold text-ink-muted">Semboyan</p>
