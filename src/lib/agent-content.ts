@@ -1,4 +1,4 @@
-import { getPrograms, getServices, getSiteSettings } from '@/lib/data'
+import { getFinanceReports, getPrograms, getServices, getSiteSettings } from '@/lib/data'
 
 /**
  * Bahan untuk agen AI dan mesin pencari: robots.txt, sitemap.xml, llms.txt, versi Markdown beranda, dan JSON-LD.
@@ -10,7 +10,6 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hmti-untad
 export const MAIN_PAGES: { path: string; title: string; about: string }[] = [
   { path: '/', title: 'Beranda', about: 'ringkasan himpunan, kegiatan terbaru, layanan, dan FAQ' },
   { path: '/tentang', title: 'Tentang', about: 'sejarah, visi misi, lambang, dan jejak kepengurusan' },
-  { path: '/tentang/keuangan', title: 'Laporan keuangan', about: 'laporan keuangan publik himpunan' },
   { path: '/kepengurusan', title: 'Kepengurusan', about: 'pengurus periode aktif per departemen' },
   { path: '/kegiatan', title: 'Kegiatan', about: 'program kerja dan arsip kegiatan per tahun' },
   { path: '/berita', title: 'Berita', about: 'kabar dan liputan kegiatan' },
@@ -22,11 +21,23 @@ export const MAIN_PAGES: { path: string; title: string; about: string }[] = [
   { path: '/kontak', title: 'Kontak', about: 'email, telepon, alamat sekretariat, dan form kirim pesan' },
 ]
 
+const FINANCE_PAGE = { path: '/tentang/keuangan', title: 'Laporan keuangan', about: 'laporan keuangan publik himpunan' }
+
+/** Halaman utama yang benar-benar terbuka: laporan keuangan hanya ada bila sudah ada laporan yang diterbitkan. */
+export async function mainPages() {
+  const reports = await getFinanceReports()
+  return reports.length ? [...MAIN_PAGES.slice(0, 2), FINANCE_PAGE, ...MAIN_PAGES.slice(2)] : MAIN_PAGES
+}
+
+/** Program dengan slug yang layak jadi alamat (data lama bisa berisi slug berupa kalimat). */
+export const urlSafe = (slug: string | null | undefined): slug is string => Boolean(slug && /^[a-z0-9-]+$/.test(slug))
+
 const abs = (path: string) => `${SITE_URL}${path === '/' ? '/' : path}`
 
 /** Isi llms.txt dan versi Markdown beranda (Accept: text/markdown). */
 export async function buildLlmsText(): Promise<string> {
-  const [settings, services, programs] = await Promise.all([getSiteSettings(), getServices(), getPrograms()])
+  const [settings, services, allPrograms, pages] = await Promise.all([getSiteSettings(), getServices(), getPrograms(), mainPages()])
+  const programs = allPrograms.filter((p) => urlSafe(p.slug))
   const name = settings.orgFullName || settings.orgName || 'HMTI UNTAD'
   const lines: string[] = [`# ${name}`, '']
   if (settings.tagline) lines.push(`> ${settings.tagline}`, '')
@@ -34,9 +45,9 @@ export async function buildLlmsText(): Promise<string> {
   const contact = [c?.email && `email ${c.email}`, c?.phone && `telepon/WhatsApp ${c.phone}`, c?.address && `sekretariat: ${c.address.replace(/\s+/g, ' ')}`].filter(Boolean)
   if (contact.length) lines.push(`Kontak: ${contact.join('; ')}.`, '')
 
-  lines.push('## Halaman utama', '', ...MAIN_PAGES.map((p) => `- [${p.title}](${abs(p.path)}): ${p.about}`), '')
+  lines.push('## Halaman utama', '', ...pages.map((p) => `- [${p.title}](${abs(p.path)}): ${p.about}`), '')
 
-  const activeServices = services.filter((s) => s.active !== false)
+  const activeServices = services.filter((s) => s.active !== false && urlSafe(s.slug))
   if (activeServices.length) {
     lines.push('## Layanan', '', ...activeServices.map((s) => `- [${s.name}](${abs(`/layanan/${s.slug}`)})${s.summary ? `: ${s.summary.replace(/\s+/g, ' ')}` : ''}`), '')
   }
