@@ -74,6 +74,7 @@ export interface Config {
     testimonials: Testimonial;
     researches: Research;
     digests: Digest;
+    censuses: Census;
     faqs: Faq;
     documents: Document;
     partners: Partner;
@@ -114,6 +115,7 @@ export interface Config {
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     researches: ResearchesSelect<false> | ResearchesSelect<true>;
     digests: DigestsSelect<false> | DigestsSelect<true>;
+    censuses: CensusesSelect<false> | CensusesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
@@ -697,6 +699,52 @@ export interface Digest {
   research?: (number | null) | Research;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Hasil sensus peminatan per tahun. Isi angka totalnya saja, jangan nama atau NIM responden.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "censuses".
+ */
+export interface Census {
+  id: number;
+  year: number;
+  /**
+   * Mis. "16 Februari – 4 Maret 2026".
+   */
+  period?: string | null;
+  respondents: number;
+  cohorts?:
+    | {
+        year: number;
+        count: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Satu responden boleh memilih lebih dari satu bidang.
+   */
+  interests: {
+    name: string;
+    count: number;
+    id?: string | null;
+  }[];
+  /**
+   * Urutkan dari yang paling banyak disebut.
+   */
+  obstacles?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Tampil di bawah grafik.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.
@@ -1576,6 +1624,10 @@ export interface PayloadLockedDocument {
         value: number | Digest;
       } | null)
     | ({
+        relationTo: 'censuses';
+        value: number | Census;
+      } | null)
+    | ({
         relationTo: 'faqs';
         value: number | Faq;
       } | null)
@@ -1848,6 +1900,39 @@ export interface DigestsSelect<T extends boolean = true> {
   research?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "censuses_select".
+ */
+export interface CensusesSelect<T extends boolean = true> {
+  year?: T;
+  period?: T;
+  respondents?: T;
+  cohorts?:
+    | T
+    | {
+        year?: T;
+        count?: T;
+        id?: T;
+      };
+  interests?:
+    | T
+    | {
+        name?: T;
+        count?: T;
+        id?: T;
+      };
+  obstacles?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

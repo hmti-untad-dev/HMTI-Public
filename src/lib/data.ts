@@ -470,6 +470,13 @@ export const getDigests = cache(async () => {
   return docs
 })
 
+/** Sensus peminatan yang sudah terbit, tahun terbaru dulu. Local API melewati access control, jadi draft disaring di sini. */
+export const getCensuses = cache(async () => {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'censuses', where: { _status: { equals: 'published' } }, sort: '-year', limit: 50, depth: 0 })
+  return docs
+})
+
 export async function getResearch(slug: string) {
   const payload = await getCms()
   const { docs } = await payload.find({ collection: 'researches', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, { title: { not_like: `%${SAMPLE_MARK}%` } }] }, limit: 1, depth: 1 })

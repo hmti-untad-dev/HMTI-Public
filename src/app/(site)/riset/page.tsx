@@ -6,7 +6,9 @@ import { ResearchCard } from '@/components/cards/ResearchCard'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { getDigests, getResearches } from '@/lib/data'
+import { CensusSection } from '@/components/sections/CensusSection'
+import { pickCensus } from '@/lib/census'
+import { getCensuses, getDigests, getResearches } from '@/lib/data'
 import { yearOf } from '@/lib/format'
 import { RESEARCH_CATEGORIES } from '@/lib/research'
 
@@ -28,12 +30,18 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
   const params = await searchParams
   const query = first(params.cari).trim().slice(0, 100)
   const category = RESEARCH_CATEGORIES.find((c) => c.value === first(params.kategori))
-  const [all, digests] = await Promise.all([getResearches(), getDigests()])
+  const [all, digests, censuses] = await Promise.all([getResearches(), getDigests(), getCensuses()])
 
-  // Pilihan tahun mengikuti isi arsip, jadi tahun baru muncul sendiri begitu ada riset atau postingannya.
-  const years = [...new Set([...all.map((r) => yearOf(r.publishedAt)), ...digests.map((d) => yearOf(d.date))])].filter(Boolean).sort().reverse()
+  // Pilihan tahun mengikuti isi arsip, jadi tahun baru muncul sendiri begitu ada riset, postingan, atau sensusnya.
+  const years = [
+    ...new Set([...all.map((r) => yearOf(r.publishedAt)), ...digests.map((d) => yearOf(d.date)), ...censuses.map((c) => String(c.year))]),
+  ]
+    .filter(Boolean)
+    .sort()
+    .reverse()
   const year = years.find((y) => y === first(params.tahun))
   const posts = digests.filter((d) => !year || yearOf(d.date) === year)
+  const census = pickCensus(censuses, year)
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   // Dicocokkan juga tanpa spasi, supaya "openai" menemukan "Open AI".
@@ -62,6 +70,14 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader eyebrow="Riset, Inovasi, dan Karya" title="Arsip Riset">
         Riset Departemen RINOYA dan konten Digital Digest HMTI UNTAD.
+        {census && (
+          <>
+            {' '}
+            <a href="#minat-mahasiswa" className="text-link hover:underline">
+              Lihat minat mahasiswa ↓
+            </a>
+          </>
+        )}
       </PageHeader>
 
       <Container className="py-12">
@@ -182,6 +198,8 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
           </Container>
         </section>
       )}
+
+      {census && <CensusSection census={census} />}
     </>
   )
 }

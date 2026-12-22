@@ -19,6 +19,7 @@ import { CashAccounts } from './collections/CashAccounts'
 import { Communities } from './collections/Communities'
 import { Departments } from './collections/Departments'
 import { Digests } from './collections/Digests'
+import { Censuses } from './collections/Censuses'
 import { Documents } from './collections/Documents'
 import { Editions } from './collections/Editions'
 import { Faqs } from './collections/Faqs'
@@ -158,6 +159,7 @@ export default buildConfig({
     Testimonials,
     Researches,
     Digests,
+    Censuses,
     Faqs,
     Documents,
     Partners,

@@ -1495,6 +1495,13 @@ html.lenis {
 @keyframes t-down { 50% { transform: translateY(4px); } }
 @keyframes t-loop { to { stroke-dashoffset: -130; } }
 
+/* ---------- Minat mahasiswa (components/sections/CensusSection.tsx) ---------- */
+/* Satu seri. Lolos validator dataviz: terang (#5253ad di #f4f5fa) dan gelap (#6c8ae6 di #121212). Sudut tegas mengikuti .mstats. */
+.census { --census-bar: #5253ad; }
+:root[data-theme='dark'] .census { --census-bar: #6c8ae6; }
+.census-bar { background: var(--census-bar); }
+.census-row:hover .census-bar, .census-row:focus-within .census-bar { filter: brightness(1.12); }
+
 /* ---------- HMTI dalam angka (components/hero/MembershipStats.tsx) ---------- */
 /* Palet lolos validator dataviz: terang (permukaan #fbfbfe) dan gelap (#1c1c1c) dipilih terpisah. Pasif sengaja abu. */
 .mstats {
