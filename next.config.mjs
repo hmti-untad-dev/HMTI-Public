@@ -3,8 +3,7 @@ import { withPayload } from '@payloadcms/next/withPayload'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Formulir layanan mengunggah surat (maks. 5 MB, divalidasi di actions/letter.ts); bawaan server action 1 MB.
-  // Hosting memblokir koneksi loopback, jadi loader Turbopack (PostCSS/Sass) dijalankan di worker thread.
-  experimental: { serverActions: { bodySizeLimit: '6mb' }, turbopackPluginRuntimeStrategy: 'workerThreads' },
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   // Gambar pratinjau tautan membaca aset ini saat server berjalan; tanpa ini tidak ikut ke build standalone (hosting).
   outputFileTracingIncludes: { '/*': ['./src/assets/**/*'] },
   async headers() {

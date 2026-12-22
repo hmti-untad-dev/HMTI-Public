@@ -34,7 +34,7 @@ Di hPanel: **Websites → Add website → Node.js (Web App)**, hubungkan repo Gi
 | Framework | Next.js |
 | Node | 22 |
 | Package manager | npm |
-| Build script | `build` |
+| Build script | `build` (memakai webpack: server build Hostinger memblokir koneksi loopback yang dibutuhkan loader CSS Turbopack) |
 | Output directory | `.next` |
 
 Environment variables. Hapus kunci lain yang terdeteksi otomatis, terutama `DATABASE_URI` dan `SEED_ADMIN_*`:
