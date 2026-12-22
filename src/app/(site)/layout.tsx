@@ -13,6 +13,7 @@ import { HeatTrail } from '@/components/layout/HeatTrail'
 import { Interactions } from '@/components/layout/Interactions'
 import { PixelTransition } from '@/components/layout/PixelTransition'
 import { SelectionChip } from '@/components/layout/SelectionChip'
+import { WebMcpTools } from '@/components/layout/WebMcpTools'
 import { SleepyOverlay } from '@/components/mascot/SleepyOverlay'
 import { BackToTop } from '@/components/ui/BackToTop'
 import { isCursor } from '@/lib/cursors'
@@ -95,6 +96,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <Footer settings={settings} />
           <BackToTop />
           <SleepyOverlay />
+          <WebMcpTools />
         </PixelTransition>
       </body>
     </html>

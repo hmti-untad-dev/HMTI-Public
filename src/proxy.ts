@@ -46,6 +46,10 @@ async function logVisit(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  // Agen AI yang meminta Markdown (Accept: text/markdown) untuk beranda mendapat versi ringkas dari /index.md.
+  if (request.method === 'GET' && request.nextUrl.pathname === '/' && (request.headers.get('accept') ?? '').includes('text/markdown')) {
+    return NextResponse.rewrite(new URL('/index.md', request.url))
+  }
   if (process.env.SHARE_PREVIEW !== '1') return NextResponse.next()
   const host = (request.headers.get('host') ?? '').split(':')[0]
   const local = host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
