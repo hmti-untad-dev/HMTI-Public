@@ -10,6 +10,7 @@ import { ProgramsPreview } from '@/components/sections/ProgramsPreview'
 import { ProofSection } from '@/components/sections/ProofSection'
 import { ServicesPreview } from '@/components/sections/ServicesPreview'
 import { TeamPreview } from '@/components/sections/TeamPreview'
+import { WorksPreview } from '@/components/sections/WorksPreview'
 import type { Metadata } from 'next'
 
 import { buildHomeJsonLd } from '@/lib/agent-content'
@@ -34,6 +35,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <TeamPreview periode={periode} />
       {/* Bab "Kegiatan": program unggulan lalu denyut kegiatan, satu latar. */}
       <ProgramsPreview />
+      <WorksPreview />
       <ActivitySection period={period} year={Number(tahun) || undefined} hrefFor={(y) => `/?tahun=${y}${periode ? `&periode=${periode}` : ''}#denyut`} tone="alt" />
       <ProofSection tone="default" compact />
       <NewsPreview />

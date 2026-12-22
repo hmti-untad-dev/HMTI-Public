@@ -88,7 +88,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <Interactions />
           <HeatTrail />
           <SelectionChip />
-          <Navbar orgName={settings.orgName || 'HMTI'} departments={nav.departments} archivedYears={nav.archivedYears} hasReports={nav.hasReports} />
+          <Navbar orgName={settings.orgName || 'HMTI'} departments={nav.departments} archivedYears={nav.archivedYears} hasReports={nav.hasReports} hasCensus={nav.hasCensus} />
           <MobileTabs />
           <main className="flex-1">
             <TransitionPage>{children}</TransitionPage>

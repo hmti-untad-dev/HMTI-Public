@@ -14,14 +14,17 @@ type Props = {
   archivedYears: number[]
   /** Menu Laporan keuangan baru muncul setelah ada laporan yang terbit. */
   hasReports: boolean
+  /** Menu Minat mahasiswa baru muncul setelah ada sensus yang terbit. */
+  hasCensus: boolean
 }
 
 /** Menyusun menu dari konfigurasi statis + data CMS (departemen dan arsip periode). */
-function buildGroups({ departments, archivedYears, hasReports }: Omit<Props, 'orgName'>): NavGroup[] {
+function buildGroups({ departments, archivedYears, hasReports, hasCensus }: Omit<Props, 'orgName'>): NavGroup[] {
   return NAV_GROUPS.map((g) => {
     const items = g.items ?? []
     if (g.label === 'Tentang' && hasReports)
       return { ...g, items: [...items.filter((i) => !i.external), { href: '/tentang/keuangan', label: 'Laporan keuangan' }, ...items.filter((i) => i.external)] }
+    if (g.label === 'Riset' && hasCensus) return { ...g, items: [...items, { href: '/riset#minat-mahasiswa', label: 'Minat mahasiswa' }] }
     if (g.label !== 'Kepengurusan') return g
     return {
       ...g,
@@ -36,8 +39,8 @@ function buildGroups({ departments, archivedYears, hasReports }: Omit<Props, 'or
 }
 
 /** Navigasi desktop = komponen client kecil (NavMenu); menu mobile memakai <details> tanpa JS. */
-export function Navbar({ orgName, departments, archivedYears, hasReports }: Props) {
-  const groups = buildGroups({ departments, archivedYears, hasReports })
+export function Navbar({ orgName, departments, archivedYears, hasReports, hasCensus }: Props) {
+  const groups = buildGroups({ departments, archivedYears, hasReports, hasCensus })
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <Container className="flex h-16 items-stretch justify-between gap-2 min-[400px]:gap-4">

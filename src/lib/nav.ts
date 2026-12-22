@@ -43,7 +43,14 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
     ],
   },
-  { label: 'Riset', href: '/riset' },
+  {
+    label: 'Riset',
+    href: '/riset',
+    items: [
+      { href: '/riset', label: 'Arsip riset' },
+      { href: '/riset/karya', label: 'Karya' },
+    ],
+  },
   {
     label: 'Layanan',
     href: '/layanan',

@@ -20,6 +20,7 @@ import { Communities } from './collections/Communities'
 import { Departments } from './collections/Departments'
 import { Digests } from './collections/Digests'
 import { Censuses } from './collections/Censuses'
+import { Works } from './collections/Works'
 import { Documents } from './collections/Documents'
 import { Editions } from './collections/Editions'
 import { Faqs } from './collections/Faqs'
@@ -160,6 +161,7 @@ export default buildConfig({
     Researches,
     Digests,
     Censuses,
+    Works,
     Faqs,
     Documents,
     Partners,

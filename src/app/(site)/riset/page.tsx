@@ -77,7 +77,10 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
               Lihat minat mahasiswa ↓
             </a>
           </>
-        )}
+        )}{' '}
+        <Link href="/riset/karya" className="text-link hover:underline">
+          Lihat karya RINOYA →
+        </Link>
       </PageHeader>
 
       <Container className="py-12">

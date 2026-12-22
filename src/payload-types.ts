@@ -75,6 +75,7 @@ export interface Config {
     researches: Research;
     digests: Digest;
     censuses: Census;
+    works: Work;
     faqs: Faq;
     documents: Document;
     partners: Partner;
@@ -116,6 +117,7 @@ export interface Config {
     researches: ResearchesSelect<false> | ResearchesSelect<true>;
     digests: DigestsSelect<false> | DigestsSelect<true>;
     censuses: CensusesSelect<false> | CensusesSelect<true>;
+    works: WorksSelect<false> | WorksSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
@@ -742,6 +744,70 @@ export interface Census {
    * Tampil di bawah grafik.
    */
   note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Produk digital RINOYA. Jangan isi nama tim, NIM, email, atau nomor HP.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "works".
+ */
+export interface Work {
+  id: number;
+  name: string;
+  /**
+   * Alamat halaman, mis. "kabelota" → /riset/karya/kabelota.
+   */
+  slug: string;
+  /**
+   * 1–2 kalimat. Tampil di kartu.
+   */
+  summary: string;
+  /**
+   * Pisahkan paragraf dengan satu baris kosong.
+   */
+  description?: string | null;
+  status: 'dikembangkan' | 'prototipe' | 'uji-coba' | 'dijadwalkan' | 'aktif' | 'nonaktif';
+  /**
+   * Mis. "Uji coba gratis sampai 9 Januari 2027".
+   */
+  statusNote?: string | null;
+  releasedAt?: string | null;
+  /**
+   * Mis. "HMTS-FT UNTAD (Powered by RINOYA)".
+   */
+  partner?: string | null;
+  /**
+   * Opsional, diawali https://
+   */
+  url?: string | null;
+  achievements?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Tangkapan layar produk.
+   */
+  cover: number | Media;
+  /**
+   * Foto kegiatan dan tampilan tambahan. Pastikan orang di foto tidak keberatan.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  featured?: boolean | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1628,6 +1694,10 @@ export interface PayloadLockedDocument {
         value: number | Census;
       } | null)
     | ({
+        relationTo: 'works';
+        value: number | Work;
+      } | null)
+    | ({
         relationTo: 'faqs';
         value: number | Faq;
       } | null)
@@ -1930,6 +2000,40 @@ export interface CensusesSelect<T extends boolean = true> {
         id?: T;
       };
   note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "works_select".
+ */
+export interface WorksSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  summary?: T;
+  description?: T;
+  status?: T;
+  statusNote?: T;
+  releasedAt?: T;
+  partner?: T;
+  url?: T;
+  achievements?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  cover?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  featured?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

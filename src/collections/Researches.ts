@@ -1,7 +1,15 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, TextFieldValidation } from 'payload'
 import { hasRole, publishedOrStaff, staffOnlyField } from '../access'
 import { INSTAGRAM_URL_ERROR, isInstagramUrl, RESEARCH_CATEGORIES, RESEARCH_KINDS } from '../lib/research'
 import { tidySlug } from '../lib/slug'
+import { text } from 'payload/shared'
+import { researchSlugError } from '../lib/works'
+
+/** Validasi bawaan (wajib, unik) tetap jalan; slug "karya" ditolak karena dipakai /riset/karya. */
+const slugValidate: TextFieldValidation = (value, args) => {
+  const own = researchSlugError(value)
+  return own === true ? text(value, args) : own
+}
 
 /** Publikasi hasil riset, temuan, dan artikel keilmuan dari Rinoya, Humas, dan Intelektual. */
 export const Researches: CollectionConfig = {
@@ -18,7 +26,7 @@ export const Researches: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', label: 'Judul', required: true },
-    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true, hooks: { beforeValidate: [tidySlug] }, admin: { description: 'Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.' } },
+    { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true, validate: slugValidate, hooks: { beforeValidate: [tidySlug] }, admin: { description: 'Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.' } },
     {
       name: 'kind',
       type: 'select',

@@ -1,9 +1,10 @@
 import config from '@payload-config'
-import { getPayload, type Payload } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import { CMS_TAG, CMS_TTL } from '@/lib/cms-cache'
+import { sortWorks } from '@/lib/works'
 import type { ReportData } from '@/lib/finance-report'
 import { type Focus, hasFocus } from '@/lib/focus'
 import type { ActiveLoan, PublicItem } from '@/lib/inventory'
@@ -63,6 +64,7 @@ export const getNavData = cache(async () => {
     departments: departments.filter((d) => !used || used.has(d.id)).map((d) => ({ name: d.name, slug: d.slug })),
     archivedYears: periods.filter((p) => p.status === 'archived').map((p) => p.year),
     hasReports: (await getFinanceReports()).length > 0,
+    hasCensus: (await getCensuses()).length > 0,
   }
 })
 
@@ -476,6 +478,21 @@ export const getCensuses = cache(async () => {
   const { docs } = await payload.find({ collection: 'censuses', where: { _status: { equals: 'published' } }, sort: '-year', limit: 50, depth: 0 })
   return docs
 })
+
+export const getWorks = cache(async (opts: { featured?: boolean } = {}) => {
+  const payload = await getCms()
+  const where: Where = opts.featured
+    ? { and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }] }
+    : { _status: { equals: 'published' } }
+  const { docs } = await payload.find({ collection: 'works', where, sort: 'order', limit: 100, depth: 1 })
+  return sortWorks(docs)
+})
+
+export async function getWork(slug: string) {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'works', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1, depth: 1 })
+  return docs[0] ?? null
+}
 
 export async function getResearch(slug: string) {
   const payload = await getCms()
