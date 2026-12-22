@@ -1,8 +1,8 @@
-import { getFinanceReports, getPrograms, getServices, getSiteSettings } from '@/lib/data'
+import { getFinanceReports, getPrograms, getServices, getSiteSettings, getWorks } from '@/lib/data'
 
 /**
  * Bahan untuk agen AI dan mesin pencari: robots.txt, sitemap.xml, llms.txt, versi Markdown beranda, dan JSON-LD.
- * Semua isi diambil dari Site Settings, Layanan, dan Program di admin, jadi tidak perlu diedit di kode.
+ * Semua isi diambil dari Site Settings, Layanan, Program, dan Karya di admin, jadi tidak perlu diedit di kode.
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hmti-untad.com').replace(/\/$/, '')
 
@@ -13,7 +13,8 @@ export const MAIN_PAGES: { path: string; title: string; about: string }[] = [
   { path: '/kepengurusan', title: 'Kepengurusan', about: 'pengurus periode aktif per departemen' },
   { path: '/kegiatan', title: 'Kegiatan', about: 'program kerja dan arsip kegiatan per tahun' },
   { path: '/berita', title: 'Berita', about: 'kabar dan liputan kegiatan' },
-  { path: '/riset', title: 'Riset', about: 'arsip riset dan karya mahasiswa' },
+  { path: '/riset', title: 'Riset', about: 'arsip riset dan sensus minat mahasiswa' },
+  { path: '/riset/karya', title: 'Karya', about: 'produk digital Departemen RINOYA bersama mitra' },
   { path: '/galeri', title: 'Galeri', about: 'album foto dokumentasi dan mitra' },
   { path: '/layanan', title: 'Layanan', about: 'layanan himpunan: penyuratan, peminjaman inventaris, kerja sama, jasa desain dan website' },
   { path: '/layanan/lacak', title: 'Lacak pengajuan', about: 'cek status pengajuan layanan dengan kode pelacakan' },
@@ -36,8 +37,9 @@ const abs = (path: string) => `${SITE_URL}${path === '/' ? '/' : path}`
 
 /** Isi llms.txt dan versi Markdown beranda (Accept: text/markdown). */
 export async function buildLlmsText(): Promise<string> {
-  const [settings, services, allPrograms, pages] = await Promise.all([getSiteSettings(), getServices(), getPrograms(), mainPages()])
+  const [settings, services, allPrograms, allWorks, pages] = await Promise.all([getSiteSettings(), getServices(), getPrograms(), getWorks(), mainPages()])
   const programs = allPrograms.filter((p) => urlSafe(p.slug))
+  const works = allWorks.filter((w) => urlSafe(w.slug))
   const name = settings.orgFullName || settings.orgName || 'HMTI UNTAD'
   const lines: string[] = [`# ${name}`, '']
   if (settings.tagline) lines.push(`> ${settings.tagline}`, '')
@@ -53,6 +55,9 @@ export async function buildLlmsText(): Promise<string> {
   }
   if (programs.length) {
     lines.push('## Program kerja', '', ...programs.map((p) => `- [${p.name}${p.shortName ? ` (${p.shortName})` : ''}](${abs(`/kegiatan/${p.slug}`)})${p.summary ? `: ${p.summary.replace(/\s+/g, ' ')}` : ''}`), '')
+  }
+  if (works.length) {
+    lines.push('## Karya', '', ...works.map((w) => `- [${w.name}](${abs(`/riset/karya/${w.slug}`)}): ${w.summary.replace(/\s+/g, ' ')}`), '')
   }
   const socials = (settings.socials ?? []).filter((s) => s.url)
   if (socials.length) lines.push('## Media sosial', '', ...socials.map((s) => `- [${s.platform}](${s.url})`), '')
