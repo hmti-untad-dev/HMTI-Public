@@ -9,6 +9,7 @@ import { getActiveLoans, getPublicInventory } from '@/lib/data'
 export const metadata: Metadata = {
   title: 'Daftar Inventaris',
   description: 'Barang inventaris HMTI UNTAD di Sekretariat Dalam dan Sekretariat Luar, beserta yang bisa dipinjam.',
+  alternates: { canonical: '/layanan/inventaris' },
 }
 
 export default async function InventoryPage() {

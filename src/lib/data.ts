@@ -221,7 +221,7 @@ export const getAchievements = cache(async (opts: { featured?: boolean } = {}) =
     collection: 'achievements',
     where: opts.featured ? { featured: { equals: true } } : undefined,
     sort: '-year',
-    limit: 20,
+    limit: opts.featured ? 20 : 300,
     depth: 1,
   })
   return docs.filter((a) => !isPendingTitle(a.title))

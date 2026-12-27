@@ -3,6 +3,7 @@ import Link from '@/components/ui/AppLink'
 const TABS = [
   { href: '/galeri', label: 'Album' },
   { href: '/galeri/dokumentasi', label: 'Dokumentasi kegiatan' },
+  { href: '/galeri/prestasi', label: 'Prestasi' },
   { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
 ]
 

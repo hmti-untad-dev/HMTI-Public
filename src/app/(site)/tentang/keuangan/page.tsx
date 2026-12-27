@@ -8,7 +8,7 @@ import { rupiah } from '@/lib/finance'
 import { type ReportRow, reportTitle } from '@/lib/finance-report'
 import { formatDate } from '@/lib/format'
 
-export const metadata: Metadata = { title: 'Laporan keuangan', description: 'Laporan keuangan HMTI UNTAD setiap tiga bulan: saldo, uang masuk dan keluar, serta pemakaian anggaran tiap departemen.' }
+export const metadata: Metadata = { title: 'Laporan keuangan', description: 'Laporan keuangan HMTI UNTAD setiap tiga bulan: saldo, uang masuk dan keluar, serta pemakaian anggaran tiap departemen.', alternates: { canonical: '/tentang/keuangan' } }
 
 /** Hanya laporan yang sudah diterbitkan Bendahara. Halaman dan menunya baru ada setelah laporan pertama terbit. */
 export default async function FinancePage() {

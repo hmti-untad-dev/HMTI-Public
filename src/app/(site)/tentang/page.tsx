@@ -52,7 +52,10 @@ import { getActivePeriod, getCommunities, getDocuments, getSiteSettings, mediaOf
 export const metadata: Metadata = {
   title: 'Tentang',
   description: INTRO,
+  alternates: { canonical: '/tentang' },
 }
+
+const ARSIP_FOTO = ARSIP_AWAL.map(({ id, src, w, h, caption }) => ({ id, caption, photo: { id, preview: src, full: src, width: w, height: h, alt: caption, caption } }))
 
 /** Jumlah orang per jenjang dari buku induk keanggotaan (content/keanggotaan.ts). */
 const sum = (k: 'pasif' | 'muda' | 'biasa' | 'demisioner' | 'purna') => COHORTS.reduce((s, c) => s + c[k], 0)
@@ -236,7 +239,7 @@ export default async function AboutPage() {
           <h3 className="font-display text-xl font-semibold">Arsip kegiatan 2014–2016</h3>
           <p className="mt-1 text-sm text-ink-muted">Penerimaan anggota, Dies Natalis pertama, bakti sosial, Mubes pertama, dan Latihan Kepemimpinan. Geser untuk melihat semua.</p>
           <div className="mt-4">
-            <PolaroidCarousel photos={ARSIP_AWAL} label="Arsip kegiatan HMTI 2014–2016" />
+            <PolaroidCarousel photos={ARSIP_FOTO} label="Arsip kegiatan HMTI 2014–2016" />
           </div>
         </div>
       </Section>

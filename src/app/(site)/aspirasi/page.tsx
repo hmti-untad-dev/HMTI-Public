@@ -4,7 +4,11 @@ import { Container } from '@/components/ui/Container'
 import { FormStub } from '@/components/ui/FormStub'
 import { PageHeader } from '@/components/ui/PageHeader'
 
-export const metadata: Metadata = { title: 'Aspirasi' }
+export const metadata: Metadata = {
+  title: 'Aspirasi',
+  description: 'Sampaikan aspirasi, kritik, dan saran mahasiswa Informatika Universitas Tadulako kepada HMTI UNTAD.',
+  alternates: { canonical: '/aspirasi' },
+}
 
 export default function AspirationPage() {
   return (

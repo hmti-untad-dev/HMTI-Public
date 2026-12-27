@@ -54,7 +54,7 @@ export function Navbar({ orgName, departments, archivedYears, hasReports, hasCen
             <Button href="/layanan">Ajukan layanan</Button>
           </div>
           <ThemeToggle />
-          {/* Tidak ada tombol login: admin dibuka langsung lewat /admin. */}
+          {/* Sengaja tidak ada tombol login: pengurus masuk lewat alamat dari ADMIN_GATE_PATH (lib/admin-gate.ts). */}
           <details className="group lg:hidden">
             <summary className="dither flex h-16 cursor-pointer list-none items-center px-3 text-sm min-[400px]:px-4">
               <Dissolve w={66} />

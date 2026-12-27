@@ -1,10 +1,14 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { Container } from '@/components/ui/Container'
 import { ContactForm } from '@/components/ui/ContactForm'
 import { LetterRequestForm } from '@/components/ui/LetterRequestForm'
+import { JsonLd } from '@/components/ui/JsonLd'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { RichText } from '@/components/ui/RichText'
+import { SITE_URL } from '@/lib/agent-content'
+import { serviceLd } from '@/lib/schema'
 import { getActiveLoans, getPublicInventory, getService } from '@/lib/data'
 
 /** Petunjuk kolom keterangan per layanan organisasi. */
@@ -13,6 +17,11 @@ const LETTER_HINT: Record<string, string> = {
   penyuratan: 'Jelaskan surat yang kamu butuhkan dan untuk keperluan apa.',
   'media-partner': 'Sebutkan nama kegiatan, tanggal, dan bentuk publikasi yang diharapkan.',
   'kerja-sama': 'Jelaskan bentuk kerja sama yang ditawarkan dan narahubungnya.',
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ service: string }> }): Promise<Metadata> {
+  const service = await getService((await params).service)
+  return service ? { title: service.name, description: service.summary ?? undefined, alternates: { canonical: `/layanan/${service.slug}` } } : {}
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ service: string }> }) {
@@ -25,6 +34,7 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
 
   return (
     <>
+      <JsonLd data={serviceLd(service, SITE_URL)} />
       <PageHeader eyebrow={service.group === 'bisnis' ? 'Layanan bisnis' : 'Layanan organisasi'} title={service.name}>
         {service.summary}
       </PageHeader>

@@ -1,3 +1,5 @@
+import Link from '@/components/ui/AppLink'
+import { achievementMeta } from '@/lib/achievements'
 import { getAchievements, mediaOf } from '@/lib/data'
 import { Empty } from '../ui/Empty'
 import { Img } from '../ui/Img'
@@ -16,10 +18,9 @@ export async function Achievements() {
             <Img media={mediaOf(lead.proof)} label={lead.title} className="aspect-video w-full" />
             <div className="p-4">
               <p className="text-sm font-semibold text-link">
-                {[lead.rank, lead.level, lead.year].filter(Boolean).join(' · ')}
+                {[achievementMeta(lead), lead.year].filter(Boolean).join(' · ')}
               </p>
               <h3 className="font-display text-lg font-semibold">{lead.title}</h3>
-              {lead.team && <p className="text-sm text-ink-muted">{lead.team}</p>}
             </div>
           </article>
           <ul className="divide-y divide-line rounded-card border border-line">
@@ -30,6 +31,9 @@ export async function Achievements() {
               </li>
             ))}
           </ul>
+          <Link href="/galeri/prestasi" className="inline-flex min-h-11 items-center text-sm font-medium text-link hover:underline">
+            Semua prestasi →
+          </Link>
         </div>
       )}
     </div>

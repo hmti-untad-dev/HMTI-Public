@@ -4,7 +4,11 @@ import { Container } from '@/components/ui/Container'
 import { TrackForm } from '@/components/ui/TrackForm'
 import { PageHeader } from '@/components/ui/PageHeader'
 
-export const metadata: Metadata = { title: 'Lacak Permintaan' }
+export const metadata: Metadata = {
+  title: 'Lacak Permintaan',
+  description: 'Cek status permintaan layanan HMTI UNTAD dengan kode pelacakan yang kamu terima.',
+  alternates: { canonical: '/layanan/lacak' },
+}
 
 export default function TrackPage() {
   return (

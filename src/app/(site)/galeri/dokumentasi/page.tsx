@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { editionYear, getDocumentedEditions, mediaOf } from '@/lib/data'
 import { formatDateRange } from '@/lib/format'
 
-export const metadata: Metadata = { title: 'Dokumentasi kegiatan', description: 'Dokumentasi foto program kerja HMTI UNTAD per kegiatan.' }
+export const metadata: Metadata = { title: 'Dokumentasi kegiatan', description: 'Dokumentasi foto program kerja HMTI UNTAD per kegiatan.', alternates: { canonical: '/galeri/dokumentasi' } }
 
 /** Dokumentasi per edisi kegiatan: sampul, tanggal, lalu tautan ke halaman kegiatan dan album fotonya. */
 export default async function DocumentationPage() {
@@ -26,7 +26,7 @@ export default async function DocumentationPage() {
           <Empty>Belum ada dokumentasi kegiatan.</Empty>
         ) : (
           <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {editions.map((e) => {
+            {editions.map((e, i) => {
               const program = typeof e.program === 'object' ? e.program : null
               const album = typeof e.album === 'object' ? e.album : null
               const cover = mediaOf(e.cover) ?? mediaOf(album?.cover)
@@ -37,7 +37,7 @@ export default async function DocumentationPage() {
                 <li key={e.id} className="flex flex-col">
                   <Link href={album ? `/galeri/${album.slug}` : (href ?? '/galeri')} className="group block">
                     <div className="cv-frame">
-                      <Img media={cover} label={e.title} placeholder={e.title} className="aspect-video w-full" />
+                      <Img media={cover} label={e.title} placeholder={e.title} className="aspect-video w-full" priority={i < 3} />
                     </div>
                     {program && <p className="mt-3 text-sm font-semibold text-link">{program.name}</p>}
                     <h2 className="mt-0.5 font-display text-xl font-bold group-hover:text-link">{e.title}</h2>

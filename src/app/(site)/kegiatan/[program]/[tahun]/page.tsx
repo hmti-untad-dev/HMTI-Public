@@ -32,7 +32,7 @@ async function findEdition({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const found = await findEdition(props)
   if (!found) return {}
-  return { title: found.edition.title, description: found.edition.theme ?? found.program.summary ?? undefined }
+  return { title: found.edition.title, description: found.edition.theme ?? found.program.summary ?? undefined, alternates: { canonical: `/kegiatan/${found.program.slug}/${(await props.params).tahun}` } }
 }
 
 /** Group berurutan sesuai kemunculan pertama, mis. pemenang per lomba. */

@@ -7,9 +7,14 @@ import { GalleryTabs } from '@/components/ui/GalleryTabs'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { PolaroidCarousel } from '@/components/ui/PolaroidCarousel'
+import { toGalleryPhoto } from '@/lib/gallery'
 import { getAlbums, getBestPhotos, mediaOf } from '@/lib/data'
 
-export const metadata: Metadata = { title: 'Galeri' }
+export const metadata: Metadata = {
+  title: 'Galeri',
+  description: 'Album foto kegiatan HMTI UNTAD per tahun, dari festival sampai pengabdian masyarakat.',
+  alternates: { canonical: '/galeri' },
+}
 
 export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ tahun?: string }> }) {
   const { tahun } = await searchParams
@@ -24,7 +29,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
     .slice(0, 7)
     .map((p) => {
       const m = mediaOf(p.image)
-      return { id: p.id, src: m?.sizes?.card?.url ?? m?.url ?? null, caption: p.caption }
+      return { id: p.id, caption: p.caption, photo: toGalleryPhoto(p.id, m, { alt: p.caption, caption: p.caption }) }
     })
 
   return (
@@ -62,9 +67,9 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
             <section>
               <h2 className="mb-4 font-display text-2xl font-bold">Semua album {year}</h2>
               <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                {albums.map((a) => (
+                {albums.map((a, i) => (
                   <li key={a.id}>
-                    <AlbumCard album={a} className="aspect-square" />
+                    <AlbumCard album={a} className="aspect-square" priority={polaroids.length === 0 && i < 4} />
                   </li>
                 ))}
               </ul>

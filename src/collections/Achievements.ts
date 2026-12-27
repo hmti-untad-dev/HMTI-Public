@@ -26,9 +26,9 @@ export const Achievements: CollectionConfig = {
         { label: 'Internasional', value: 'internasional' },
       ],
     },
-    { name: 'team', type: 'text', label: 'Tim / peraih' },
+    { name: 'team', type: 'text', label: 'Tim / peraih', admin: { description: 'Catatan pengurus. Tidak ditampilkan di situs.' } },
     { name: 'year', type: 'number', label: 'Tahun', required: true },
-    { name: 'proof', type: 'upload', relationTo: 'media', label: 'Bukti / foto' },
+    { name: 'proof', type: 'upload', relationTo: 'media', label: 'Bukti / foto', admin: { description: 'Tampil di Galeri > Prestasi. Jangan unggah sertifikat yang memuat NIM atau nomor pribadi.' } },
     { name: 'featured', type: 'checkbox', label: 'Tampil di beranda', defaultValue: false },
   ],
 }

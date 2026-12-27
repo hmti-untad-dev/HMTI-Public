@@ -1,8 +1,11 @@
 'use client'
 
-import { type CSSProperties, useCallback, useEffect, useRef } from 'react'
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 
-export type Polaroid = { id: number | string; src: string | null; caption: string }
+import type { GalleryPhoto } from '@/lib/gallery'
+import { Lightbox } from '../gallery/Lightbox'
+
+export type Polaroid = { id: number | string; caption: string; photo: GalleryPhoto | null }
 
 type Props = {
   photos: Polaroid[]
@@ -20,6 +23,14 @@ const REST = [-2.6, 1.8, -1.2, 2.9, -2, 1.3, -1.7]
  */
 export function PolaroidCarousel({ photos, label }: Props) {
   const view = useRef<HTMLDivElement>(null)
+  const buttons = useRef<(HTMLElement | null)[]>([])
+  const [open, setOpen] = useState<number | null>(null)
+  /** Foto yang punya gambar saja; indeks lightbox mengacu ke daftar ini. */
+  const shown = photos.flatMap((p, i) => (p.photo ? [{ i, photo: p.photo }] : []))
+  const openCard = (i: number) => {
+    const at = shown.findIndex((x) => x.i === i)
+    if (at >= 0) setOpen(at)
+  }
   const track = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLElement | null)[]>([])
   const wraps = useRef<(HTMLElement | null)[]>([])
@@ -163,6 +174,22 @@ export function PolaroidCarousel({ photos, label }: Props) {
     if (s.x > max || s.x < min) s.anchor = s.x > max ? max : min
     view.current?.releasePointerCapture(e.pointerId)
     kick()
+    // Pointer ditangkap wadah selama menyeret, jadi ketukan (tanpa geseran) dikenali di sini.
+    if (e.type === 'pointerup' && s.moved < 6) {
+      const card = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.closest<HTMLElement>('[data-card]')).find(Boolean)
+      if (card) openCard(Number(card.dataset.card))
+    }
+  }
+
+  /** Fokus keyboard ke foto di luar layar: geser talinya, bukan gulir bawaan browser. */
+  const reveal = (i: number) => {
+    const s = sim.current
+    if (view.current) view.current.scrollLeft = 0
+    if (s.dragging) return
+    const { min, max, step } = bounds()
+    s.anchor = Math.max(min, Math.min(max, -i * step))
+    s.vx = 0
+    kick()
   }
 
   const goTo = (dir: -1 | 1) => {
@@ -230,7 +257,12 @@ export function PolaroidCarousel({ photos, label }: Props) {
               )}
 
               <PolaroidCard
-                photo={p}
+                item={p}
+                onOpen={() => openCard(i)}
+                onReveal={() => reveal(i)}
+                setButton={(el) => {
+                  buttons.current[i] = el
+                }}
                 index={i}
                 onEnter={(dir) => nudge(i, dir)}
                 setRef={(el) => {
@@ -243,7 +275,7 @@ export function PolaroidCarousel({ photos, label }: Props) {
       </div>
 
       <div className="mt-2 flex items-center justify-between gap-4 text-xs text-ink-muted">
-        <p aria-hidden="true">Geser atau seret untuk melihat foto lainnya</p>
+        <p aria-hidden="true">Geser untuk foto lainnya, ketuk untuk memperbesar</p>
         <div className="flex gap-2">
           <button type="button" onClick={() => goTo(-1)} aria-label="Foto sebelumnya" className="flex size-10 items-center justify-center border border-line text-ink hover:border-brand">
             ←
@@ -253,14 +285,27 @@ export function PolaroidCarousel({ photos, label }: Props) {
           </button>
         </div>
       </div>
+      {open !== null && <Lightbox photos={shown.map((x) => x.photo)} index={open} onIndex={setOpen} onClose={() => setOpen(null)} tileOf={(at) => buttons.current[shown[at].i]} />}
     </div>
   )
 }
 
-function PolaroidCard({ photo, index, onEnter, setRef }: { photo: Polaroid; index: number; onEnter: (dir: number) => void; setRef: (el: HTMLElement | null) => void }) {
+type CardProps = {
+  item: Polaroid
+  index: number
+  onEnter: (dir: number) => void
+  onOpen: () => void
+  onReveal: () => void
+  setRef: (el: HTMLElement | null) => void
+  setButton: (el: HTMLElement | null) => void
+}
+
+function PolaroidCard({ item, index, onEnter, onOpen, onReveal, setRef, setButton }: CardProps) {
+  const { photo, caption } = item
   return (
     <figure
       ref={setRef}
+      data-card={index}
       onPointerEnter={(e) => e.pointerType === 'mouse' && onEnter(index % 2 ? 1 : -1)}
       style={{ transformOrigin: '50% 0' }}
       className="relative border border-black/10 bg-[#fbfbfe] p-3 pb-14 shadow-[0_14px_28px_-12px_rgb(0_0_0/0.45)]"
@@ -271,16 +316,27 @@ function PolaroidCard({ photo, index, onEnter, setRef }: { photo: Polaroid; inde
       </span>
 
       <div className="aspect-square overflow-hidden bg-scrim">
-        {photo.src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.src} alt={photo.caption} draggable={false} className="skeleton size-full object-cover" />
+        {photo ? (
+          // Klik tetikus/sentuhan ditangani wadah (membedakan ketuk dari geser); tombol ini untuk keyboard dan pembaca layar.
+          <button
+            ref={setButton}
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`Buka foto: ${caption}`}
+            onClick={(e) => e.detail === 0 && onOpen()}
+            onFocus={(e) => e.currentTarget.matches(':focus-visible') && onReveal()}
+            className="block size-full cursor-[inherit]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.preview} alt={photo.alt} draggable={false} decoding="async" fetchPriority={index < 4 ? 'high' : undefined} className="skeleton size-full object-cover" />
+          </button>
         ) : (
-          <div role="img" aria-label={photo.caption} className="flex size-full items-center justify-center bg-brand-soft/60 text-xs text-ink-muted">
+          <div role="img" aria-label={caption} className="flex size-full items-center justify-center bg-brand-soft/60 text-xs text-ink-muted">
             foto
           </div>
         )}
       </div>
-      <figcaption className="absolute inset-x-3 bottom-3.5 truncate text-center font-display text-[0.95rem] font-medium italic text-[#121212]">{photo.caption}</figcaption>
+      <figcaption className="absolute inset-x-3 bottom-3.5 truncate text-center font-display text-[0.95rem] font-medium italic text-[#121212]">{caption}</figcaption>
     </figure>
   )
 }

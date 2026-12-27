@@ -490,7 +490,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
-    animation: skeleton-sweep 1.4s ease-in-out infinite;
+    /* Berhenti sendiri: kelas ini juga menempel pada gambar yang sudah termuat, dan animasi latar tanpa henti di puluhan
+       foto membuat browser terus menggambar ulang. */
+    animation: skeleton-sweep 1.4s ease-in-out 8;
   }
 }
 @keyframes skeleton-sweep {
@@ -2010,7 +2012,7 @@ html.lenis {
 /* ---------- Transisi halaman piksel (pasangan: components/layout/PixelTransition.tsx) ---------- */
 /*
  * Bahasa visual sama dengan layar boot: konsol selalu gelap di kedua tema, sel piksel persegi, log mono, bilah biru.
- * Masuk: tiap sel berganti biru muda -> biru HMTI -> gelap, berurutan dari titik klik (--d), total ~0,5 dtk.
+ * Masuk: tiap sel berganti biru muda -> biru HMTI -> gelap, berurutan dari titik klik (--d), total ~0,27 dtk.
  * Keluar: sel larut lewat biru HMTI dari titik yang sama (--o). Durasi harus cocok dengan konstanta di komponen.
  */
 .pxt {
@@ -2037,11 +2039,11 @@ html.lenis {
   opacity: 0;
 }
 .pxt[data-phase='in'] .pxt-cells i {
-  animation: pxt-in 180ms steps(1, end) var(--d) both;
+  animation: pxt-in 100ms steps(1, end) var(--d) both;
 }
 .pxt[data-phase='out'] .pxt-cells i {
   opacity: 1;
-  animation: pxt-out 170ms steps(1, end) var(--o) both;
+  animation: pxt-out 100ms steps(1, end) var(--o) both;
 }
 .pxt-core {
   position: absolute;
@@ -2053,10 +2055,11 @@ html.lenis {
   padding: 0 1rem;
 }
 .pxt[data-phase='in'] .pxt-core {
-  animation: pxt-core-in 160ms ease-out 240ms both;
+  /* Bilah muat hanya muncul bila halaman memang belum siap setelah tirai menutup. */
+  animation: pxt-core-in 160ms ease-out 320ms both;
 }
 .pxt[data-phase='out'] .pxt-core {
-  animation: pxt-core-out 120ms linear 100ms both;
+  animation: pxt-core-out 60ms linear both;
 }
 .pxt-bar {
   width: 9rem;
@@ -2081,10 +2084,10 @@ html.lenis {
   animation: none;
 }
 .pxt[data-reduced][data-phase='in'] {
-  animation: pxt-core-in 160ms linear both;
+  animation: pxt-core-in 100ms linear both;
 }
 .pxt[data-reduced][data-phase='out'] {
-  animation: pxt-core-out 160ms linear both;
+  animation: pxt-core-out 100ms linear both;
 }
 .pxt[data-reduced] .pxt-core,
 .pxt[data-reduced] .pxt-bar i {
@@ -2916,5 +2919,106 @@ html:has(.section-nav) .mobile-tabs {
   .mobile-tabs,
   .mobile-tabs-bar {
     transition: none;
+  }
+}
+
+/* ---------- Galeri: foto penuh saat diklik (components/gallery) ---------- */
+html:has(dialog.lb[open]) {
+  overflow: hidden;
+}
+.lb {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.lb[open] {
+  display: grid;
+  place-items: center;
+}
+.lb::backdrop {
+  background: rgb(10 12 17 / 0.72);
+  backdrop-filter: blur(14px);
+  animation: lx-fade 0.22s ease-out both;
+}
+.lb[data-closing]::backdrop {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.18s ease-in;
+}
+/* Lebar jendela = lebar foto terbesar yang masih muat, jadi foto selalu utuh dan tidak pernah dibesarkan melebihi aslinya. */
+.lb-window {
+  --bar: 3rem;
+  width: min(100%, max(18rem, min(calc(var(--w) * 1px), calc((100dvh - var(--bar) - 8.5rem) * var(--ratio)))));
+  background: var(--raised);
+  animation: lx-fade 0.18s ease-out both;
+}
+.lb[data-closing] .lb-bar,
+.lb[data-closing] .lb-caption {
+  opacity: 0;
+}
+.lb[data-closing] .lb-window {
+  background: transparent;
+}
+.lb-bar {
+  display: flex;
+  align-items: center;
+  min-height: var(--bar);
+  padding: 0 0.25rem;
+}
+.lb-frame {
+  display: flex;
+  justify-content: center;
+  background: var(--bg-alt) center / contain no-repeat;
+  touch-action: pan-y pinch-zoom;
+}
+.lb-frame img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--bar, 3rem) - 8.5rem);
+  aspect-ratio: var(--ratio);
+  opacity: 0;
+  user-select: none;
+}
+.lb-frame img[data-ready] {
+  opacity: 1;
+  transition: opacity 0.18s ease-out;
+}
+.lb-caption {
+  max-height: 6rem;
+  overflow-y: auto;
+  padding: 0.75rem 1rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-window {
+    animation-duration: 0.12s;
+  }
+}
+
+/* ---------- Halaman 404 dan galat: piksel yang lepas jatuh sekali saat halaman dibuka (components/status) ---------- */
+.px-loose {
+  transform: translate(var(--dx), var(--dy));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .px-loose {
+    animation: px-fall 0.55s cubic-bezier(0.5, 0, 0.75, 0) calc(0.45s + var(--dl)) backwards;
+  }
+}
+@keyframes px-fall {
+  from {
+    transform: none;
+    fill: var(--link);
   }
 }

@@ -9,6 +9,7 @@ import { getSiteSettings } from '@/lib/data'
 export const metadata: Metadata = {
   title: 'Kontak',
   description: 'Kirim pesan ke HMTI UNTAD untuk pertanyaan, kerja sama, media partner, atau jasa teknologi.',
+  alternates: { canonical: '/kontak' },
 }
 
 const TOPICS = ['Pertanyaan umum', 'Kerja sama', 'Media partner', 'Jasa website', 'Jasa desain', 'Konsultasi', 'Service hardware', 'Lainnya']

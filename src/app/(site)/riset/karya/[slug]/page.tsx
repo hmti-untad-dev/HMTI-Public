@@ -5,7 +5,10 @@ import { notFound } from 'next/navigation'
 import { WorkCard } from '@/components/cards/WorkCard'
 import { Container } from '@/components/ui/Container'
 import { Img } from '@/components/ui/Img'
+import { JsonLd } from '@/components/ui/JsonLd'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { SITE_URL } from '@/lib/agent-content'
+import { workLd } from '@/lib/schema'
 import { getWork, getWorks, mediaOf } from '@/lib/data'
 import { formatDate } from '@/lib/format'
 import { otherWorks, statusLabel } from '@/lib/works'
@@ -16,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const work = await getWork((await params).slug)
   if (!work) return {}
   const cover = mediaOf(work.cover)
-  return { title: work.name, description: work.summary, openGraph: cover?.url ? { images: [cover.url] } : undefined }
+  return { title: work.name, description: work.summary, alternates: { canonical: `/riset/karya/${work.slug}` }, openGraph: cover?.url ? { images: [cover.url] } : undefined }
 }
 
 export default async function WorkPage({ params }: Props) {
@@ -31,6 +34,7 @@ export default async function WorkPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={workLd({ ...work, image: mediaOf(work.cover)?.url }, SITE_URL)} />
       <PageHeader eyebrow="Karya RINOYA" title={work.name}>
         <p>{work.summary}</p>
         <p className="mt-3 text-base">
@@ -48,7 +52,7 @@ export default async function WorkPage({ params }: Props) {
       <Container className="py-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           {/* Tangkapan layar ditampilkan utuh (rasio aslinya beragam), tidak dipotong. */}
-          <Img media={mediaOf(work.cover)} label={work.name} className="h-auto w-full self-start border border-line" />
+          <Img media={mediaOf(work.cover)} label={work.name} className="h-auto w-full self-start border border-line" variant="full" priority />
           <div className="max-w-[38rem] space-y-4">
             {paragraphs.map((p, i) => (
               <p key={i}>{p}</p>

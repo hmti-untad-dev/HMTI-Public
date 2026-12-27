@@ -83,7 +83,7 @@ export function BootScreen() {
   }, [])
 
   return (
-    <div ref={ref} className="boot" aria-hidden="true">
+    <div ref={ref} className="boot" aria-hidden="true" data-nosnippet="">
       <div className="boot-cells">
         {CURTAIN.map((c, i) => (
           <i key={i} className={c.twinkle ? 'tw' : undefined} style={{ '--t': c.t } as CSSProperties} />

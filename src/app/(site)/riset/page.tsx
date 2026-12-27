@@ -15,6 +15,7 @@ import { RESEARCH_CATEGORIES } from '@/lib/research'
 export const metadata: Metadata = {
   title: 'Arsip Riset',
   description: 'Arsip riset Departemen Riset, Inovasi, dan Karya HMTI UNTAD serta konten Digital Digest.',
+  alternates: { canonical: '/riset' },
 }
 
 const PER_PAGE = 15

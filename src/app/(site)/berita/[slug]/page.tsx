@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const article = await getArticle(slug)
-  return article ? { title: article.title, description: article.excerpt ?? undefined } : {}
+  return article ? { title: article.title, description: article.excerpt ?? undefined, alternates: { canonical: `/berita/${article.slug}` } } : {}
 }
 
 export default async function ArticlePage({ params }: Props) {
@@ -28,7 +28,7 @@ export default async function ArticlePage({ params }: Props) {
         {[formatDate(article.publishedAt), article.author].filter(Boolean).join(' · ')}
       </PageHeader>
       <Container className="max-w-3xl space-y-8 py-12">
-        <Img media={mediaOf(article.cover)} label={article.title} className="aspect-video w-full" />
+        <Img media={mediaOf(article.cover)} label={article.title} className="aspect-video w-full" variant="full" priority />
         <RichText data={article.content} />
         {gallery.length > 0 && (
           <div className="grid gap-4">

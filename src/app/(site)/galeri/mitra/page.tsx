@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { PartnerGroups } from '@/components/ui/PartnerGroups'
 import { getAllPartners } from '@/lib/data'
 
-export const metadata: Metadata = { title: 'Mitra dan sponsor', description: 'Instansi, usaha, dan komunitas yang mendukung kegiatan HMTI UNTAD.' }
+export const metadata: Metadata = { title: 'Mitra dan sponsor', description: 'Instansi, usaha, dan komunitas yang mendukung kegiatan HMTI UNTAD.', alternates: { canonical: '/galeri/mitra' } }
 
 /**
  * Dokumentasi semua mitra yang pernah bekerja sama, dalam satu daftar per peran (kolaborator → media partner).

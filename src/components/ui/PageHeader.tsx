@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react'
 
+import { BackLink } from './BackLink'
 import { Container } from './Container'
 import { type Fact, FactStrip } from './FactStrip'
 
 /**
- * Judul halaman dalam (non-beranda). Isinya masuk berurutan saat halaman dibuka ([data-enter] di globals.css),
+ * Judul halaman dalam (non-beranda), didahului tombol Kembali. Isinya masuk berurutan saat halaman dibuka ([data-enter] di globals.css),
  * label kecilnya teks biasa (tanpa kapital renggang).
  * `facts` (opsional) menampilkan deretan fakta singkat di bawah judul, mis. tahun berdiri dan jumlah anggota.
  */
 export function PageHeader({ eyebrow, title, children, facts }: { eyebrow?: string; title: string; children?: ReactNode; facts?: Fact[] }) {
   return (
-    <header className={`border-b border-line bg-surface-alt ${facts?.length ? 'pt-12' : 'py-12'}`}>
+    <header className={`border-b border-line bg-surface-alt ${facts?.length ? 'pt-5' : 'pb-12 pt-5'}`}>
       <Container>
+        <BackLink title={title} className="mb-3" />
         <div data-enter>
           {eyebrow && (
             <p className="text-sm font-semibold text-link">{eyebrow}</p>

@@ -16,7 +16,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const item = await getResearch(slug)
-  return item ? { title: item.title, description: item.summary } : {}
+  return item ? { title: item.title, description: item.summary, alternates: { canonical: `/riset/${item.slug}` } } : {}
 }
 
 export default async function ResearchDetailPage({ params }: Props) {
@@ -36,7 +36,7 @@ export default async function ResearchDetailPage({ params }: Props) {
       <Container className="py-12">
         {/* 38rem pada ukuran huruf isi kira-kira 70 karakter per baris. */}
         <article className="max-w-[38rem] space-y-8">
-          {item.cover && <Img media={mediaOf(item.cover)} label={item.title} className="aspect-video w-full" />}
+          {item.cover && <Img media={mediaOf(item.cover)} label={item.title} className="aspect-video w-full" variant="full" priority />}
           <p className="text-lg text-ink">{item.summary}</p>
           {item.content && <RichText data={item.content} />}
 

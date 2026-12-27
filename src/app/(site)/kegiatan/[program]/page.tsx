@@ -11,7 +11,7 @@ import { getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
 
 export async function generateMetadata({ params }: { params: Promise<{ program: string }> }) {
   const program = await getProgram((await params).program)
-  return { title: program?.name ?? 'Program kerja', description: program?.summary ?? undefined }
+  return { title: program?.name ?? 'Program kerja', description: program?.summary ?? undefined, ...(program && { alternates: { canonical: `/kegiatan/${program.slug}` } }) }
 }
 
 export default async function ProgramPage({ params }: { params: Promise<{ program: string }> }) {

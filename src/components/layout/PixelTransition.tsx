@@ -8,10 +8,10 @@ type Phase = 'idle' | 'in' | 'out'
 type Cell = { din: number; dout: number }
 
 /** Durasi (ms), harus cocok dengan blok "Transisi halaman piksel" di globals.css. */
-const SPREAD = 300
-const CELL_IN = 180
-const CELL_OUT = 170
-const REDUCED = 160
+const SPREAD = 150
+const CELL_IN = 100
+const CELL_OUT = 100
+const REDUCED = 100
 
 const frac = (n: number) => n - Math.floor(n)
 const hash = (i: number, seed: number) => frac(Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453)

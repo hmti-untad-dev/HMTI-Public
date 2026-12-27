@@ -15,7 +15,11 @@ import { type CabinetMember, getCabinet, getSiteSettings, resolvePeriod } from '
 import { roleLabel } from '@/lib/format'
 import { photoKey } from '@/lib/group-photo'
 
-export const metadata: Metadata = { title: 'Kepengurusan' }
+export const metadata: Metadata = {
+  title: 'Kepengurusan',
+  description: 'Susunan pengurus HMTI UNTAD per departemen pada periode aktif dan periode sebelumnya.',
+  alternates: { canonical: '/kepengurusan' },
+}
 
 function toShowcase(m: CabinetMember) {
   return {

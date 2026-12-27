@@ -11,7 +11,11 @@ import { ProofSection } from '@/components/sections/ProofSection'
 import { YearSelector } from '@/components/ui/YearSelector'
 import { getPrograms, mediaOf, resolvePeriod } from '@/lib/data'
 
-export const metadata: Metadata = { title: 'Kegiatan' }
+export const metadata: Metadata = {
+  title: 'Kegiatan',
+  description: 'Program kerja HMTI UNTAD, dari Informatics Festival sampai Pengabdian Masyarakat, beserta arsip kegiatannya per tahun.',
+  alternates: { canonical: '/kegiatan' },
+}
 
 export default async function ActivitiesPage({ searchParams }: { searchParams: Promise<{ periode?: string; tahun?: string }> }) {
   const { periode, tahun } = await searchParams

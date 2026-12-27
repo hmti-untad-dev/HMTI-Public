@@ -4,8 +4,9 @@ import { useEffect, useRef } from 'react'
 
 import type { Focus } from '@/lib/focus'
 import { PixelPortrait } from '../ui/PixelPortrait'
+import { PixelTile } from '../ui/PixelTile'
 
-export type ChairCard = { id: number; name: string; year: number; yearLabel?: string; cabinetName: string | null; photoUrl: string | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
+export type ChairCard = { id: number; name: string; year: number; cabinetName: string | null; photoUrl: string | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
 
 /**
  * Slider para Ketua Umum dari periode ke periode. Gulir-geser native (scroll-snap) supaya mulus di HP dan ringan,
@@ -43,9 +44,7 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
           <li key={c.id} className="w-36 shrink-0 snap-start sm:w-40">
             <figure data-tilt={c.empty ? undefined : true}>
               {c.empty ? (
-                <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 border border-dashed border-line bg-surface-raised text-ink-muted">
-                  <span className="px-3 text-center text-sm font-semibold">Sedang dihimpun</span>
-                </div>
+                <PixelTile title={`Ketua Umum ${c.year}`} tag="data menyusul" className="aspect-[4/5]" />
               ) : (
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-scrim">
                   <PixelPortrait src={c.photoUrl} name={c.name} focus={c.focus} />
@@ -55,7 +54,7 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
                 </div>
               )}
               <figcaption className="mt-2.5">
-                <p className="font-mono text-xl font-bold tabular-nums tracking-tight text-link">{c.yearLabel ?? c.year}</p>
+                <p className="font-mono text-xl font-bold tabular-nums tracking-tight text-link">{c.year}</p>
                 <p className={`text-sm font-semibold leading-tight ${c.empty ? 'text-ink-muted' : ''}`}>{c.name}</p>
                 {!c.empty && <p className="text-xs text-ink-muted">Ketua Umum{c.cabinetName ? ` · ${c.cabinetName}` : ''}</p>}
               </figcaption>

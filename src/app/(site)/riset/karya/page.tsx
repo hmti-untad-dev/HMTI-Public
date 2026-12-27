@@ -10,6 +10,7 @@ import { getWorks } from '@/lib/data'
 export const metadata: Metadata = {
   title: 'Karya',
   description: 'Produk digital yang dikembangkan Departemen Riset, Inovasi, dan Karya HMTI UNTAD bersama mitra.',
+  alternates: { canonical: '/riset/karya' },
 }
 
 export default async function WorksPage() {
@@ -29,7 +30,7 @@ export default async function WorksPage() {
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {works.map((w) => (
               <li key={w.id}>
-                <WorkCard item={w} />
+                <WorkCard item={w} as="h2" />
               </li>
             ))}
           </ul>

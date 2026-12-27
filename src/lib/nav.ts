@@ -1,4 +1,4 @@
-/** Menu utama (maks. 6 item). Isi dropdown "Kepengurusan" ditambah dinamis dari CMS (departemen & arsip periode). */
+/** Menu utama (maks. 6 item). Layanan tidak ada di sini karena sudah punya tombol "Ajukan layanan" di navbar dan tautan di footer. Isi dropdown "Kepengurusan" ditambah dinamis dari CMS (departemen & arsip periode). */
 export type NavLink = { href: string; label: string; external?: boolean }
 export type NavGroup = { label: string; href: string; items?: NavLink[] }
 
@@ -38,9 +38,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/kegiatan', label: 'Program kerja' },
       { href: '/berita', label: 'Berita' },
-      { href: '/galeri', label: 'Galeri' },
-      { href: '/galeri/dokumentasi', label: 'Dokumentasi kegiatan' },
-      { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
     ],
   },
   {
@@ -52,16 +49,13 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Layanan',
-    href: '/layanan',
+    label: 'Galeri',
+    href: '/galeri',
     items: [
-      { href: '/layanan', label: 'Semua layanan' },
-      { href: '/layanan/peminjaman-inventaris', label: 'Peminjaman inventaris' },
-      { href: '/layanan/inventaris', label: 'Daftar inventaris' },
-      { href: '/layanan/penyuratan', label: 'Penyuratan' },
-      { href: '/layanan/kerja-sama', label: 'Kerja sama' },
-      { href: '/layanan/lacak', label: 'Lacak permintaan' },
-      { href: '/aspirasi', label: 'Aspirasi' },
+      { href: '/galeri', label: 'Album foto' },
+      { href: '/galeri/dokumentasi', label: 'Dokumentasi kegiatan' },
+      { href: '/galeri/prestasi', label: 'Prestasi' },
+      { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
     ],
   },
   { label: 'Kontak', href: '/kontak' },
@@ -73,6 +67,9 @@ export const isNavActive = (g: NavGroup, pathname: string) =>
     (h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`)),
   )
 
-/** Daftar datar untuk footer. */
-export const NAV_ITEMS = [{ href: '/', label: 'Beranda' }, ...NAV_GROUPS.map(({ href, label }) => ({ href, label }))]
+/** Daftar datar untuk footer; Layanan disisipkan sebelum Kontak. */
+export const NAV_ITEMS = [
+  { href: '/', label: 'Beranda' },
+  ...NAV_GROUPS.flatMap(({ href, label }) => [...(href === '/kontak' ? [{ href: '/layanan', label: 'Layanan' }] : []), { href, label }]),
+]
 

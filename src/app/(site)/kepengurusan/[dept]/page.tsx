@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { PersonCard } from '@/components/cards/PersonCard'
@@ -13,11 +14,25 @@ type Props = {
   searchParams: Promise<{ periode?: string }>
 }
 
+async function findDepartment(slug: string) {
+  const { docs } = await (await getCms()).find({ collection: 'departments', where: { slug: { equals: slug } }, limit: 1 })
+  return docs[0]
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const department = await findDepartment((await params).dept)
+  if (!department) return {}
+  return {
+    title: `Departemen ${department.name}`,
+    description: `Pengurus dan program kerja Departemen ${department.name} HMTI UNTAD.`,
+    alternates: { canonical: `/kepengurusan/${department.slug}` },
+  }
+}
+
 export default async function DepartmentPage({ params, searchParams }: Props) {
   const [{ dept }, { periode }] = await Promise.all([params, searchParams])
   const payload = await getCms()
-  const { docs } = await payload.find({ collection: 'departments', where: { slug: { equals: dept } }, limit: 1 })
-  const department = docs[0]
+  const department = await findDepartment(dept)
   if (!department) notFound()
 
   const { period, periods } = await resolvePeriod(periode)

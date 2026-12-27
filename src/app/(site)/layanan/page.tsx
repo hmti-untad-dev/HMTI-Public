@@ -3,6 +3,7 @@ import { PixelIcon, SERVICE_ICON } from '@/components/ui/PixelIcon'
 import Link from '@/components/ui/AppLink'
 
 import { ProgramCard } from '@/components/cards/ProgramCard'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { CountUp } from '@/components/ui/CountUp'
@@ -17,6 +18,7 @@ import { FaqSection } from '@/components/sections/FaqSection'
 export const metadata: Metadata = {
   title: 'Layanan',
   description: 'Kerja sama, media partner, peminjaman inventaris, dan jasa teknologi dari HMTI UNTAD: website, desain, konsultasi, dan service hardware.',
+  alternates: { canonical: '/layanan' },
 }
 
 const TRACKS = [
@@ -87,7 +89,10 @@ export default async function ServicesPage() {
   return (
     <>
       <header className="border-b border-line bg-surface-alt">
-        <Container className="grid gap-10 py-14 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <Container className="pt-5">
+          <BackLink title="Layanan" />
+        </Container>
+        <Container className="grid gap-10 pb-14 pt-4 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div data-enter>
             <p className="text-sm font-semibold text-link">Layanan HMTI UNTAD</p>
             <h1 className="mt-2 font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">Kerjakan bersama mahasiswa Informatika UNTAD.</h1>

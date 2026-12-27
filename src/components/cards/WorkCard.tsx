@@ -8,7 +8,7 @@ import { Img } from '../ui/Img'
 type Item = Awaited<ReturnType<typeof getWorks>>[number]
 
 /** Kartu karya: sampul 16:10, nama, status (kata), mitra. Seluruh kartu menuju halaman detail. */
-export function WorkCard({ item }: { item: Item }) {
+export function WorkCard({ item, as: Heading = 'h3' }: { item: Item; as?: 'h2' | 'h3' }) {
   return (
     <Link href={`/riset/karya/${item.slug}`} className="group flex h-full flex-col border border-line bg-surface hover:border-brand">
       <Img media={mediaOf(item.cover)} label={item.name} className="aspect-[16/10] w-full border-b border-line" />
@@ -17,7 +17,7 @@ export function WorkCard({ item }: { item: Item }) {
           {statusLabel(item.status)}
           {item.statusNote && <span className="font-normal text-ink-muted"> · {item.statusNote}</span>}
         </p>
-        <h3 className="mt-2 font-display text-lg font-semibold leading-snug group-hover:text-link">{item.name}</h3>
+        <Heading className="mt-2 font-display text-lg font-semibold leading-snug group-hover:text-link">{item.name}</Heading>
         <p className="mt-2 text-sm text-ink-muted">{item.summary}</p>
         {item.partner && <p className="mt-auto pt-4 text-xs text-ink-muted">Bersama {item.partner}</p>}
       </div>

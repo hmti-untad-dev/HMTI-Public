@@ -16,6 +16,7 @@ export const MAIN_PAGES: { path: string; title: string; about: string }[] = [
   { path: '/riset', title: 'Riset', about: 'arsip riset dan sensus minat mahasiswa' },
   { path: '/riset/karya', title: 'Karya', about: 'produk digital Departemen RINOYA bersama mitra' },
   { path: '/galeri', title: 'Galeri', about: 'album foto dokumentasi dan mitra' },
+  { path: '/galeri/prestasi', title: 'Prestasi', about: 'prestasi himpunan dan mahasiswa Informatika di berbagai lomba' },
   { path: '/layanan', title: 'Layanan', about: 'layanan himpunan: penyuratan, peminjaman inventaris, kerja sama, jasa desain dan website' },
   { path: '/layanan/lacak', title: 'Lacak pengajuan', about: 'cek status pengajuan layanan dengan kode pelacakan' },
   { path: '/aspirasi', title: 'Aspirasi', about: 'saluran aspirasi mahasiswa' },
@@ -81,6 +82,9 @@ export async function buildHomeJsonLd() {
     telephone: c?.phone || undefined,
     address: c?.address ? { '@type': 'PostalAddress', streetAddress: c.address.replace(/\s+/g, ' '), addressLocality: 'Palu', addressRegion: 'Sulawesi Tengah', addressCountry: 'ID' } : undefined,
     contactPoint: c?.email || c?.phone ? { '@type': 'ContactPoint', contactType: 'customer support', email: c?.email || undefined, telephone: c?.phone || undefined, availableLanguage: ['id'] } : undefined,
+    foundingDate: '2014-05-30',
+    areaServed: { '@type': 'AdministrativeArea', name: 'Sulawesi Tengah' },
+    knowsAbout: ['Teknik Informatika', 'Pengembangan web', 'Desain grafis', 'Kegiatan kemahasiswaan'],
     parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Universitas Tadulako', url: 'https://untad.ac.id/' },
     sameAs: sameAs.length ? sameAs : undefined,
   }

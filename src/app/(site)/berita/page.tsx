@@ -7,7 +7,11 @@ import { Empty } from '@/components/ui/Empty'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getArticles } from '@/lib/data'
 
-export const metadata: Metadata = { title: 'Berita' }
+export const metadata: Metadata = {
+  title: 'Berita',
+  description: 'Kabar dan liputan kegiatan Himpunan Mahasiswa Teknik Informatika Universitas Tadulako.',
+  alternates: { canonical: '/berita' },
+}
 
 export default async function NewsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page } = await searchParams
