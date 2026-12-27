@@ -2,13 +2,13 @@ import { SITE_URL } from '@/lib/agent-content'
 
 // Ditulis sendiri (bukan app/robots.ts) karena MetadataRoute.Robots belum mendukung baris Content-Signal.
 // Mesin pencari dan agen AI boleh membaca dan mengutip situs, tetapi kontennya tidak untuk melatih model (ai-train=no).
-// Panel admin dan API Payload tidak perlu diindeks.
+// Alamat admin sengaja tidak disebut: robots.txt dibaca siapa saja. Panelnya disembunyikan gerbang (lib/admin-gate.ts)
+// dan halaman loginnya sudah noindex.
 export function GET() {
   const body = [
     'User-agent: *',
     'Content-Signal: search=yes, ai-input=yes, ai-train=no',
     'Allow: /',
-    'Disallow: /admin',
     'Disallow: /api/',
     'Allow: /api/media/file/',
     '',

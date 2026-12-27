@@ -3,9 +3,11 @@ import path from 'node:path'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
+import { GATE_COOKIE, GATE_MAX_AGE, gateDecision, gateToken, normalizeGate } from '@/lib/admin-gate'
+
 /**
- * Hanya aktif saat situs lokal dibagikan ke publik (mis. lewat Cloudflare Tunnel) dengan SHARE_PREVIEW=1.
- * Tanpa itu (pengembangan biasa / deploy nanti), proxy ini tidak melakukan apa-apa.
+ * Bagian SHARE_PREVIEW: hanya aktif saat situs lokal dibagikan ke publik (mis. lewat Cloudflare Tunnel) dengan SHARE_PREVIEW=1.
+ * Gerbang admin (ADMIN_GATE_PATH) dan Markdown untuk agen AI berlaku terpisah dari itu, lihat fungsi proxy di bawah.
  *
  * 1. Pengaman: permintaan dari luar (bukan localhost, atau datang lewat Cloudflare) tidak boleh membuka panel admin
  *    maupun REST/GraphQL API Payload. Pengecualian: GET berkas media (/api/media/file/...) agar gambar tetap tampil.
@@ -50,6 +52,23 @@ export async function proxy(request: NextRequest) {
   if (request.method === 'GET' && request.nextUrl.pathname === '/' && (request.headers.get('accept') ?? '').includes('text/markdown')) {
     return NextResponse.rewrite(new URL('/index.md', request.url))
   }
+  // Panel admin tersembunyi: /admin tampil sebagai 404 biasa sampai browser ini membuka alamat rahasianya.
+  const gate = normalizeGate(process.env.ADMIN_GATE_PATH)
+  if (gate) {
+    const token = await gateToken(gate, process.env.PAYLOAD_SECRET ?? '')
+    const decision = gateDecision(request.nextUrl.pathname, gate, request.cookies.get(GATE_COOKIE)?.value === token)
+    if (decision === 'open') {
+      // nextUrl (bukan request.url) supaya alamat tujuan tetap relatif di belakang proxy hosting.
+      const target = request.nextUrl.clone()
+      target.pathname = '/admin'
+      target.search = ''
+      const res = NextResponse.redirect(target, { status: 307, headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' } })
+      const secure = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto')?.startsWith('https')
+      res.cookies.set(GATE_COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: Boolean(secure), maxAge: GATE_MAX_AGE, path: '/' })
+      return res
+    }
+    if (decision === 'hide') return NextResponse.rewrite(new URL('/halaman-tidak-ada', request.url))
+  }
   if (process.env.SHARE_PREVIEW !== '1') return NextResponse.next()
   const host = (request.headers.get('host') ?? '').split(':')[0]
   const local = host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
@@ -67,5 +86,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Semua rute kecuali aset statis dan gambar (gambar bawaan Next, ikon, OG image, berkas berekstensi gambar/font/skrip).
-  matcher: ['/((?!_next/static|_next/image|favicon|icon|apple-icon|opengraph-image|twitter-image|.*\\.(?:png|jpe?g|webp|gif|svg|ico|css|js|map|woff2?|txt|xml)$).*)'],
+  // /admin disebut terpisah agar alamat seperti /admin/x.png tidak lolos dari gerbang.
+  matcher: ['/admin/:path*', '/((?!_next/static|_next/image|favicon|icon|apple-icon|opengraph-image|twitter-image|.*\\.(?:png|jpe?g|webp|gif|svg|ico|css|js|map|woff2?|txt|xml)$).*)'],
 }
