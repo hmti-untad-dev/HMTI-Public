@@ -69,6 +69,7 @@ Langkah deploy ulang adalah uji terpenting. Kerjakan sebelum data baru dimasukka
 scp -P 65002 -r u123456789@IP-SERVER:hmti-data ./cadangan-hmti-$(date +%F)
 ```
 
-- **Perubahan collection butuh migrasi.** Tabel tidak diperbarui otomatis di production. Mengubah teks, tampilan, atau isi
+- **Perubahan collection butuh migrasi.** Tabel tidak diperbarui otomatis di production. Contohnya di
+  [PERBARUI-DATABASE-SERVER.md](PERBARUI-DATABASE-SERVER.md). Mengubah teks, tampilan, atau isi
   lewat admin tidak terpengaruh.
 - **Build kehabisan memori?** RAM Premium 2 GB, sedangkan build memakai 1,4-1,6 GB saat diukur di laptop.
