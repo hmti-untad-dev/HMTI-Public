@@ -1508,6 +1508,10 @@ export interface Membership {
    */
   order?: number | null;
   /**
+   * Isi bila orang ini penanggung jawab (PJ/PIC) sebuah proker di periode ini. Sebutannya di situs menjadi mis. "PIC I-Fest", bukan "Anggota". Boleh lebih dari satu. Prokernya belum ada? Tambahkan dulu di Program Kerja.
+   */
+  picOf?: (number | Program)[] | null;
+  /**
    * Isi bila foto orang ini di periode ini berbeda dari periode lain (mis. foto 2025 lain dengan 2026). Kosong: memakai foto di data Anggota, yang tampil di setiap periode tanpa foto khusus.
    */
   photoOverride?: (number | null) | Media;
@@ -2508,6 +2512,7 @@ export interface MembershipsSelect<T extends boolean = true> {
   position?: T;
   department?: T;
   order?: T;
+  picOf?: T;
   photoOverride?: T;
   photoFocus?:
     | T

@@ -71,6 +71,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
       'Daftar langsung terbuka pada periode aktif. Pindah kabinet lewat tab periode di atas tabel, atau pilih "Semua".',
       'Pastikan orangnya sudah ada di Anggota.',
       'Buat baris baru: pilih orang, periode, jabatan, dan departemen (kosongkan departemen untuk BPH).',
+      'Untuk penanggung jawab proker, pilih jabatan Anggota lalu isi PIC proker. Sebutannya di situs menjadi mis. "PIC I-Fest", dan ia tetap tampil di departemennya.',
       'Atur Urutan untuk menentukan posisi di halaman Kepengurusan (angka kecil tampil lebih dulu).',
     ],
     notes: [

@@ -7,6 +7,7 @@ import { CMS_TAG, CMS_TTL } from '@/lib/cms-cache'
 import { sortWorks } from '@/lib/works'
 import type { ReportData } from '@/lib/finance-report'
 import { type Focus, hasFocus } from '@/lib/focus'
+import { programNames } from '@/lib/format'
 import type { ActiveLoan, PublicItem } from '@/lib/inventory'
 import type { Department, Media, Membership, Period, Person } from '@/payload-types'
 
@@ -104,6 +105,8 @@ export type CabinetMember = {
   person: Person
   position: Membership['position']
   department: Department | null
+  /** Nama proker yang ditangani orang ini sebagai PIC di periode ini. */
+  picOf: string[]
   photo: Media | null
   /** Fokus foto orang ini (untuk foto berisi beberapa orang), atau null. */
   focus: Focus | null
@@ -145,6 +148,7 @@ export async function getCabinet(period: Period | null) {
       person: m.person,
       position: m.position,
       department,
+      picOf: programNames(m.picOf),
       photo: mediaOf(m.photoOverride) ?? mediaOf(m.person.photo),
       focus: focusOf(m, m.person),
       poster: Boolean(m.photoIsPoster && mediaOf(m.photoOverride)),

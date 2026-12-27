@@ -3,19 +3,9 @@
 import { useDocumentInfo } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
-type Row = { id: number; title?: string; position: string; period?: { year?: number; cabinetName?: string | null } | number; department?: { name?: string } | number | null }
+import { programNames, roleLabel } from '@/lib/format'
 
-const POSITION: Record<string, string> = {
-  ketua: 'Ketua Umum',
-  ketua1: 'Ketua I',
-  ketua2: 'Ketua II',
-  sekum: 'Sekretaris Umum',
-  bendum: 'Bendahara Umum',
-  koordinator: 'Koordinator Departemen',
-  anggota: 'Anggota',
-  pembina: 'Pembina',
-  pengawas: 'Badan Pengawas Organisasi',
-}
+type Row = { id: number; title?: string; position: string; period?: { year?: number; cabinetName?: string | null } | number; department?: { name?: string } | number | null; picOf?: (number | { name: string; shortName?: string | null })[] | null }
 
 /** Daftar jabatan orang ini di setiap periode (dari Keanggotaan), dengan tautan untuk mengubah atau menambah. */
 export function PersonMemberships() {
@@ -50,7 +40,7 @@ export function PersonMemberships() {
               <li key={r.id}>
                 <span className="hm-jabatan__year">{yearOf(r) || '–'}</span>
                 <a href={`/admin/collections/memberships/${r.id}`}>
-                  {POSITION[r.position] ?? r.position}
+                  {roleLabel(r.position, null, programNames(r.picOf))}
                   {typeof r.department === 'object' && r.department?.name ? ` · ${r.department.name}` : ''}
                 </a>
               </li>

@@ -49,8 +49,17 @@ export const POSITION_LABEL: Record<string, string> = {
   pengawas: 'Badan Pengawas Organisasi',
 }
 
-/** Jabatan untuk tampilan: koordinator disebut bersama departemennya, mis. "Koordinator Humas". */
-export function roleLabel(position: string, departmentName?: string | null) {
+type ProgramName = { name: string; shortName?: string | null }
+
+/** Nama pendek proker dari relasi Payload; relasi yang belum dimuat (hanya id) dilewati. */
+export const programNames = (programs?: (number | ProgramName)[] | null) => (programs ?? []).flatMap((p) => (typeof p === 'object' && p ? [p.shortName?.trim() || p.name] : []))
+
+/**
+ * Jabatan untuk tampilan: koordinator disebut bersama departemennya, mis. "Koordinator Humas", dan anggota yang
+ * memegang proker disebut "PIC I-Fest".
+ */
+export function roleLabel(position: string, departmentName?: string | null, picOf: string[] = []) {
+  if (position === 'anggota' && picOf.length) return `PIC ${new Intl.ListFormat('id-ID').format(picOf)}`
   if (position === 'koordinator' && departmentName) return `Koordinator ${departmentName}`
   return POSITION_LABEL[position] ?? position
 }

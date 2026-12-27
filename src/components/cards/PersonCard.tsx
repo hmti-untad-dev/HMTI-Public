@@ -25,7 +25,7 @@ export function PersonCard({ member, index, total, className = '', compact = fal
       </div>
       <figcaption className="mt-3">
         <p className={`font-display font-semibold leading-tight ${compact ? 'text-sm' : ''}`}>{member.person.name}</p>
-        <p className={`${compact ? 'text-xs' : 'text-sm'} text-ink-muted`}>{roleLabel(member.position, member.department?.name)}</p>
+        <p className={`${compact ? 'text-xs' : 'text-sm'} text-ink-muted`}>{roleLabel(member.position, member.department?.name, member.picOf)}</p>
       </figcaption>
     </figure>
   )

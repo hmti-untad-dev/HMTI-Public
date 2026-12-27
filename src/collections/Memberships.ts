@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, hasRole } from '../access'
+import { programNames, roleLabel } from '../lib/format'
 
 export const POSITIONS = [
   { label: 'Ketua Umum', value: 'ketua' },
@@ -20,7 +21,7 @@ export const Memberships: CollectionConfig = {
   labels: { singular: 'Keanggotaan', plural: 'Keanggotaan' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['person', 'position', 'department', 'period', 'order'],
+    defaultColumns: ['person', 'position', 'picOf', 'department', 'period', 'order'],
     group: 'Kepengurusan',
     // Tab periode di atas daftar; bisa juga dikelompokkan per departemen lewat tombol "Kelompokkan".
     components: { beforeListTable: ['/components/admin/PeriodTabs#PeriodTabs'] },
@@ -38,8 +39,10 @@ export const Memberships: CollectionConfig = {
           personId ? req.payload.findByID({ collection: 'people', id: id(personId), depth: 0, req }).catch(() => null) : null,
           periodId ? req.payload.findByID({ collection: 'periods', id: id(periodId), depth: 0, req }).catch(() => null) : null,
         ])
-        const position = POSITIONS.find((p) => p.value === (data.position ?? originalDoc?.position))?.label
-        data.title = [person?.name, position, period?.year].filter(Boolean).join(' · ')
+        const picIds = ((data.picOf ?? originalDoc?.picOf ?? []) as unknown[]).map(id)
+        const programs = picIds.length ? (await req.payload.find({ collection: 'programs', where: { id: { in: picIds } }, limit: picIds.length, depth: 0, req })).docs : []
+        const position = data.position ?? originalDoc?.position
+        data.title = [person?.name, position && roleLabel(position, null, programNames(picIds.flatMap((v) => programs.find((p) => p.id === v) ?? []))), period?.year].filter(Boolean).join(' · ')
         return data
       },
     ],
@@ -73,6 +76,17 @@ export const Memberships: CollectionConfig = {
         },
         { name: 'order', type: 'number', label: 'Urutan', defaultValue: 0, admin: { width: '20%' } },
       ],
+    },
+    {
+      name: 'picOf',
+      type: 'relationship',
+      relationTo: 'programs',
+      hasMany: true,
+      label: 'PIC proker',
+      admin: {
+        condition: (d) => d?.position === 'anggota',
+        description: 'Isi bila orang ini penanggung jawab (PJ/PIC) sebuah proker di periode ini. Sebutannya di situs menjadi mis. "PIC I-Fest", bukan "Anggota". Boleh lebih dari satu. Prokernya belum ada? Tambahkan dulu di Program Kerja.',
+      },
     },
     { name: 'photoOverride', type: 'upload', relationTo: 'media', label: 'Foto khusus periode ini', admin: { description: 'Isi bila foto orang ini di periode ini berbeda dari periode lain (mis. foto 2025 lain dengan 2026). Kosong: memakai foto di data Anggota, yang tampil di setiap periode tanpa foto khusus.' } },
     {

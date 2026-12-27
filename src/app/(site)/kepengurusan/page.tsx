@@ -25,7 +25,7 @@ function toShowcase(m: CabinetMember) {
   return {
     id: m.id,
     name: m.person.name,
-    role: roleLabel(m.position, m.department?.name),
+    role: roleLabel(m.position, m.department?.name, m.picOf),
     photoUrl: m.photo?.url ?? null,
     photoKey: photoKey(m.photo),
     photoSize: m.photo?.width && m.photo?.height ? { w: m.photo.width, h: m.photo.height } : null,
