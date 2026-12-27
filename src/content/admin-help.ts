@@ -152,7 +152,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
     summary: 'Postingan Instagram Digital Digest dan info lomba yang tampil sebagai kartu di halaman Riset.',
     shownAt: [{ label: 'Riset: Digital Digest', href: '/riset#digital-digest' }],
   },
-  faqs: { summary: 'Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.', shownAt: [{ label: 'Beranda: FAQ', href: '/#faq' }] },
+  faqs: { summary: 'Pertanyaan yang sering diajukan. Pilih topik, dan layanan bila pertanyaannya perlu ikut tampil di sana.', shownAt: [{ label: 'Layanan: FAQ', href: '/layanan#faq' }, { label: 'Beranda: FAQ (3 teratas)', href: '/#faq' }] },
   documents: {
     summary: 'Dokumen yang bisa dibaca pengunjung tanpa diunduh, mis. proposal sponsor. Jenis AD/ART dan GBHO tidak dipajang di situs.',
     shownAt: [{ label: 'Tentang: Dokumen', href: '/tentang#dokumen' }],

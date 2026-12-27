@@ -9,6 +9,8 @@ test('schema memakai alamat absolut dan tipe yang benar', () => {
   assert.equal(b['@type'], 'BreadcrumbList')
   assert.deepEqual(b.itemListElement[1], { '@type': 'ListItem', position: 2, name: 'Riset', item: 'https://x.id/riset' })
   assert.equal(serviceLd({ name: 'Jasa', slug: 'jasa', summary: 'S' }, base).provider['@id'], 'https://x.id/#organization')
+  assert.equal(serviceLd({ name: 'Jasa', slug: 'jasa' }, base).offers, undefined)
+  assert.equal(serviceLd({ name: 'Jasa', slug: 'jasa', priceFrom: 5 }, base).offers?.priceSpecification.minPrice, 5)
   assert.equal(workLd({ name: 'K', slug: 'k', summary: 'S', url: null }, base).sameAs, undefined)
   assert.equal(itemListLd('P', ['a', 'b']).itemListElement.length, 2)
 })

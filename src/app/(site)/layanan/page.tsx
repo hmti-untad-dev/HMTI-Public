@@ -10,6 +10,8 @@ import { CountUp } from '@/components/ui/CountUp'
 import { Empty } from '@/components/ui/Empty'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
+import { ServiceFlow } from '@/components/ui/ServiceFlow'
+import { FLOW_UMUM } from '@/content/layanan'
 import { getActivePeriod, getCabinet, getPrograms, getServices } from '@/lib/data'
 import { pad } from '@/lib/format'
 import type { Service } from '@/payload-types'
@@ -47,13 +49,6 @@ function reasons(total: number, departments: number) {
     { title: 'Satu pintu, dibalas langsung', text: 'Permintaanmu masuk ke pengurus yang menangani layanannya dan dibalas lewat email atau WhatsApp.' },
   ]
 }
-
-const STEPS = [
-  { title: 'Pilih layanan', text: 'Buka layanan yang sesuai dan isi formulir singkat: kebutuhan, waktu, dan kontakmu.' },
-  { title: 'Ditinjau pengurus', text: 'Departemen terkait meninjau permintaan dan menghubungimu untuk detail atau penawaran.' },
-  { title: 'Disepakati', text: 'Ruang lingkup, jadwal, dan biaya (bila ada) disepakati bersama sebelum mulai.' },
-  { title: 'Dikerjakan', text: 'Pekerjaan berjalan sesuai kesepakatan, dengan satu kontak pengurus yang bisa kamu hubungi.' },
-]
 
 function ServiceList({ services }: { services: Service[] }) {
   if (services.length === 0) return <Empty>Layanan belum diisi.</Empty>
@@ -141,15 +136,7 @@ export default async function ServicesPage() {
       </Section>
 
       <Section id="alur" tone="alt" eyebrow="Alur" title="Dari pesan sampai selesai">
-        <Reveal as="ol" stagger className="grid gap-px border border-line bg-line md:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="bg-surface p-5">
-              <span className="font-mono text-sm text-link">{pad(i + 1)}</span>
-              <h3 className="mt-2 font-display font-semibold">{s.title}</h3>
-              <p className="mt-1 text-sm text-ink-muted">{s.text}</p>
-            </li>
-          ))}
-        </Reveal>
+        <ServiceFlow flow={FLOW_UMUM} />
       </Section>
 
       {programs.length > 0 && (

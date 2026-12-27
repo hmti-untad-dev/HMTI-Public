@@ -334,7 +334,7 @@ export async function getAlbumEdition(albumId: number) {
 
 export const getFaqs = cache(async () => {
   const payload = await getCms()
-  const { docs } = await payload.find({ collection: 'faqs', sort: 'order', limit: 50 })
+  const { docs } = await payload.find({ collection: 'faqs', sort: 'order', limit: 100, depth: 0 })
   return docs
 })
 

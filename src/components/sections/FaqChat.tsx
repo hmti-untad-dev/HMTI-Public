@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { sendChatMessage } from '@/app/actions/chat'
 
 type Item = { id: number | string; question: string; answer: string }
+type Group = { value: string; label: string; items: Item[] }
 type Bubble = { from: 'hmti' | 'user'; text: string }
 
 /** Avatar HMTI (lambang) untuk sisi yang menjawab. */
@@ -199,14 +200,35 @@ function ChatBox() {
  * dengan lambang HMTI. Satu jawaban terbuka pada satu waktu. Di bawahnya ada kolom chat ke HMTI lewat email.
  */
 /** `chat`: tampilkan kolom tanya ke HMTI di bawah daftar (beranda versi ringkas: tidak). */
-export function FaqChat({ items, chat = true }: { items: Item[]; chat?: boolean }) {
+export function FaqChat({ groups, chat = true }: { groups: Group[]; chat?: boolean }) {
   const base = useId().replace(/:/g, '')
-  const [open, setOpen] = useState<Item['id'] | null>(items[0]?.id ?? null)
+  const [open, setOpen] = useState<Item['id'] | null>(groups[0]?.items[0]?.id ?? null)
+  const [topic, setTopic] = useState(groups[0]?.value)
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <ul className="space-y-3">
-        {items.map((item) => {
+      {groups.length > 1 && (
+        <div role="group" aria-label="Topik pertanyaan" className="mb-6 flex flex-wrap gap-2">
+          {groups.map((g) => (
+            <button
+              key={g.value}
+              type="button"
+              aria-pressed={topic === g.value}
+              onClick={() => {
+                setTopic(g.value)
+                setOpen(g.items[0]?.id ?? null)
+              }}
+              className={`min-h-11 border px-4 py-2 text-sm font-medium transition-colors ${topic === g.value ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-brand'}`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* Semua topik tetap ada di HTML (hidden), supaya mesin pencari membaca seluruh jawaban. */}
+      {groups.map((g) => (
+      <ul key={g.value} hidden={topic !== g.value} className="space-y-3">
+        {g.items.map((item) => {
           const isOpen = open === item.id
           const panel = `${base}-${item.id}`
           return (
@@ -242,6 +264,7 @@ export function FaqChat({ items, chat = true }: { items: Item[]; chat?: boolean 
           )
         })}
       </ul>
+      ))}
 
       {chat && <ChatBox />}
     </div>

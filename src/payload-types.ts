@@ -819,7 +819,7 @@ export interface Work {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Pertanyaan yang sering diajukan. Dipakai juga oleh chat FAQ di situs.
+ * Pertanyaan yang sering diajukan. Pilih topik, dan layanan bila pertanyaannya perlu ikut tampil di sana.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
@@ -829,9 +829,73 @@ export interface Faq {
   question: string;
   answer: string;
   /**
+   * Kelompok pertanyaan di halaman Layanan.
+   */
+  topic?: ('jasa' | 'kerja-sama' | 'peminjaman' | 'himpunan') | null;
+  /**
+   * Opsional. Pertanyaan ini ikut tampil di halaman layanan yang dipilih.
+   */
+  services?: (number | Service)[] | null;
+  /**
    * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
    */
   order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Daftar layanan himpunan. Layanan grup Organisasi memakai formulir unggah surat; grup Bisnis memakai formulir kontak.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  name: string;
+  /**
+   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
+   */
+  slug: string;
+  group: 'organisasi' | 'bisnis';
+  summary?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  active?: boolean | null;
+  /**
+   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
+   */
+  order?: number | null;
+  /**
+   * Isian yang diminta dari pemohon di halaman layanan ini. Urutan di sini = urutan di formulir.
+   */
+  formFields?:
+    | {
+        /**
+         * Huruf kecil tanpa spasi, mis. nama_kegiatan. Jangan diubah setelah ada permintaan masuk.
+         */
+        name: string;
+        /**
+         * Mis. "Nama kegiatan".
+         */
+        label: string;
+        type?: ('text' | 'textarea' | 'email' | 'tel' | 'date' | 'file') | null;
+        required?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -906,62 +970,6 @@ export interface SpecialDay {
    * Halaman kegiatan terkait, mis. /kegiatan/i-fest/2026.
    */
   link?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Daftar layanan himpunan. Layanan grup Organisasi memakai formulir unggah surat; grup Bisnis memakai formulir kontak.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  name: string;
-  /**
-   * Alamat halaman di situs, mis. "mimbar-akbar". Spasi dan huruf besar dirapikan otomatis.
-   */
-  slug: string;
-  group: 'organisasi' | 'bisnis';
-  summary?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  active?: boolean | null;
-  /**
-   * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
-   */
-  order?: number | null;
-  /**
-   * Isian yang diminta dari pemohon di halaman layanan ini. Urutan di sini = urutan di formulir.
-   */
-  formFields?:
-    | {
-        /**
-         * Huruf kecil tanpa spasi, mis. nama_kegiatan. Jangan diubah setelah ada permintaan masuk.
-         */
-        name: string;
-        /**
-         * Mis. "Nama kegiatan".
-         */
-        label: string;
-        type?: ('text' | 'textarea' | 'email' | 'tel' | 'date' | 'file') | null;
-        required?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2051,6 +2059,8 @@ export interface WorksSelect<T extends boolean = true> {
 export interface FaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
+  topic?: T;
+  services?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2700,6 +2710,9 @@ export interface SiteSetting {
   logo?: (number | null) | Media;
   hero?: {
     headline?: string | null;
+    /**
+     * Baris pertama tampil lebih besar. Baris kedua (tekan Enter) tampil kecil di atas tombol.
+     */
     subheadline?: string | null;
     image?: (number | null) | Media;
     ctaLabel?: string | null;

@@ -13,8 +13,8 @@ export const breadcrumbLd = (crumbs: readonly Crumb[], base: string) => ({
   itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${base}${c.path}` })),
 })
 
-/** Tanpa Offer: harga layanan tidak dipublikasikan, dan schema tidak boleh memuat hal yang tidak ada di halaman. */
-export const serviceLd = (s: { name: string; slug: string; summary?: string | null }, base: string) => ({
+/** Offer hanya bila harga awalnya memang tampil di halaman (content/layanan.ts). */
+export const serviceLd = (s: { name: string; slug: string; summary?: string | null; priceFrom?: number }, base: string) => ({
   '@context': CONTEXT,
   '@type': 'Service',
   name: s.name,
@@ -23,6 +23,7 @@ export const serviceLd = (s: { name: string; slug: string; summary?: string | nu
   url: `${base}/layanan/${s.slug}`,
   provider: { '@type': 'Organization', name: 'HMTI UNTAD', ...orgRef(base) },
   areaServed: { '@type': 'City', name: 'Palu' },
+  offers: s.priceFrom ? { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'IDR', minPrice: s.priceFrom } } : undefined,
 })
 
 export const workLd = (w: { name: string; slug: string; summary: string; url?: string | null; image?: string | null }, base: string) => ({
