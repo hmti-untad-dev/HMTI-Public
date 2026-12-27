@@ -340,8 +340,14 @@ export interface Achievement {
    */
   rank?: string | null;
   level?: ('kampus' | 'regional' | 'nasional' | 'internasional') | null;
+  /**
+   * Catatan pengurus. Tidak ditampilkan di situs.
+   */
   team?: string | null;
   year: number;
+  /**
+   * Tampil di Galeri > Prestasi. Jangan unggah sertifikat yang memuat NIM atau nomor pribadi.
+   */
   proof?: (number | null) | Media;
   featured?: boolean | null;
   updatedAt: string;
