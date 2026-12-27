@@ -23,7 +23,7 @@ const CURTAIN = Array.from({ length: COLS * ROWS }, (_, i) => {
 })
 const MARK = Array.from({ length: 64 }, (_, i) => Number(frac(Math.sin(i * 91.17 + 3.3) * 24634.6345).toFixed(3)))
 
-const LINES = ['Kabinet All Blue · 2026', `6 departemen · ${TOTAL_AKTIF} anggota aktif`, 'We Make A Better Future']
+const LINES = ['Universitas Tadulako, Palu', `6 departemen · ${TOTAL_AKTIF} anggota aktif`, 'We Make A Better Future']
 
 /**
  * Tirai pembuka 2 detik: lambang HMTI tersusun dari piksel, tiga baris sapaan terketik, bilah tipis berjalan, sebagian

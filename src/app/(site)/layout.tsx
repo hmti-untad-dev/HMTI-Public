@@ -57,7 +57,7 @@ async function siteBase(): Promise<URL> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, base] = await Promise.all([getSiteSettings(), siteBase()])
-  const title = settings.orgFullName || 'HMTI'
+  const title = [settings.orgName, settings.orgFullName].filter(Boolean).join(' | ') || 'HMTI UNTAD'
   const description = settings.tagline || 'Situs resmi himpunan mahasiswa.'
   return {
     metadataBase: base,

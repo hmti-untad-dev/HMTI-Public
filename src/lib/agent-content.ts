@@ -1,4 +1,5 @@
 import { getFinanceReports, getPrograms, getServices, getSiteSettings, getWorks } from '@/lib/data'
+import { JTI_URL } from '@/lib/nav'
 
 /**
  * Bahan untuk agen AI dan mesin pencari: robots.txt, sitemap.xml, llms.txt, versi Markdown beranda, dan JSON-LD.
@@ -85,7 +86,14 @@ export async function buildHomeJsonLd() {
     foundingDate: '2014-05-30',
     areaServed: { '@type': 'AdministrativeArea', name: 'Sulawesi Tengah' },
     knowsAbout: ['Teknik Informatika', 'Pengembangan web', 'Desain grafis', 'Kegiatan kemahasiswaan'],
-    parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Universitas Tadulako', url: 'https://untad.ac.id/' },
+    // Teknik Informatika = prodi (dan nama himpunan); Teknologi Informasi = jurusan yang menaunginya.
+    parentOrganization: {
+      '@type': 'Organization',
+      name: 'Jurusan Teknologi Informasi, Fakultas Teknik Universitas Tadulako',
+      alternateName: 'JTI UNTAD',
+      url: JTI_URL,
+      parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Universitas Tadulako', url: 'https://untad.ac.id/' },
+    },
     sameAs: sameAs.length ? sameAs : undefined,
   }
   const site = {

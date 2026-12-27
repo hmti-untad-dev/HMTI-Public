@@ -18,7 +18,7 @@ const frac = (n: number) => n - Math.floor(n)
  * berkedip di akhir. Hurufnya tersusun dari ribuan piksel persegi (kanvas) yang menempati posisi huruf DOM persis.
  * - Kursor/jari mendorong piksel, piksel kembali dengan pegas dan menyala biru; klik/ketuk meledakkannya.
  * - Saat masuk, gelombang piksel menyapu dari kiri; sesekali garis pindai lewat atau kata biru ber-glitch.
- * Teks asli (h1) tetap ada untuk pembaca layar dan tanpa JS / gerak dikurangi. rAF hanya jalan saat ada gerak.
+ * Teks asli tetap ada untuk pembaca layar dan tanpa JS / gerak dikurangi. rAF hanya jalan saat ada gerak.
  */
 export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null)
@@ -330,7 +330,7 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
         ))}
       </ol>
       <div className="motto-text">
-        <h1 className="pixel-motto-text">
+        <p className="pixel-motto-text">
           {lines.map((line, i) => (
             <span key={i} className="block">
               {line.words.map((word, j) => (
@@ -344,7 +344,7 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
               {i === lines.length - 1 && <span className="motto-cursor" aria-hidden="true" />}
             </span>
           ))}
-        </h1>
+        </p>
         <canvas ref={canvas} aria-hidden="true" className="pixel-motto-canvas" />
       </div>
     </div>

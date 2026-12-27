@@ -31,20 +31,21 @@ export async function Hero() {
   const [settings, period, photos] = await Promise.all([getSiteSettings(), getActivePeriod(), getHeroPhotos()])
   const cabinet = await getCabinet(period)
   const motto = settings.motto || MOTTO
+  // Sub-judul dari admin: baris pertama memperkenalkan, baris berikutnya ajakan kecil di atas tombol.
+  const [intro, ...invite] = (settings.hero?.subheadline || settings.tagline || '').split('\n').map((t) => t.trim()).filter(Boolean)
   return (
     <section className="hero relative overflow-clip border-b border-line bg-surface-alt" data-pause-offscreen>
       <div className="relative">
-        <PhotoRails photos={photos} label={period?.cabinetName || 'HMTI UNTAD'} />
+        <PhotoRails photos={photos} label={settings.orgName || 'HMTI UNTAD'} />
         <Container className="hero-scroll relative pb-10 pt-12 sm:pt-16 lg:flex lg:min-h-[44rem] lg:items-center lg:justify-center lg:py-20">
           <div data-enter className="hero-center flex flex-col items-center text-center">
-            <p className="text-sm font-semibold text-link">
-              {settings.orgName || 'HMTI UNTAD'}
-              {period?.cabinetName && ` · ${period.cabinetName}`}
-              {period && ` · Periode ${period.year}`}
-            </p>
+            <p className="text-sm font-semibold text-link">{settings.orgName || 'HMTI UNTAD'}</p>
             <PixelMotto lines={toLines(motto)} className="mt-5 w-fit text-left" />
-            <p className="mt-7 max-w-xl text-lg text-ink-muted">{settings.hero?.subheadline || settings.tagline || settings.orgFullName}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {/* h1 = nama himpunan (dibaca mesin pencari); jargon di atasnya tetap yang terbesar secara visual. */}
+            <h1 className="mt-7 max-w-2xl text-balance font-display text-xl font-semibold leading-snug sm:text-2xl">{settings.orgFullName || 'Himpunan Mahasiswa Teknik Informatika'}</h1>
+            {intro && <p className="mt-3 max-w-xl text-base sm:text-lg">{intro}</p>}
+            {invite.length > 0 && <p className="mt-8 text-sm text-ink-muted">{invite.join(' ')}</p>}
+            <div className={`${invite.length > 0 ? 'mt-3' : 'mt-6'} flex flex-wrap justify-center gap-3`}>
               <Button href={settings.hero?.ctaHref || '/tentang'}>{settings.hero?.ctaLabel || 'Kenali Kami'}</Button>
               <Button href="/layanan" variant="outline">
                 Ajukan Layanan
@@ -52,7 +53,7 @@ export async function Hero() {
             </div>
           </div>
           <div className="mt-10 lg:hidden">
-            <PhotoStrip photos={photos} label={period?.cabinetName || 'HMTI UNTAD'} />
+            <PhotoStrip photos={photos} label={settings.orgName || 'HMTI UNTAD'} />
           </div>
         </Container>
       </div>

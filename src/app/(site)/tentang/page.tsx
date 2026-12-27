@@ -405,7 +405,8 @@ export default async function AboutPage() {
 
       <Section id="jti" tone={docs.length ? undefined : "alt"} title="Jurusan dan program studi">
         <p className="max-w-2xl text-lg text-ink-muted">
-          HMTI UNTAD bernaung di program studi S1 Teknik Informatika, Jurusan Teknologi Informasi, Fakultas Teknik. Informasi
+          Jurusan Teknologi Informasi, Fakultas Teknik, menaungi program studi S1 Teknik Informatika dan S1 Sistem Informasi. HMTI UNTAD
+          adalah himpunan mahasiswa S1 Teknik Informatika, sedangkan Sistem Informasi punya himpunan sendiri sejak 2026. Informasi
           akademik resmi seperti kurikulum, dosen, dan fasilitas ada di situs jurusan.
         </p>
         <Reveal as="ul" stagger className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

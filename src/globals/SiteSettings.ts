@@ -34,7 +34,7 @@ export const SiteSettings: GlobalConfig = {
           label: 'Hero beranda',
           fields: [
             { name: 'headline', type: 'text', label: 'Judul' },
-            { name: 'subheadline', type: 'textarea', label: 'Sub-judul' },
+            { name: 'subheadline', type: 'textarea', label: 'Sub-judul', admin: { description: 'Baris pertama tampil lebih besar. Baris kedua (tekan Enter) tampil kecil di atas tombol.' } },
             { name: 'image', type: 'upload', relationTo: 'media', label: 'Gambar' },
             { name: 'ctaLabel', type: 'text', label: 'Teks tombol' },
             { name: 'ctaHref', type: 'text', label: 'Link tombol' },
