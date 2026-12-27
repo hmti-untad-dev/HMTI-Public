@@ -1,0 +1,54 @@
+# Deploy otomatis ke Hostinger (hmti-untad.com) setiap ada push ke main, lewat Hostinger CLI resmi.
+# Butuh secret repo HOSTINGER_API_TOKEN (hPanel > akun > API). Kode dikemas dan di-build di server Hostinger,
+# environment variables situs (DATA_DIR, PAYLOAD_SECRET, SMTP_*) tetap diatur di hPanel dan tidak disentuh.
+name: Deploy ke Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Satu deploy dalam satu waktu; push yang lebih baru membatalkan yang masih mengantre.
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Cek token
+        id: token
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+        run: |
+          if [ -z "$HOSTINGER_API_TOKEN" ]; then
+            echo "::warning::Secret HOSTINGER_API_TOKEN belum diisi; deploy dilewati."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - name: Pasang Hostinger CLI
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          curl -fsSL https://github.com/hostinger/api-cli/releases/latest/download/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy dan tunggu build selesai
+        if: steps.token.outputs.ok == 'true'
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+          COMMIT_MSG: ${{ github.event.head_commit.message || 'Deploy manual dari GitHub Actions' }}
+        run: |
+          MSG="$(printf '%s' "$COMMIT_MSG" | head -n1 | cut -c1-200) (${GITHUB_SHA::7})"
+          hostinger up . --domain hmti-untad.com --yes --no-input --format json \
+            --type nodejs --app-type next --output-directory .next --build-script build --node-version 22 \
+            --message "$MSG"
