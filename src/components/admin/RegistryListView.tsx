@@ -2,7 +2,10 @@ import { SetStepNav } from '@payloadcms/ui'
 import type { Payload, TypedUser } from 'payload'
 
 import { holdsRole, REGISTRY_ROLES } from '@/access'
-import { findIssues, inRegistryTab, matchesRegistry, MEMBER_STATUS, type MemberRow, NOT_ALUMNI, PRODI, REGISTRY_TABS } from '@/lib/member-registry'
+import { findIssues, groupOf, inRegistryTab, matchesRegistry, MEMBER_STATUS, type MemberRow, NOT_ALUMNI, pageWindow, PRODI, REGISTRY_TABS, summarizeByYear } from '@/lib/member-registry'
+
+import { AutoFilterForm } from './AutoFilterForm'
+import { RegistryYears } from './RegistryYears'
 
 const BASE = '/admin/collections/member-records'
 const PER_PAGE = 100
@@ -17,7 +20,7 @@ type Props = {
   user?: TypedUser
 }
 
-/** Daftar buku induk: tab alumni/belum alumni, saringan angkatan, prodi, dan status, lalu tabel per 100 orang. */
+/** Daftar buku induk: tab kelompok (sekaligus legenda warna), grafik per angkatan, saringan, lalu tabel per 100 orang. */
 export async function RegistryListView({ Description, payload, searchParams, user }: Props) {
   if (!holdsRole(user, ...REGISTRY_ROLES)) return null
   const { docs } = await payload.find({
@@ -41,28 +44,35 @@ export async function RegistryListView({ Description, payload, searchParams, use
   const statuses = tab === 'belum-alumni' ? MEMBER_STATUS.filter((s) => NOT_ALUMNI.includes(s.value)) : tab === 'semua' || tab === 'perlu-dicek' ? MEMBER_STATUS : []
   const status = statuses.find((s) => s.value === param('status'))?.value
 
-  const base = all.filter((r) => matchesRegistry(r, { query, angkatan, prodi }))
+  // Tanpa angkatan, supaya grafik tetap memperlihatkan angkatan lain sebagai pilihan.
+  const anyYear = all.filter((r) => matchesRegistry(r, { query, prodi }))
+  const base = angkatan ? anyYear.filter((r) => r.angkatan === angkatan) : anyYear
+  const inTab = (r: MemberRow) => inRegistryTab(r, tab, issues) && (!status || r.status === status)
+  const summary = summarizeByYear(anyYear.filter(inTab), years)
   const shown = base
-    .filter((r) => inRegistryTab(r, tab, issues) && (!status || r.status === status))
+    .filter(inTab)
     .sort((a, b) => b.angkatan - a.angkatan || (tab === 'perlu-dicek' ? a.stambuk.localeCompare(b.stambuk) : 0) || a.name.localeCompare(b.name, 'id'))
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE))
   const page = Math.min(pages, Math.max(1, Number.parseInt(param('hal'), 10) || 1))
   const rows = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  const filtered = Boolean(query || angkatan || prodi || status)
+  const yearTotal = new Map(summary.map((y) => [y.angkatan, y.total]))
+  const byYear = [...new Set(rows.map((r) => r.angkatan))].map((year) => ({ year, rows: rows.filter((r) => r.angkatan === year) }))
+  // Angkatan pertama di halaman ini bisa jadi sambungan dari halaman sebelumnya.
+  const continued = page > 1 && shown[(page - 1) * PER_PAGE - 1]?.angkatan === rows[0]?.angkatan
 
-  const link = (next: { tampil?: string; hal?: number; bersih?: boolean }) => {
+  const now = { tampil: tab as string, cari: query, angkatan: angkatan ? String(angkatan) : '', prodi: prodi ?? '', status: status ?? '', hal: '' }
+  /** Alamat dengan sebagian saringan diganti. Halaman selalu kembali ke awal kecuali disebut. */
+  const link = (next: Partial<typeof now>) => {
     const q = new URLSearchParams()
-    const target = next.tampil ?? tab
-    if (target !== 'semua') q.set('tampil', target)
-    if (!next.bersih) {
-      if (query) q.set('cari', query)
-      if (angkatan) q.set('angkatan', String(angkatan))
-      if (prodi) q.set('prodi', prodi)
-      if (status && target === tab) q.set('status', status)
-    }
-    if (next.hal && next.hal > 1) q.set('hal', String(next.hal))
+    for (const [k, v] of Object.entries({ ...now, ...next })) if (v && !(k === 'tampil' && v === 'semua') && !(k === 'hal' && v === '1')) q.set(k, v)
     return q.size ? `${BASE}?${q}` : BASE
   }
+  const active = [
+    query && { label: `Cari: ${query}`, href: link({ cari: '' }) },
+    angkatan && { label: `Angkatan ${angkatan}`, href: link({ angkatan: '' }) },
+    prodi && { label: PRODI_LABEL.get(prodi)!, href: link({ prodi: '' }) },
+    status && { label: `Status: ${STATUS_LABEL.get(status)}`, href: link({ status: '' }) },
+  ].filter((f) => !!f)
 
   return (
     <div className="hm-buku hm-induk">
@@ -82,7 +92,8 @@ export async function RegistryListView({ Description, payload, searchParams, use
       <div className="hm-buku__tools">
         <nav className="hm-buku__tabs" aria-label="Pilih kelompok">
           {REGISTRY_TABS.map((t) => (
-            <a key={t.value} href={link({ tampil: t.value })} aria-current={t.value === tab ? 'page' : undefined}>
+            <a key={t.value} href={link({ tampil: t.value, ...(t.value !== tab && { status: '' }) })} aria-current={t.value === tab ? 'page' : undefined}>
+              {t.value !== 'semua' && t.value !== 'perlu-dicek' && <i className="hm-kotak" data-group={t.value} />}
               {t.label}
               <span className="hm-buku__count">{num.format(base.filter((r) => inRegistryTab(r, t.value, issues)).length)}</span>
             </a>
@@ -90,12 +101,19 @@ export async function RegistryListView({ Description, payload, searchParams, use
         </nav>
       </div>
 
-      <form key={`${tab}-${query}-${angkatan}-${prodi}-${status}`} className="hm-induk__filter" role="search" action={BASE}>
+      {all.length > 0 && <RegistryYears years={summary} current={angkatan} hrefFor={(y) => link({ angkatan: y ? String(y) : '' })} />}
+
+      <AutoFilterForm key={`${tab}-${query}-${angkatan}-${prodi}-${status}`} className="hm-induk__filter" role="search" action={BASE}>
         {tab !== 'semua' && <input type="hidden" name="tampil" value={tab} />}
-        <label className="hm-induk__cari">
-          Cari
-          <input type="search" name="cari" defaultValue={query} maxLength={100} placeholder="Nama atau stambuk" />
-        </label>
+        <div className="hm-induk__cari">
+          <label htmlFor="cari-anggota">Cari orang</label>
+          <div>
+            <input id="cari-anggota" type="search" name="cari" defaultValue={query} maxLength={100} placeholder="Nama atau stambuk" />
+            <button type="submit" className="hm-btn hm-btn--ghost">
+              Cari
+            </button>
+          </div>
+        </div>
         <label>
           Angkatan
           <select name="angkatan" defaultValue={angkatan ?? ''}>
@@ -131,15 +149,40 @@ export async function RegistryListView({ Description, payload, searchParams, use
             </select>
           </label>
         )}
-        <button type="submit" className="hm-btn hm-btn--ghost">
-          Saring
-        </button>
-      </form>
+      </AutoFilterForm>
 
-      <p className="hm-buku__found" role="status">
-        {shown.length ? `${num.format((page - 1) * PER_PAGE + 1)}–${num.format((page - 1) * PER_PAGE + rows.length)} dari ${num.format(shown.length)} data.` : all.length ? 'Tidak ada data yang cocok.' : 'Belum ada data.'}{' '}
-        {filtered && <a href={link({ bersih: true })}>Hapus saringan</a>}
-      </p>
+      <div className="hm-induk__hasil">
+        <p role="status">
+          {shown.length ? (
+            <>
+              <b>{num.format(shown.length)} orang</b>
+              {pages > 1 && ` · menampilkan ${num.format((page - 1) * PER_PAGE + 1)}–${num.format((page - 1) * PER_PAGE + rows.length)}`}
+            </>
+          ) : all.length ? (
+            'Tidak ada data yang cocok. Lepas salah satu saringan, atau periksa ejaan nama dan stambuknya.'
+          ) : (
+            'Belum ada data. Mulai dengan tombol Tambah anggota.'
+          )}
+        </p>
+        {active.length > 0 && (
+          <ul aria-label="Saringan aktif">
+            {active.map((f) => (
+              <li key={f.label}>
+                <a href={f.href} aria-label={`Lepas saringan ${f.label}`}>
+                  {f.label} <span aria-hidden="true">×</span>
+                </a>
+              </li>
+            ))}
+            {active.length > 1 && (
+              <li>
+                <a className="is-plain" href={link({ cari: '', angkatan: '', prodi: '', status: '' })}>
+                  Hapus semua
+                </a>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
 
       {rows.length > 0 && (
         <table className="hm-induk__table">
@@ -147,44 +190,64 @@ export async function RegistryListView({ Description, payload, searchParams, use
             <tr>
               <th scope="col">Nama</th>
               <th scope="col">Stambuk</th>
-              <th scope="col">Angkatan</th>
               <th scope="col">Program studi</th>
               <th scope="col">Algomatik</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
-          <tbody>
-            {rows.map((r) => {
-              const detail = tab === 'perlu-dicek' ? issues.get(r.id) : r.note
-              return (
-                <tr key={r.id}>
-                  <th scope="row">
-                    <a href={`${BASE}/${r.id}`}>{r.name}</a>
-                    {detail && <small>{detail}</small>}
-                  </th>
-                  <td>{r.stambuk}</td>
-                  <td>{r.angkatan}</td>
-                  <td>{PRODI_LABEL.get(r.prodi)}</td>
-                  <td>{r.algomatik}</td>
-                  <td>
-                    <span className="hm-induk__status" data-status={r.status}>
+          {byYear.map((g, i) => (
+            <tbody key={g.year}>
+              <tr className="hm-induk__tahun">
+                <th scope="rowgroup" colSpan={5}>
+                  <b>{g.year}</b> {num.format(yearTotal.get(g.year) ?? g.rows.length)} orang{i === 0 && continued && ', lanjutan'}
+                </th>
+              </tr>
+              {g.rows.map((r) => {
+                const detail = tab === 'perlu-dicek' ? issues.get(r.id) : r.note
+                return (
+                  <tr key={r.id}>
+                    <th scope="row">
+                      <a href={`${BASE}/${r.id}`}>{r.name}</a>
+                      {detail && <small>{detail}</small>}
+                    </th>
+                    <td className="hm-induk__stambuk">{r.stambuk}</td>
+                    <td>{PRODI_LABEL.get(r.prodi)}</td>
+                    <td>{r.algomatik || <span className="hm-induk__kosong">Belum ikut</span>}</td>
+                    <td className="hm-induk__status">
+                      <i className="hm-kotak" data-group={groupOf(r.status)} />
                       {STATUS_LABEL.get(r.status)}
-                    </span>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          ))}
         </table>
       )}
 
       {pages > 1 && (
-        <nav className="hm-buku__years" aria-label="Halaman">
-          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-            <a key={n} href={link({ hal: n })} aria-current={n === page ? 'page' : undefined} aria-label={`Halaman ${n}`}>
-              {n}
+        <nav className="hm-induk__hal" aria-label="Halaman">
+          {page > 1 && (
+            <a href={link({ hal: String(page - 1) })} rel="prev">
+              ← Sebelumnya
             </a>
-          ))}
+          )}
+          {pageWindow(page, pages).map((n, i) =>
+            n ? (
+              <a key={n} className="is-n" href={link({ hal: String(n) })} aria-current={n === page ? 'page' : undefined} aria-label={`Halaman ${n}`}>
+                {n}
+              </a>
+            ) : (
+              <span key={`jeda-${i}`} aria-hidden="true">
+                …
+              </span>
+            ),
+          )}
+          {page < pages && (
+            <a href={link({ hal: String(page + 1) })} rel="next">
+              Berikutnya →
+            </a>
+          )}
         </nav>
       )}
     </div>

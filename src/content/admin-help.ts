@@ -54,7 +54,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
   'member-records': {
     summary: 'Buku induk semua anggota dan alumni per angkatan. Hanya untuk pengurus, tidak tampil di situs.',
     steps: [
-      'Pilih tab Belum alumni atau Alumni, lalu saring menurut angkatan, program studi, atau status. Cari orang lewat nama atau stambuk.',
+      'Pilih tab Belum alumni atau Alumni. Klik batang di grafik untuk melihat satu angkatan, atau saring menurut program studi dan status. Cari orang lewat nama atau stambuk.',
       'Setelah seseorang lulus, buka datanya, ubah Status ke Purna (alumni), lalu simpan. Ia langsung pindah ke tab Alumni.',
       'Bila seseorang pindah atau berhenti, ubah Status ke Keluar dan tulis alasannya di Keterangan. Datanya tidak perlu dihapus.',
     ],

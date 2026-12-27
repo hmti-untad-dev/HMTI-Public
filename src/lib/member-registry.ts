@@ -68,3 +68,37 @@ export function matchesRegistry(r: MemberRow, f: RegistryFilter): boolean {
   const text = [r.name, r.algomatik, r.note].filter(Boolean).join(' ').toLowerCase()
   return q.split(/\s+/).every((w) => text.includes(w))
 }
+
+/** Tiga kelompok untuk warna grafik dan penanda status. Urutannya tetap, supaya warna tiap kelompok tidak berganti. */
+export const REGISTRY_GROUPS = [
+  { value: 'belum-alumni', label: 'Belum alumni' },
+  { value: 'alumni', label: 'Alumni' },
+  { value: 'keluar', label: 'Keluar' },
+] as const
+export type RegistryGroup = (typeof REGISTRY_GROUPS)[number]['value']
+
+export const groupOf = (s: MemberStatus): RegistryGroup => (s === 'purna' ? 'alumni' : s === 'keluar' ? 'keluar' : 'belum-alumni')
+
+export type YearSummary = { angkatan: number; total: number } & Record<RegistryGroup, number>
+
+/** Jumlah per angkatan dan kelompok, dari angkatan terlama. `years` menjaga angkatan yang isinya nol tetap muncul. */
+export function summarizeByYear(rows: Pick<MemberRow, 'angkatan' | 'status'>[], years: number[]): YearSummary[] {
+  const sums = new Map<number, YearSummary>([...years].sort((a, b) => a - b).map((y) => [y, { angkatan: y, total: 0, 'belum-alumni': 0, alumni: 0, keluar: 0 }]))
+  for (const r of rows) {
+    const s = sums.get(r.angkatan)
+    if (!s) continue
+    s.total++
+    s[groupOf(r.status)]++
+  }
+  return [...sums.values()]
+}
+
+/** Nomor halaman yang ditampilkan: pertama, terakhir, dan sekitar halaman ini. null = lompatan ("…"). */
+export function pageWindow(page: number, pages: number): (number | null)[] {
+  const shown = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1)
+  return shown.flatMap((n, i) => {
+    const gap = i ? n - shown[i - 1] : 1
+    // Lompatan yang hanya melewati satu halaman lebih jelas ditulis nomornya.
+    return gap === 1 ? [n] : gap === 2 ? [n - 1, n] : [null, n]
+  })
+}
