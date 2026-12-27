@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { withPayload } from '@payloadcms/next/withPayload'
 
 /** @type {import('next').NextConfig} */
@@ -8,6 +10,8 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: '6mb' }, globalNotFound: true },
   // Gambar pratinjau tautan membaca aset ini saat server berjalan; tanpa ini tidak ikut ke build standalone (hosting).
   outputFileTracingIncludes: { '/*': ['./src/assets/**/*'] },
+  // Suntingan admin langsung tampil walau hosting menjalankan beberapa proses atau menyalakan ulang aplikasi.
+  cacheHandler: fileURLToPath(new URL('./cache-handler.cjs', import.meta.url)),
   async headers() {
     return [
       {
