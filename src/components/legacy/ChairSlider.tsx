@@ -3,10 +3,11 @@
 import { useEffect, useRef } from 'react'
 
 import type { Focus } from '@/lib/focus'
+import type { PhotoSource } from '@/lib/photo-sources'
 import { PixelPortrait } from '../ui/PixelPortrait'
 import { PixelTile } from '../ui/PixelTile'
 
-export type ChairCard = { id: number; name: string; year: number; cabinetName: string | null; photoUrl: string | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
+export type ChairCard = { id: number; name: string; year: number; cabinetName: string | null; photoUrl: string | null; sources?: PhotoSource[]; size?: { w: number; h: number } | null; focus?: Focus | null; poster: boolean; current: boolean; empty: boolean }
 
 /**
  * Slider para Ketua Umum dari periode ke periode. Gulir-geser native (scroll-snap) supaya mulus di HP dan ringan,
@@ -47,7 +48,7 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
                 <PixelTile title={`Ketua Umum ${c.year}`} tag="data menyusul" className="aspect-[4/5]" />
               ) : (
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-scrim">
-                  <PixelPortrait src={c.photoUrl} name={c.name} focus={c.focus} />
+                  <PixelPortrait src={c.photoUrl} sources={c.sources} size={c.size} name={c.name} focus={c.focus} />
                   {c.current && (
                     <span className="absolute bottom-2 right-2 bg-link px-2 py-0.5 text-xs font-semibold text-surface">Saat ini</span>
                   )}

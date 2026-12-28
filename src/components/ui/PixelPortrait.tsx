@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { type Focus, focusCrop } from '@/lib/focus'
+import { type PhotoSource, pickSource } from '@/lib/photo-sources'
 
 type Props = {
   /** URL foto. Kosong: potret dibuat dari inisial nama (siluet ASCII) sampai foto asli diunggah. */
   src: string | null
+  /** Pilihan ukuran foto (lib/photo-sources) dan dimensi aslinya: yang diunduh hanya yang cukup tajam untuk bingkainya. */
+  sources?: PhotoSource[]
+  size?: { w: number; h: number } | null
   name: string
   /** Label kecil di pojok foto, mis. "Ketua 2026". Kosongkan untuk foto polos. */
   tag?: string
@@ -120,7 +124,7 @@ async function buildSource(src: string | null, name: string, w: number, h: numbe
  * saat kursor/fokus berada di atasnya, pemindai menyapu dan mengubahnya menjadi ASCII. Semua digambar di canvas
  * (aria-hidden); nama tetap tersedia lewat atribut `aria-label` pada pembungkus. Gerak dikurangi: langsung tajam.
  */
-export function PixelPortrait({ src, name, tag, replayKey, focus, pinned = false, className = '' }: Props) {
+export function PixelPortrait({ src, sources, size, name, tag, replayKey, focus, pinned = false, className = '' }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const source = useRef<Source | null>(null)
@@ -209,7 +213,8 @@ export function PixelPortrait({ src, name, tag, replayKey, focus, pinned = false
       const h = Math.max(32, Math.round(el.clientHeight * scale))
       c.width = w
       c.height = h
-      const s = await buildSource(src, name, w, h, scale, focus)
+      const fit = size && sources?.length ? pickSource(sources, focusCrop(size.w, size.h, w, h, focus).dw) : null
+      const s = await buildSource(fit?.src ?? src, name, w, h, scale, focus)
       if (cancelled) return
       source.current = s
       const st = state.current

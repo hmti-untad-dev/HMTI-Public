@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react'
 import { type Focus, focusCrop } from '@/lib/focus'
 import { pad } from '@/lib/format'
 import { groupLayout } from '@/lib/group-photo'
+import type { PhotoSource } from '@/lib/photo-sources'
 import { PixelPortrait } from '../ui/PixelPortrait'
 import { GroupSpotlight } from './GroupSpotlight'
 
@@ -16,6 +17,7 @@ export type ShowcaseMember = {
   /** Sidik foto (lib/group-photo): pengurus dengan sidik sama berbagi satu foto bersama. */
   photoKey: string | null
   photoSize: { w: number; h: number } | null
+  photoSources: PhotoSource[]
   focus: Focus | null
   instagram: string | null
   /** Foto sudah berupa poster bernama: teks bawaan tidak ditumpuk di atasnya. */
@@ -46,9 +48,15 @@ function Thumb({ m }: { m: ShowcaseMember }) {
     )
   }
   const crop = m.photoSize ? focusCrop(m.photoSize.w, m.photoSize.h, 100, 100, m.poster ? null : m.focus) : null
+  // Lebar gambar mengikuti perbesaran fokus: foto bersama yang diperbesar butuh berkas lebih lebar.
+  const scale = (crop?.dw ?? 100) / 100
+  // Kotak kecil: 800 px sudah cukup, berkas asli hanya untuk poster besar.
+  const tile = m.photoSources.filter((s) => s.w <= 800)
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      srcSet={tile.length ? tile.map((s) => `${s.src} ${s.w}w`).join(', ') : undefined}
+      sizes={`(min-width: 1024px) ${Math.round(190 * scale)}px, (min-width: 640px) ${Math.round(24 * scale)}vw, ${Math.round(46 * scale)}vw`}
       src={m.photoUrl}
       alt=""
       loading="lazy"
@@ -144,6 +152,8 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
             <figure className="relative mt-8 aspect-[4/5] overflow-hidden border border-line bg-scrim">
               <PixelPortrait
                 src={current.photoUrl}
+                sources={current.photoSources}
+                size={current.photoSize}
                 name={current.name}
                 // Foto bersama: berpindah orang hanya memindah sorotan, foto tidak dimuat ulang.
                 replayKey={shared ? (current.photoKey ?? current.id) : current.id}

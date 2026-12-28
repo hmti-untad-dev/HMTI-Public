@@ -1,5 +1,6 @@
 import type { CabinetMember } from '@/lib/data'
 import { roleLabel } from '@/lib/format'
+import { photoSize, photoSources } from '@/lib/photo-sources'
 import { PixelPortrait } from '../ui/PixelPortrait'
 
 type Props = {
@@ -19,6 +20,8 @@ export function PersonCard({ member, index, total, className = '', compact = fal
       <div className={`relative w-full ${member.poster ? 'aspect-[4/5]' : 'aspect-[3/4]'} overflow-hidden border border-line bg-scrim`}>
         <PixelPortrait
           src={member.photo?.sizes?.card?.url ?? member.photo?.url ?? null}
+          sources={photoSources(member.photo)}
+          size={photoSize(member.photo)}
           name={member.person.name}
           focus={member.focus}
         />
