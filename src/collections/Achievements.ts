@@ -28,7 +28,7 @@ export const Achievements: CollectionConfig = {
     },
     { name: 'team', type: 'text', label: 'Tim / peraih', admin: { description: 'Catatan pengurus. Tidak ditampilkan di situs.' } },
     { name: 'year', type: 'number', label: 'Tahun', required: true },
-    { name: 'proof', type: 'upload', relationTo: 'media', label: 'Bukti / foto', admin: { description: 'Tampil di Galeri > Prestasi. Jangan unggah sertifikat yang memuat NIM atau nomor pribadi.' } },
+    { name: 'proof', type: 'upload', relationTo: 'media', label: 'Bukti / foto', admin: { description: 'Tampil di Galeri > Prestasi. Foto tampil utuh. Jangan unggah yang memuat nomor HP.' } },
     { name: 'featured', type: 'checkbox', label: 'Tampil di beranda', defaultValue: false },
   ],
 }

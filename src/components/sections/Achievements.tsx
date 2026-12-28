@@ -7,6 +7,8 @@ import { Img } from '../ui/Img'
 export async function Achievements() {
   const items = await getAchievements({ featured: true })
   const [lead, ...rest] = items
+  const photo = mediaOf(lead?.proof)
+  const landscape = photo?.width && photo.height && photo.width >= photo.height
   return (
     <div>
       <h2 className="mb-6 font-display text-2xl font-bold sm:text-3xl">Prestasi</h2>
@@ -15,7 +17,7 @@ export async function Achievements() {
       ) : (
         <div className="space-y-4">
           <article className="overflow-hidden rounded-card border border-line">
-            <Img media={mediaOf(lead.proof)} label={lead.title} className="aspect-video w-full" />
+            <Img media={photo} label={lead.title} className={landscape ? 'h-auto w-full' : 'aspect-video w-full'} />
             <div className="p-4">
               <p className="text-sm font-semibold text-link">
                 {[achievementMeta(lead), lead.year].filter(Boolean).join(' · ')}

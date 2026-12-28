@@ -37,7 +37,7 @@ export default async function AchievementsPage() {
             const photos = ofYear.flatMap((a) => {
               const media = mediaOf(a.proof)
               const photo = media?.mimeType?.startsWith('image/') ? toGalleryPhoto(a.id, media, { alt: a.title, title: a.title, caption: achievementMeta(a) }) : null
-              return photo ? [{ ...photo, thumb: media?.sizes?.thumbnail?.url }] : []
+              return photo ? [photo] : []
             })
             const rest = ofYear.filter((a) => !photos.some((p) => p.id === a.id))
             return (
@@ -45,7 +45,7 @@ export default async function AchievementsPage() {
                 <h2 id={`prestasi-${year}`} className="font-display text-2xl font-bold">
                   {year}
                 </h2>
-                {photos.length > 0 && <PhotoGrid photos={photos} />}
+                {photos.length > 0 && <PhotoGrid photos={photos} whole />}
                 {rest.length > 0 && (
                   <ul className="divide-y divide-line border-y border-line">
                     {rest.map((a) => (
