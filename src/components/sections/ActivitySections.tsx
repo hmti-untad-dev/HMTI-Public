@@ -123,6 +123,37 @@ type Props = {
   withBoard?: boolean
 }
 
+/** Versi beranda: grafik tahun periode aktif dan satu baris angka. Pilihan tahun dan progres lengkap ada di /kegiatan. */
+export async function ActivityPreview({ period }: { period: Period | null }) {
+  const year = period?.year ?? new Date().getFullYear()
+  const [map, landmarks, groups] = await Promise.all([getActivity(year), getLandmarks(year), period ? getProkerProgress(period.id) : Promise.resolve([])])
+  const stats = summarize(map, year)
+  const items = groups.flatMap((g) => g.items)
+  const done = items.filter((i) => i.status === 'selesai').length
+  return (
+    <Section id="denyut" eyebrow={`Tahun ${year}`} title="Denyut Himpunan" action={{ href: '/kegiatan#denyut', label: 'Rincian kegiatan' }}>
+      <p className="mb-6 max-w-2xl text-ink-muted">
+        <strong className="font-semibold text-ink">{stats.total} aktivitas</strong> di {stats.activeDays} hari berbeda
+        {items.length > 0 && (
+          <>
+            , dan{' '}
+            <strong className="font-semibold text-ink">
+              {done} dari {items.length} program kerja
+            </strong>{' '}
+            sudah selesai
+          </>
+        )}
+        . Makin pekat kotaknya, makin banyak sesi yang terisi hari itu.
+      </p>
+      <Reveal>
+        <div className="rounded-card border border-line bg-surface-raised p-4 sm:p-6">
+          <ActivityHeatmap year={year} weeks={buildWeeks(year)} map={map} landmarks={landmarks} />
+        </div>
+      </Reveal>
+    </Section>
+  )
+}
+
 /** Heatmap aktivitas satu tahun (kegiatan + berita + hari penting) disusul progres program kerja yang terlipat. */
 export async function ActivitySection({ period, year: picked, hrefFor, tone, withBoard = false }: Props) {
   const years = await getActivityYears()

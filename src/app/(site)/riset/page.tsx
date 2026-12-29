@@ -81,6 +81,9 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
         )}{' '}
         <Link href="/riset/karya" className="text-link hover:underline">
           Lihat karya RINOYA →
+        </Link>{' '}
+        <Link href="/galeri/prestasi" className="text-link hover:underline">
+          Lihat prestasi →
         </Link>
       </PageHeader>
 

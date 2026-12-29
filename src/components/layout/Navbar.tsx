@@ -24,7 +24,7 @@ function buildGroups({ departments, archivedYears, hasReports, hasCensus }: Omit
     const items = g.items ?? []
     if (g.label === 'Tentang' && hasReports)
       return { ...g, items: [...items.filter((i) => !i.external), { href: '/tentang/keuangan', label: 'Laporan keuangan' }, ...items.filter((i) => i.external)] }
-    if (g.label === 'Riset' && hasCensus) return { ...g, items: [...items, { href: '/riset#minat-mahasiswa', label: 'Minat mahasiswa' }] }
+    if (g.label === 'Inovasi' && hasCensus) return { ...g, items: [...items, { href: '/riset#minat-mahasiswa', label: 'Minat mahasiswa' }] }
     if (g.label !== 'Kepengurusan') return g
     return {
       ...g,

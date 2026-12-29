@@ -41,11 +41,12 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Riset',
+    label: 'Inovasi',
     href: '/riset',
     items: [
       { href: '/riset', label: 'Arsip riset' },
       { href: '/riset/karya', label: 'Karya' },
+      { href: '/galeri/prestasi', label: 'Prestasi' },
     ],
   },
   {
@@ -54,18 +55,29 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/galeri', label: 'Album foto' },
       { href: '/galeri/dokumentasi', label: 'Dokumentasi kegiatan' },
-      { href: '/galeri/prestasi', label: 'Prestasi' },
       { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
     ],
   },
   { label: 'Kontak', href: '/kontak' },
 ]
 
-/** Grup aktif: halaman saat ini berada di bawah href grup atau salah satu itemnya (mis. /berita di bawah Kegiatan). */
-export const isNavActive = (g: NavGroup, pathname: string) =>
-  [g.href, ...(g.items ?? []).filter((it) => !it.external).map((it) => it.href.split(/[?#]/)[0])].some(
-    (h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`)),
+/** Panjang alamat menu yang paling cocok dengan halaman ini; 0 bila tidak ada yang cocok. */
+const matchLength = (g: NavGroup, pathname: string) =>
+  Math.max(
+    0,
+    ...[g.href, ...(g.items ?? []).filter((it) => !it.external).map((it) => it.href.split(/[?#]/)[0])]
+      .filter((h) => h !== '/' && (pathname === h || pathname.startsWith(`${h}/`)))
+      .map((h) => h.length),
   )
+
+/**
+ * Grup aktif: halaman saat ini berada di bawah href grup atau salah satu itemnya (mis. /berita di bawah Kegiatan).
+ * Yang paling spesifik menang: /galeri/prestasi milik Inovasi, bukan Galeri.
+ */
+export const isNavActive = (g: NavGroup, pathname: string) => {
+  const own = matchLength(g, pathname)
+  return own > 0 && NAV_GROUPS.every((o) => o.href === g.href || matchLength(o, pathname) <= own)
+}
 
 /** Daftar datar untuk footer; Layanan disisipkan sebelum Kontak. */
 export const NAV_ITEMS = [

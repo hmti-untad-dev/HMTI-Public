@@ -4,7 +4,8 @@ import { getAchievements, mediaOf } from '@/lib/data'
 import { Empty } from '../ui/Empty'
 import { Img } from '../ui/Img'
 
-export async function Achievements() {
+/** `compact`: poster kecil (tetap utuh) di samping teks. */
+export async function Achievements({ compact = false }: { compact?: boolean } = {}) {
   const items = await getAchievements({ featured: true })
   const [lead, ...rest] = items
   const photo = mediaOf(lead?.proof)
@@ -16,8 +17,8 @@ export async function Achievements() {
         <Empty>Belum ada prestasi unggulan.</Empty>
       ) : (
         <div className="space-y-4">
-          <article className="overflow-hidden rounded-card border border-line">
-            <Img media={photo} label={lead.title} className={landscape ? 'h-auto w-full' : 'aspect-video w-full'} />
+          <article className={`overflow-hidden rounded-card border border-line ${compact ? 'grid grid-cols-[2fr_3fr] items-center' : ''}`}>
+            <Img media={photo} label={lead.title} className={compact || landscape ? 'h-auto w-full' : 'aspect-video w-full'} />
             <div className="p-4">
               <p className="text-sm font-semibold text-link">
                 {[achievementMeta(lead), lead.year].filter(Boolean).join(' · ')}

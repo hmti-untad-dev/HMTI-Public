@@ -6,6 +6,7 @@ import { type LetterField, letterAction } from '@/app/actions/letter'
 import Link from '@/components/ui/AppLink'
 import { InventoryIcon } from '@/components/ui/InventoryIcon'
 import { type ActiveLoan, availableQty, dayOfInput, type PublicItem, quantityLabel } from '@/lib/inventory'
+import { PrivacyNote } from './PrivacyNote'
 
 const input =
   'mt-1.5 block w-full border border-line bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-muted/70 transition-colors focus:border-brand focus:outline-none aria-[invalid=true]:border-danger'
@@ -210,6 +211,7 @@ export function LetterRequestForm({ service, serviceName, hint, loan }: Props) {
           {error.error}
         </p>
       )}
+      <PrivacyNote className="sm:col-span-2" />
       <div className="sm:col-span-2">
         <button
           type="submit"

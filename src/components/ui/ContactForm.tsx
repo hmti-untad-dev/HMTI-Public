@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from 'react'
 
 import { contactAction } from '@/app/actions/contact'
+import { PrivacyNote } from './PrivacyNote'
 
 type Props = {
   source: 'kontak' | 'layanan'
@@ -132,6 +133,7 @@ export function ContactForm({ source, topics, topic, hint, submitLabel = 'Kirim 
         </label>
       </div>
 
+      <PrivacyNote className="sm:col-span-2" />
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
         <button
           type="submit"

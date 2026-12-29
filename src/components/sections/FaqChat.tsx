@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { sendChatMessage } from '@/app/actions/chat'
+import { PrivacyNote } from '../ui/PrivacyNote'
 
 type Item = { id: number | string; question: string; answer: string }
 type Group = { value: string; label: string; items: Item[] }
@@ -190,6 +191,7 @@ function ChatBox() {
             {error}
           </p>
         )}
+        <PrivacyNote className="mt-3" />
       </div>
     </section>
   )

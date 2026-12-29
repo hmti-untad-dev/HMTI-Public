@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
+import { ContactForm } from '@/components/ui/ContactForm'
 import { Container } from '@/components/ui/Container'
-import { FormStub } from '@/components/ui/FormStub'
 import { PageHeader } from '@/components/ui/PageHeader'
 
 export const metadata: Metadata = {
@@ -17,13 +17,9 @@ export default function AspirationPage() {
         Sampaikan saran, kritik, atau ide untuk himpunan.
       </PageHeader>
       <Container className="py-12">
-        <FormStub
-          submitLabel="Kirim aspirasi"
-          fields={[
-            { name: 'name', label: 'Nama (opsional)' },
-            { name: 'message', label: 'Pesan', type: 'textarea', required: true },
-          ]}
-        />
+        <div className="max-w-3xl">
+          <ContactForm source="kontak" topic="Aspirasi" hint="Ceritakan saran, kritik, atau idemu sejelas mungkin." submitLabel="Kirim aspirasi" />
+        </div>
       </Container>
     </>
   )

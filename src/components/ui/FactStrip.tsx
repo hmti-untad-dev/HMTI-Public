@@ -17,7 +17,7 @@ export function aboutFacts(period: { year?: number | null; cabinetName?: string 
   return [
     { label: 'Berdiri', value: '30 Mei 2014', note: 'SK Rektor Universitas Tadulako' },
     { label: 'Usia', value: `${usia} tahun`, note: `Dies Natalis ke-${usia} pada ${tahun}` },
-    { label: 'Anggota aktif', value: nf.format(TOTAL_AKTIF), note: `Buku induk, per ${KEANGGOTAAN_PER}` },
+    { label: 'Anggota aktif', value: nf.format(TOTAL_AKTIF), note: `Biasa, Muda, dan Demisioner yang belum lulus, per ${KEANGGOTAAN_PER}` },
     {
       label: 'Kepengurusan',
       value: period?.cabinetName || `Periode ${tahun}`,

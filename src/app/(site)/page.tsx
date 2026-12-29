@@ -1,4 +1,4 @@
-import { ActivitySection } from '@/components/sections/ActivitySections'
+import { ActivityPreview } from '@/components/sections/ActivitySections'
 import { AboutPreview } from '@/components/sections/AboutPreview'
 import { FaqSection } from '@/components/sections/FaqSection'
 import { GalleryPreview } from '@/components/sections/GalleryPreview'
@@ -21,11 +21,11 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 /**
  * Beranda bercerita: siapa kami → apa yang kami kerjakan → bagaimana terlibat. Tiap bagian versi ringkas dengan
- * tautan "Lihat semua"; versi lengkapnya ada di halaman tujuan (Jejak di /tentang, Prestasi di /kegiatan, FAQ di
- * /layanan). Latar selang-seling hanya pada tiga bab (Kegiatan, Jejak, Layanan & bantuan) agar ritmenya tidak monoton.
+ * tautan "Lihat semua"; versi lengkapnya ada di halaman tujuan (Denyut dan Prestasi di /kegiatan, FAQ di /layanan).
+ * Latar berbeda hanya pada Kegiatan, Layanan, Jejak, dan FAQ agar ritmenya tidak monoton.
  */
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ tahun?: string; periode?: string }> }) {
-  const [period, { tahun, periode }, jsonLd] = await Promise.all([getActivePeriod(), searchParams, buildHomeJsonLd()])
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
+  const [period, { periode }, jsonLd] = await Promise.all([getActivePeriod(), searchParams, buildHomeJsonLd()])
   return (
     <>
       {/* Data terstruktur untuk mesin pencari dan agen AI; "<" di-escape agar isi admin tidak bisa menutup tag script. */}
@@ -33,17 +33,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <Hero />
       <AboutPreview />
       <TeamPreview periode={periode} />
-      {/* Bab "Kegiatan": program unggulan lalu denyut kegiatan, satu latar. */}
       <ProgramsPreview />
+      {/* Karya lalu Layanan: bukti dulu, baru ajakan memesan. */}
       <WorksPreview />
-      <ActivitySection period={period} year={Number(tahun) || undefined} hrefFor={(y) => `/?tahun=${y}${periode ? `&periode=${periode}` : ''}#denyut`} tone="alt" />
+      <ServicesPreview />
+      <ActivityPreview period={period} />
       <ProofSection tone="default" compact />
       <NewsPreview />
       <LegacySection tone="alt" />
       <GalleryPreview />
       <PartnersSection />
-      {/* Bab penutup "Layanan & bantuan": layanan lalu 3 pertanyaan teratas, mengarah ke tombol Ajukan layanan. */}
-      <ServicesPreview />
       <FaqSection limit={3} />
     </>
   )

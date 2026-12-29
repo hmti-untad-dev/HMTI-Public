@@ -7,7 +7,7 @@ const TABS = [
   { href: '/galeri/mitra', label: 'Mitra dan sponsor' },
 ]
 
-/** Tab antarhalaman galeri (sama dengan isi menu "Galeri" di navbar). */
+/** Tab antarhalaman galeri. Prestasi ada di sini juga, walau di navbar masuk menu "Inovasi". */
 export function GalleryTabs({ current }: { current: string }) {
   return (
     <nav aria-label="Bagian galeri" className="flex flex-wrap border-b border-line">

@@ -227,7 +227,7 @@ export function ActivityHeatmap({ year, weeks, map, landmarks }: Props) {
               )}
             </>
           ) : (
-            <p className="text-ink-muted">Arahkan kursor ke sebuah hari, atau gunakan tombol panah, untuk melihat rincian.</p>
+            <p className="text-ink-muted">Ketuk atau arahkan kursor ke sebuah hari untuk melihat rincian. Tombol panah juga bisa dipakai.</p>
           )}
         </div>
 

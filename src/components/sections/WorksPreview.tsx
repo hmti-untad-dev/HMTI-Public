@@ -9,10 +9,10 @@ export async function WorksPreview() {
   if (works.length === 0) return null
   return (
     <Section title="Karya" action={{ href: '/riset/karya', label: 'Lihat semua' }}>
-      <Reveal as="ul" stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Reveal as="ul" stagger className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {works.map((w) => (
           <li key={w.id}>
-            <WorkCard item={w} />
+            <WorkCard item={w} compact />
           </li>
         ))}
       </Reveal>
