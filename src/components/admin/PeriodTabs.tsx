@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import type { Payload } from 'payload'
+import { periodYears } from '@/lib/period-years'
 
 type Props = {
   payload: Payload
@@ -52,7 +53,7 @@ export async function PeriodTabs({ payload, searchParams = {}, collectionConfig 
         const on = chosen === String(period.year)
         return (
           <a key={period.id} href={href} className={`hm-tab${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined}>
-            {period.year}
+            {periodYears(period.year)}
             {period.cabinetName ? <span className="hm-tab__sub"> · {period.cabinetName.replace(/^Kabinet\s+/i, '')}</span> : null}
             {period.status === 'active' ? <span className="hm-tab__badge">aktif</span> : null}
           </a>

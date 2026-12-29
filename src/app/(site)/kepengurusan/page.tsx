@@ -14,6 +14,7 @@ import { YearSelector } from '@/components/ui/YearSelector'
 import { type CabinetMember, getCabinet, getSiteSettings, resolvePeriod } from '@/lib/data'
 import { roleLabel } from '@/lib/format'
 import { photoKey } from '@/lib/group-photo'
+import { periodYears } from '@/lib/period-years'
 import { photoSize, photoSources } from '@/lib/photo-sources'
 
 export const metadata: Metadata = {
@@ -60,7 +61,7 @@ export default async function CabinetPage({ searchParams }: { searchParams: Prom
   const departemen = cabinet.departments.filter((d) => (cabinet.byDepartment.get(d.id) ?? []).length > 0).length
   const facts: Fact[] | undefined = period
     ? [
-        { label: 'Kabinet', value: period.cabinetName || `Periode ${period.year}`, note: `Periode ${period.year}` },
+        { label: 'Kabinet', value: period.cabinetName || periodYears(period.year), note: `Periode ${periodYears(period.year)}` },
         { label: 'Pengurus', value: `${cabinet.total} orang`, note: 'Termasuk BPO dan pembina' },
         { label: 'Departemen', value: String(departemen), note: 'Di bawah Dewan Eksekutif' },
         { label: 'Status', value: active ? 'Menjabat' : 'Arsip', note: active ? 'Kepengurusan saat ini' : 'Kepengurusan sebelumnya' },

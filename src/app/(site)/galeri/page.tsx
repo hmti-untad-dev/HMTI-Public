@@ -37,7 +37,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
       <PageHeader title="Galeri" />
       <Container className="space-y-12 py-12">
         <GalleryTabs current="/galeri" />
-        <YearSelector years={years} current={year} hrefFor={(y) => `/galeri?tahun=${y}`} label="Tahun" />
+        <YearSelector years={years} current={year} hrefFor={(y) => `/galeri?tahun=${y}`} textFor={String} label="Tahun" />
 
         {polaroids.length > 0 && (
           <section aria-labelledby="best-of">

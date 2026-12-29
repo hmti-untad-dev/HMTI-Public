@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { chairSlots } from './chairs'
+import { periodYears } from './period-years'
 
 test('setiap tahun dapat kartu, yang belum ada datanya null', () => {
   const s = chairSlots([{ year: 2016, name: 'A' }, { year: 2018, name: 'B' }], 2014, 2018)
@@ -14,4 +15,10 @@ test('dua ketua di tahun yang sama tetap tampil keduanya', () => {
 
 test('data di luar rentang tidak hilang', () => {
   assert.deepEqual(chairSlots([{ year: 2013 }, { year: 2016 }], 2014, 2015).map((x) => x.year), [2013, 2014, 2015, 2016])
+})
+
+test('periode pertama 2014–2015 satu kartu, tanpa kartu kosong 2015', () => {
+  assert.deepEqual(chairSlots([{ year: 2014 }, { year: 2016 }], 2014, 2017).map((x) => x.year), [2014, 2016, 2017])
+  assert.equal(periodYears(2014), '2014–2015')
+  assert.equal(periodYears(2016), '2016')
 })

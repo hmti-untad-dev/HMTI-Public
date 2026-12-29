@@ -42,6 +42,7 @@ export const POSITION_LABEL: Record<string, string> = {
   ketua1: 'Ketua I',
   ketua2: 'Ketua II',
   sekum: 'Sekretaris Umum',
+  wasekum: 'Wakil Sekretaris Umum',
   bendum: 'Bendahara Umum',
   koordinator: 'Koordinator Departemen',
   anggota: 'Anggota',

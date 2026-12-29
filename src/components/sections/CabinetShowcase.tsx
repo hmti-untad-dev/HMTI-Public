@@ -8,6 +8,7 @@ import { groupLayout } from '@/lib/group-photo'
 import type { PhotoSource } from '@/lib/photo-sources'
 import { PixelPortrait } from '../ui/PixelPortrait'
 import { GroupSpotlight } from './GroupSpotlight'
+import { periodYears } from '@/lib/period-years'
 
 export type ShowcaseMember = {
   id: number
@@ -127,13 +128,13 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
   if (!group || !current) return null
 
   return (
-    <section className="bg-surface text-ink" aria-label={`Pengurus ${orgName} ${year}`}>
+    <section className="bg-surface text-ink" aria-label={`Pengurus ${orgName} ${periodYears(year)}`}>
       <div className="mx-auto w-full max-w-site px-4 py-10 sm:px-6">
         <div ref={top} className="scroll-mt-20" />
         <div className="flex items-center justify-between border-b border-line pb-4 text-sm font-semibold">
           <p>
             <span className="font-bold text-ink">{orgName}</span>
-            <span className="ml-3 text-ink-muted">— Pengurus Kabinet {year}</span>
+            <span className="ml-3 text-ink-muted">— Pengurus Kabinet {periodYears(year)}</span>
           </p>
           <p className="text-ink-muted">
             Vol. {pad(globalIndex)} / {pad(total)}
@@ -145,7 +146,7 @@ export function CabinetShowcase({ orgName, year, groups }: Props) {
             <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
               Wajah di balik
               <br />
-              <em className="text-link">{orgName.split(' ')[0]}</em> {year}.
+              <em className="text-link">{orgName.split(' ')[0]}</em> <span className="whitespace-nowrap">{periodYears(year)}.</span>
             </h2>
 
             {/* Poster */}

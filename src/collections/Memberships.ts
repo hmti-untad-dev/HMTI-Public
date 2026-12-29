@@ -7,6 +7,7 @@ export const POSITIONS = [
   { label: 'Ketua I', value: 'ketua1' },
   { label: 'Ketua II', value: 'ketua2' },
   { label: 'Sekretaris Umum', value: 'sekum' },
+  { label: 'Wakil Sekretaris Umum', value: 'wasekum' },
   { label: 'Bendahara Umum', value: 'bendum' },
   { label: 'Koordinator Departemen', value: 'koordinator' },
   { label: 'Anggota', value: 'anggota' },

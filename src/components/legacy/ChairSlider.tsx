@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 import type { Focus } from '@/lib/focus'
+import { periodYears } from '@/lib/period-years'
 import type { PhotoSource } from '@/lib/photo-sources'
 import { PixelPortrait } from '../ui/PixelPortrait'
 import { PixelTile } from '../ui/PixelTile'
@@ -45,7 +46,7 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
           <li key={c.id} className="w-36 shrink-0 snap-start sm:w-40">
             <figure data-tilt={c.empty ? undefined : true}>
               {c.empty ? (
-                <PixelTile title={`Ketua Umum ${c.year}`} tag="data menyusul" className="aspect-[4/5]" />
+                <PixelTile title={`Ketua Umum ${c.year}`} className="aspect-[4/5]" />
               ) : (
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-scrim">
                   <PixelPortrait src={c.photoUrl} sources={c.sources} size={c.size} name={c.name} focus={c.focus} />
@@ -55,7 +56,7 @@ export function ChairSlider({ chairs }: { chairs: ChairCard[] }) {
                 </div>
               )}
               <figcaption className="mt-2.5">
-                <p className="font-mono text-xl font-bold tabular-nums tracking-tight text-link">{c.year}</p>
+                <p className="font-mono text-xl font-bold tabular-nums tracking-tight text-link">{periodYears(c.year)}</p>
                 <p className={`text-sm font-semibold leading-tight ${c.empty ? 'text-ink-muted' : ''}`}>{c.name}</p>
                 {!c.empty && <p className="text-xs text-ink-muted">Ketua Umum{c.cabinetName ? ` · ${c.cabinetName}` : ''}</p>}
               </figcaption>

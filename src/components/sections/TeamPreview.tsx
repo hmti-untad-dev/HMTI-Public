@@ -1,13 +1,14 @@
 import Link from '@/components/ui/AppLink'
 
 import { getCabinet, resolvePeriod } from '@/lib/data'
+import { periodYears } from '@/lib/period-years'
 import { PersonCard } from '../cards/PersonCard'
 import { Empty } from '../ui/Empty'
 import { Section } from '../ui/Section'
 import { YearSelector } from '../ui/YearSelector'
 
 /** Urutan tampil BPH: Ketua I, Sekum, Ketua Umum (tengah), Bendum, Ketua II — sesuai wireframe. */
-const BPH_ORDER = ['ketua1', 'sekum', 'ketua', 'bendum', 'ketua2']
+const BPH_ORDER = ['ketua1', 'sekum', 'wasekum', 'ketua', 'bendum', 'ketua2']
 
 type Props = {
   /** Periode yang dipilih lewat ?periode=; jatuh ke periode aktif bila kosong. */
@@ -23,7 +24,7 @@ export async function TeamPreview({ periode }: Props) {
   return (
     <Section
       id="tim"
-      eyebrow={period ? `Periode ${period.year}` : undefined}
+      eyebrow={period ? `Periode ${periodYears(period.year)}` : undefined}
       title="Kenali Tim Kami"
       action={{ href: '/kepengurusan', label: 'Lihat semua pengurus' }}
     >

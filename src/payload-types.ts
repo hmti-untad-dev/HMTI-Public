@@ -1498,7 +1498,7 @@ export interface Membership {
    */
   person: number | Person;
   period: number | Period;
-  position: 'ketua' | 'ketua1' | 'ketua2' | 'sekum' | 'bendum' | 'koordinator' | 'anggota' | 'pembina' | 'pengawas';
+  position: 'ketua' | 'ketua1' | 'ketua2' | 'sekum' | 'wasekum' | 'bendum' | 'koordinator' | 'anggota' | 'pembina' | 'pengawas';
   /**
    * Kosongkan untuk BPH, BPO, dan Pembina.
    */
