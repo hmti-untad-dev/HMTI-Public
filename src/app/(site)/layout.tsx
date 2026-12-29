@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import type { ReactNode } from 'react'
 
 import '@/styles/globals.css'
+import { VisitCounter } from '@/components/analytics/VisitCounter'
 import { Footer } from '@/components/layout/Footer'
 import { MobileTabs } from '@/components/layout/MobileTabs'
 import { Navbar } from '@/components/layout/Navbar'
@@ -98,6 +99,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <SleepyOverlay />
           <WebMcpTools />
         </PixelTransition>
+        <VisitCounter />
       </body>
     </html>
   )
