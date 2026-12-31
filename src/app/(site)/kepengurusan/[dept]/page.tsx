@@ -45,7 +45,7 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow={`Departemen ${department.group}`} title={name}>
+      <PageHeader dither="punggung" eyebrow={`Departemen ${department.group}`} title={name}>
         {department.description}
         {name !== department.name ? (
           <span className="mt-2 block text-sm text-ink-muted">Sejak {(department.formerNameUntil ?? 0) + 1} bernama {department.name}.</span>

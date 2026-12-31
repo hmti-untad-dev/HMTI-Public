@@ -7,6 +7,7 @@ import { Teemo } from '../mascot/Teemo'
 import { Container } from '../ui/Container'
 import { SocialIcon } from '../ui/SocialIcon'
 import { AsciiWordmark } from './AsciiWordmark'
+import { PaluFooter } from './PaluFooter'
 import { ThemeSwitch } from './ThemeSwitch'
 import { version } from '../../../package.json'
 
@@ -36,85 +37,89 @@ export function Footer({ settings }: { settings: SiteSetting }) {
         </div>
       </Container>
 
-      <Container className="grid gap-10 pb-20 pt-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.2fr]">
-        <div>
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/untad-logo.webp" alt="Universitas Tadulako" width={48} height={48} className="size-12 object-contain" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/hmti-logo-192.webp" alt="HMTI UNTAD" width={48} height={48} className="size-12 rounded-full" />
+      {/* Kolom tautan di atas pemandangan; ruang kosong di bawahnya untuk air dan Batu Gajah. */}
+      <div className="relative isolate">
+        <PaluFooter className="h-[260px] sm:h-[420px] lg:h-full" />
+        <Container className="grid gap-10 pb-[200px] pt-12 sm:grid-cols-2 sm:pb-[230px] lg:grid-cols-[1.3fr_1fr_1.2fr_1.2fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/untad-logo.webp" alt="Universitas Tadulako" width={48} height={48} className="size-12 object-contain" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/hmti-logo-192.webp" alt="HMTI UNTAD" width={48} height={48} className="size-12 rounded-full" />
+            </div>
+            <p className="mt-4 max-w-xs text-sm text-ink-muted">{settings.orgFullName}</p>
+            <p className="mt-2 font-display text-sm font-bold">{settings.motto || MOTTO}</p>
           </div>
-          <p className="mt-4 max-w-xs text-sm text-ink-muted">{settings.orgFullName}</p>
-          <p className="mt-2 font-display text-sm font-bold">{settings.motto || MOTTO}</p>
-        </div>
 
-        <nav aria-label="Tautan footer">
-          <p className={colTitle}>Jelajahi</p>
-          <ul>
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={link}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div>
-          <p className={colTitle}>Kontak</p>
-          <address className="space-y-1.5 text-sm not-italic text-ink">
-            {contact?.address && <p>{contact.address}</p>}
-            {contact?.email && (
-              <p>
-                <a href={`mailto:${contact.email}`} className="transition-colors hover:text-link">
-                  {contact.email}
-                </a>
-              </p>
-            )}
-            {contact?.phone && <p>{contact.phone}</p>}
-          </address>
-          <p className={`${colTitle} mt-8`}>Terkait</p>
-          <ul>
-            <li>
-              <a href={JTI_URL} target="_blank" rel="noopener noreferrer" className={link}>
-                Jurusan Teknologi Informasi ↗
-              </a>
-            </li>
-            <li>
-              <a href="https://untad.ac.id/" target="_blank" rel="noopener noreferrer" className={link}>
-                Universitas Tadulako ↗
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <p className={colTitle}>Ikuti kami</p>
-          {socials && socials.length > 0 ? (
-            <ul className="flex flex-wrap gap-2.5">
-              {socials.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.platform}
-                    className="flex size-11 items-center justify-center border border-line text-ink transition-colors hover:border-brand hover:text-link"
-                  >
-                    <SocialIcon platform={s.platform} />
-                  </a>
+          <nav aria-label="Tautan footer">
+            <p className={colTitle}>Jelajahi</p>
+            <ul>
+              {NAV_ITEMS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={link}>
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-sm text-ink-muted">Akun sosial belum diisi.</p>
-          )}
-          <div className="mt-6">
-            <ThemeSwitch />
+          </nav>
+
+          <div>
+            <p className={colTitle}>Kontak</p>
+            <address className="space-y-1.5 text-sm not-italic text-ink">
+              {contact?.address && <p>{contact.address}</p>}
+              {contact?.email && (
+                <p>
+                  <a href={`mailto:${contact.email}`} className="transition-colors hover:text-link">
+                    {contact.email}
+                  </a>
+                </p>
+              )}
+              {contact?.phone && <p>{contact.phone}</p>}
+            </address>
+            <p className={`${colTitle} mt-8`}>Terkait</p>
+            <ul>
+              <li>
+                <a href={JTI_URL} target="_blank" rel="noopener noreferrer" className={link}>
+                  Jurusan Teknologi Informasi ↗
+                </a>
+              </li>
+              <li>
+                <a href="https://untad.ac.id/" target="_blank" rel="noopener noreferrer" className={link}>
+                  Universitas Tadulako ↗
+                </a>
+              </li>
+            </ul>
           </div>
-        </div>
-      </Container>
+
+          <div>
+            <p className={colTitle}>Ikuti kami</p>
+            {socials && socials.length > 0 ? (
+              <ul className="flex flex-wrap gap-2.5">
+                {socials.map((s) => (
+                  <li key={s.id}>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.platform}
+                      className="flex size-11 items-center justify-center border border-line text-ink transition-colors hover:border-brand hover:text-link"
+                    >
+                      <SocialIcon platform={s.platform} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ink-muted">Akun sosial belum diisi.</p>
+            )}
+            <div className="mt-6">
+              <ThemeSwitch />
+            </div>
+          </div>
+        </Container>
+      </div>
 
       <div className="relative border-t border-line">
         <Container className="relative flex flex-col gap-3 py-5 text-xs text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">

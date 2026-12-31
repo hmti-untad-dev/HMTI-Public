@@ -19,7 +19,7 @@ export default async function PartnersPage() {
 
   return (
     <>
-      <PageHeader title="Mitra dan sponsor">
+      <PageHeader dither="cahaya" title="Mitra dan sponsor">
         <p>Instansi, usaha, dan komunitas yang mendukung kegiatan HMTI UNTAD. Tertarik bekerja sama? Ajukan lewat layanan kerja sama.</p>
       </PageHeader>
       <Container className="space-y-10 py-12">

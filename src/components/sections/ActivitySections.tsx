@@ -55,7 +55,7 @@ function YearStepper({ years, current, hrefFor }: { years: number[]; current: nu
           ←
         </span>
       )}
-      <ul className="flex gap-1.5">
+      <ul className="flex flex-wrap gap-1.5">
         {years.map((y) => (
           <li key={y}>
             <Link

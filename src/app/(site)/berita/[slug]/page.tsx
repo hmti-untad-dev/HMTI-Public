@@ -24,7 +24,7 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow={article.category ?? 'Berita'} title={article.title}>
+      <PageHeader dither="ombak" eyebrow={article.category ?? 'Berita'} title={article.title}>
         {[formatDate(article.publishedAt), article.author].filter(Boolean).join(' · ')}
       </PageHeader>
       <Container className="max-w-3xl space-y-8 py-12">

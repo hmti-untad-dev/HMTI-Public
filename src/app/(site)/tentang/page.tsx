@@ -86,7 +86,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHeader title="Tentang HMTI UNTAD" facts={facts}>
+      <PageHeader dither="punggung" title="Tentang HMTI UNTAD" facts={facts}>
         {INTRO}
       </PageHeader>
 

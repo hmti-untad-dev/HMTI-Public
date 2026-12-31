@@ -17,7 +17,7 @@ export default async function DocumentationPage() {
 
   return (
     <>
-      <PageHeader title="Dokumentasi kegiatan">
+      <PageHeader dither="cahaya" title="Dokumentasi kegiatan">
         <p>Foto dari program kerja HMTI UNTAD, dikelompokkan per kegiatan.</p>
       </PageHeader>
       <Container className="space-y-10 py-12">

@@ -56,7 +56,7 @@ export default async function EditionPage(props: Props) {
 
   return (
     <>
-      <PageHeader eyebrow={program.name} title={edition.title}>
+      <PageHeader dither="ombak" eyebrow={program.name} title={edition.title}>
         {edition.theme && <p className="text-lg text-ink">“{edition.theme}”</p>}
         <p className="mt-3 text-sm font-semibold">
           {[date, edition.location, STATUS[edition.status]].filter(Boolean).join(' · ')}

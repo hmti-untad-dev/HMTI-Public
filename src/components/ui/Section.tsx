@@ -10,13 +10,16 @@ type Props = {
   title?: string
   action?: { href: string; label: string }
   tone?: 'default' | 'alt'
+  /** Latar hias di belakang isi, mis. DitherField. */
+  backdrop?: ReactNode
   children: ReactNode
 }
 
 /** Pembungkus section standar: judul, tombol "See more", dan latar selang-seling. */
-export function Section({ id, eyebrow, title, action, tone = 'default', children }: Props) {
+export function Section({ id, eyebrow, title, action, tone = 'default', backdrop, children }: Props) {
   return (
-    <section id={id} className={`scroll-mt-28 ${tone === 'alt' ? 'bg-surface-alt' : ''}`} style={{ paddingBlock: 'var(--spacing-section)' }}>
+    <section id={id} className={`scroll-mt-28 ${tone === 'alt' ? 'bg-surface-alt' : ''} ${backdrop ? 'relative isolate' : ''}`} style={{ paddingBlock: 'var(--spacing-section)' }}>
+      {backdrop}
       <Container>
         <Reveal>
         {(title || action) && (

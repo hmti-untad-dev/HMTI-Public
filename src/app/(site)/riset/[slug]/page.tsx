@@ -30,7 +30,7 @@ export default async function ResearchDetailPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow={[kindLabel(item.kind), categoryLabel(item.category)].filter(Boolean).join(' · ')} title={item.title}>
+      <PageHeader dither="kisi" eyebrow={[kindLabel(item.kind), categoryLabel(item.category)].filter(Boolean).join(' · ')} title={item.title}>
         {[item.authors, date].filter(Boolean).join(' · ')}
       </PageHeader>
       <Container className="py-12">

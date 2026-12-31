@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function TrackPage() {
   return (
     <>
-      <PageHeader eyebrow="Layanan" title="Lacak Permintaan">
+      <PageHeader dither="kisi" eyebrow="Layanan" title="Lacak Permintaan">
         Masukkan kode pelacakan dan email yang dipakai saat mengajukan.
       </PageHeader>
       <Container className="py-12">

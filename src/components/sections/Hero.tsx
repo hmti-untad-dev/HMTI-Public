@@ -4,6 +4,7 @@ import { type MottoLine, PixelMotto, type Tone } from '../hero/PixelMotto'
 import { PhotoRails, PhotoStrip } from '../hero/PhotoCollage'
 import { Button } from '../ui/Button'
 import { Container } from '../ui/Container'
+import { DitherField } from '../ui/DitherField'
 import { MembershipStats } from '../hero/MembershipStats'
 
 /**
@@ -34,7 +35,15 @@ export async function Hero() {
   // Sub-judul dari admin: baris pertama memperkenalkan, baris berikutnya ajakan kecil di atas tombol.
   const [intro, ...invite] = (settings.hero?.subheadline || settings.tagline || '').split('\n').map((t) => t.trim()).filter(Boolean)
   return (
-    <section className="hero relative overflow-clip border-b border-line bg-surface-alt" data-pause-offscreen>
+    <section className="hero relative isolate overflow-clip border-b border-line bg-surface-alt lg:border-b-0" data-pause-offscreen>
+      <DitherField shape="naik" reveal className="inset-x-0 bottom-0 h-72 lg:hidden" />
+      {/* Desktop: cahaya yang lebih tinggi, lalu ombak berlapis yang bergerak beda kecepatan saat digulir dan larut ke
+          Tentang Kami (CSS .hero-layer di globals.css). */}
+      <DitherField shape="terbit" reveal className="inset-x-0 bottom-0 hidden h-[46rem] lg:block" />
+      <DitherField shape="lapis1" className="hero-layer hero-layer-1 inset-x-0 hidden lg:block" />
+      <DitherField shape="lapis2" className="hero-layer hero-layer-2 inset-x-0 hidden lg:block" />
+      <DitherField shape="lapis3" className="hero-layer hero-layer-3 inset-x-0 hidden lg:block" />
+      <DitherField shape="tutup" solid className="inset-x-0 bottom-0 hidden h-28 lg:block" />
       <div className="relative">
         <PhotoRails photos={photos} label={settings.orgName || 'HMTI UNTAD'} />
         <Container className="hero-scroll relative pb-10 pt-12 sm:pt-16 lg:flex lg:min-h-[44rem] lg:items-center lg:justify-center lg:py-20">
@@ -58,7 +67,7 @@ export async function Hero() {
         </Container>
       </div>
 
-      <Container className="relative pb-14">
+      <Container className="relative pb-14 lg:pb-52">
         <MembershipStats pengurus={cabinet.total} pengurusYear={period?.year} chart={false} />
       </Container>
     </section>

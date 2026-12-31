@@ -35,7 +35,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ album: s
   const href = edition && (await getEditionHrefs()).get(edition.id)
   return (
     <>
-      <PageHeader eyebrow={`Galeri ${album.year}`} title={album.title}>
+      <PageHeader dither="cahaya" eyebrow={`Galeri ${album.year}`} title={album.title}>
         {href && (
           <Link href={href} className="font-medium text-link hover:underline">
             Baca cerita kegiatannya →

@@ -18,7 +18,7 @@ export default async function InventoryPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Layanan" title="Daftar Inventaris">
+      <PageHeader dither="kisi" eyebrow="Layanan" title="Daftar Inventaris">
         {items.length} barang milik HMTI UNTAD di Sekretariat Dalam dan Sekretariat Luar. {loanable} di antaranya bisa dipinjam organisasi atau instansi lewat{' '}
         <Link href="/layanan/peminjaman-inventaris" className="text-link hover:underline">
           layanan peminjaman

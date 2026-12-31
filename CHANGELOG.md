@@ -1,5 +1,15 @@
 # Catatan rilis
 
+## 1.1.0
+
+**Tampilan**
+- Pemandangan Teluk Palu ber-dither menjadi latar footer, dilihat dari Batu Gajah di Kampung Nelayan: sore di tema terang, malam di tema gelap. Air dan kabut bergerak pelan, menanggapi kursor, dan label nama tempat muncul saat disorot.
+- Hero beranda di desktop: cahaya dither yang lebih tinggi dan ombak berlapis yang bergerak beda kecepatan saat digulir, lalu larut ke Tentang Kami.
+- Gradasi dither di Jejak Kepemimpinan, halaman 404, dan kepala halaman, dengan bentuk berbeda untuk tiap kelompok menu.
+
+**Perbaikan**
+- Tombol tahun di peta kegiatan kini turun baris di HP, jadi semua tahun bisa dipilih.
+
 ## 1.0.0 (Desember 2026)
 
 Rilis pertama yang memuat arsip himpunan dari 2014 sampai 2026.

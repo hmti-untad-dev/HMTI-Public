@@ -6,6 +6,7 @@ import { ProgramCard } from '@/components/cards/ProgramCard'
 import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { DitherField } from '@/components/ui/DitherField'
 import { CountUp } from '@/components/ui/CountUp'
 import { Empty } from '@/components/ui/Empty'
 import { Reveal } from '@/components/ui/Reveal'
@@ -83,7 +84,8 @@ export default async function ServicesPage() {
 
   return (
     <>
-      <header className="border-b border-line bg-surface-alt">
+      <header className="relative isolate border-b border-line bg-surface-alt">
+        <DitherField shape="kisi" reveal />
         <Container className="pt-5">
           <BackLink title="Layanan" />
         </Container>

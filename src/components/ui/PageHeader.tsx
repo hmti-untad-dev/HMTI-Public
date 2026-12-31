@@ -1,17 +1,22 @@
 import type { ReactNode } from 'react'
 
+import type { FieldShape } from '@/lib/dither'
+
 import { BackLink } from './BackLink'
 import { Container } from './Container'
+import { DitherField } from './DitherField'
 import { type Fact, FactStrip } from './FactStrip'
 
 /**
  * Judul halaman dalam (non-beranda), didahului tombol Kembali. Isinya masuk berurutan saat halaman dibuka ([data-enter] di globals.css),
  * label kecilnya teks biasa (tanpa kapital renggang).
+ * `dither` = bentuk gradasi di kanan atas, satu bentuk per menu supaya tiap bagian situs punya suasana sendiri.
  * `facts` (opsional) menampilkan deretan fakta singkat di bawah judul, mis. tahun berdiri dan jumlah anggota.
  */
-export function PageHeader({ eyebrow, title, children, facts }: { eyebrow?: string; title: string; children?: ReactNode; facts?: Fact[] }) {
+export function PageHeader({ eyebrow, title, children, facts, dither }: { eyebrow?: string; title: string; children?: ReactNode; facts?: Fact[]; dither?: FieldShape }) {
   return (
-    <header className={`border-b border-line bg-surface-alt ${facts?.length ? 'pt-5' : 'pb-12 pt-5'}`}>
+    <header className={`relative isolate border-b border-line bg-surface-alt ${facts?.length ? 'pt-5' : 'pb-12 pt-5'}`}>
+      {dither && <DitherField shape={dither} reveal />}
       <Container>
         <BackLink title={title} className="mb-3" />
         <div data-enter>

@@ -24,7 +24,7 @@ export default async function AchievementsPage() {
 
   return (
     <>
-      <PageHeader title="Prestasi">
+      <PageHeader dither="cahaya" title="Prestasi">
         <p>Pencapaian HMTI UNTAD dan mahasiswa Informatika di berbagai lomba.</p>
       </PageHeader>
       <Container className="space-y-12 py-12">

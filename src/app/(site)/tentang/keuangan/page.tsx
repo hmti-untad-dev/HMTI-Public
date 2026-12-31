@@ -17,7 +17,7 @@ export default async function FinancePage() {
 
   return (
     <>
-      <PageHeader title="Laporan keuangan">
+      <PageHeader dither="punggung" title="Laporan keuangan">
         <p>Uang himpunan yang masuk, keluar, dan tersisa, dilaporkan setiap tiga bulan oleh Bendahara Umum.</p>
       </PageHeader>
       <Container className="divide-y divide-line">

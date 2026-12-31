@@ -40,7 +40,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <ActivityPreview period={period} />
       <ProofSection tone="default" compact />
       <NewsPreview />
-      <LegacySection tone="alt" />
+      <LegacySection tone="alt" dither />
       <GalleryPreview />
       <PartnersSection />
       <FaqSection limit={3} />

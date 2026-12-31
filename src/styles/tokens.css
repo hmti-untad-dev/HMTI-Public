@@ -41,6 +41,14 @@
   --heat-3: #5253ad;
   --heat-4: #3e4094;
 
+  /* Tujuh nada dither (lib/dither.ts): nada 0 transparan, 1 paling dekat latar, 6 paling kuat. Terang = sore. */
+  --dither-1: #dde7f8;
+  --dither-2: #b4d6fe;
+  --dither-3: #8d9fdc;
+  --dither-4: #5253ad;
+  --dither-5: #3e4094;
+  --dither-6: #23245a;
+
   /* Bendera hari penting (heatmap) dan maskot Teemo */
   --landmark: #f2b01e;
   --cat: #000;
@@ -89,6 +97,14 @@
   --heat-2: #3e4094;
   --heat-3: #5253ad;
   --heat-4: #b4d6fe;
+
+  /* Gelap = malam. */
+  --dither-1: #1a1b2e;
+  --dither-2: #2a2b57;
+  --dither-3: #3e4094;
+  --dither-4: #5253ad;
+  --dither-5: #7f93d8;
+  --dither-6: #b4d6fe;
 
   --landmark: #f2b01e;
   /* Kucing tetap hitam pekat; di latar gelap siluetnya diberi cahaya tepi abu netral (bukan biru) agar terbaca. */

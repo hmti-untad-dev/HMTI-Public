@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function AspirationPage() {
   return (
     <>
-      <PageHeader eyebrow="Suara mahasiswa" title="Aspirasi">
+      <PageHeader dither="cahaya" eyebrow="Suara mahasiswa" title="Aspirasi">
         Sampaikan saran, kritik, atau ide untuk himpunan.
       </PageHeader>
       <Container className="py-12">

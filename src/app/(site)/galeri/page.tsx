@@ -34,7 +34,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="Galeri" />
+      <PageHeader dither="cahaya" title="Galeri" />
       <Container className="space-y-12 py-12">
         <GalleryTabs current="/galeri" />
         <YearSelector years={years} current={year} hrefFor={(y) => `/galeri?tahun=${y}`} textFor={String} label="Tahun" />

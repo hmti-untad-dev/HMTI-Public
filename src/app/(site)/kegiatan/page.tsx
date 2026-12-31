@@ -25,7 +25,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title="Kegiatan">
+      <PageHeader dither="ombak" title="Kegiatan">
         Seluruh program kerja himpunan beserta edisi tiap tahunnya.
       </PageHeader>
       <Container className="space-y-12 py-12">

@@ -24,7 +24,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader title="Kontak">
+      <PageHeader dither="cahaya" title="Kontak">
         Kirim pesan langsung dari halaman ini. Pesanmu masuk ke email himpunan dan dibalas oleh pengurus.
       </PageHeader>
 

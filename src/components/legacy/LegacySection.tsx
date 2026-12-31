@@ -1,6 +1,7 @@
 import { chairSlots, messageOf } from '@/lib/chairs'
 import { getActivePeriod, getChairMessages, getChairs, getQuotes, mediaOf } from '@/lib/data'
 import { photoSize, photoSources } from '@/lib/photo-sources'
+import { DitherField } from '../ui/DitherField'
 import { Section } from '../ui/Section'
 import { ChairSlider } from './ChairSlider'
 import { QuoteRotator } from './QuoteRotator'
@@ -12,7 +13,7 @@ const FIRST_YEAR = 2014
  * Jejak Kepemimpinan: slider Ketua Umum dari data keanggotaan (jabatan "ketua" tiap periode) dan kutipan tokoh
  * (Testimoni berjenis "Kutipan tokoh"). Pesan Ketua Umum (berjenis "Pesan Ketua Umum") menempel ke kartunya. Dipakai di beranda dan halaman Tentang.
  */
-export async function LegacySection({ id = 'jejak', tone }: { id?: string; tone?: 'default' | 'alt' }) {
+export async function LegacySection({ id = 'jejak', tone, dither = false }: { id?: string; tone?: 'default' | 'alt'; dither?: boolean }) {
   const [chairs, quotes, messages, period] = await Promise.all([getChairs(), getQuotes(), getChairMessages(), getActivePeriod()])
   if (chairs.length === 0 && quotes.length === 0) return null
   // Semua periode sejak 2014 tampil; yang ketuanya belum tercatat mendapat ubin piksel, bukan disembunyikan.
@@ -26,7 +27,7 @@ export async function LegacySection({ id = 'jejak', tone }: { id?: string; tone?
     ({ year, chair }) => chair ?? { id: -year, name: 'Arsip sedang dilengkapi', year, cabinetName: null, photoUrl: null, poster: false, current: false, empty: true, message: null },
   )
   return (
-    <Section id={id} tone={tone} eyebrow="Sejak 2014" title="Jejak Kepemimpinan">
+    <Section id={id} tone={tone} eyebrow="Sejak 2014" title="Jejak Kepemimpinan" backdrop={dither && <DitherField shape="larut" className="inset-x-0 top-0 h-32" />}>
       <div className="grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-start [&>*]:min-w-0">
         <div>
           <ChairSlider chairs={slots} />

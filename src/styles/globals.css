@@ -1698,7 +1698,14 @@ html.lenis {
 /* ---------- Efek gulir (CSS scroll-driven, hanya transform/opacity; tanpa dukungan = diam) ---------- */
 /* 1. Hero menjauh: isi hero naik pelan dan memudar saat digulir keluar.
    2. Garis di bawah judul section tumbuh mengikuti gulir.
-   3. Foto kartu bergeser sedikit di dalam bingkainya (parallax). */
+   3. Foto kartu bergeser sedikit di dalam bingkainya (parallax).
+   4. Hero desktop: rel foto dan ombak dither bergerak beda kecepatan. Ombak belakang tertinggal, ombak depan naik. */
+.hero {
+  view-timeline: --hero block;
+}
+.hero-layer-1 { bottom: 0; height: 19rem; }
+.hero-layer-2 { bottom: -1rem; height: 15rem; }
+.hero-layer-3 { bottom: -7rem; height: 16rem; }
 .sec-rule {
   display: block;
   width: 3rem;
@@ -1714,6 +1721,17 @@ html.lenis {
       animation-timeline: view();
       animation-range: exit 0% exit 90%;
     }
+    .hero-layer,
+    .collage-rail {
+      animation: layer-move linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero-layer-1 { --move: 9rem; }
+    .hero-layer-2 { --move: 3.5rem; }
+    .hero-layer-3 { --move: -6rem; }
+    .collage-rail-l { --move: 4rem; }
+    .collage-rail-r { --move: -5rem; }
     .sec-rule {
       animation: rule-grow linear both;
       animation-timeline: view();
@@ -1729,6 +1747,9 @@ html.lenis {
 }
 @keyframes hero-away {
   to { opacity: 0.25; transform: translateY(-6%) scale(0.97); }
+}
+@keyframes layer-move {
+  to { translate: 0 var(--move); }
 }
 @keyframes rule-grow {
   from { transform: scaleX(0); }

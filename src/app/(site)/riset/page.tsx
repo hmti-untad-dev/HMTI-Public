@@ -69,7 +69,7 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader eyebrow="Riset, Inovasi, dan Karya" title="Arsip Riset">
+      <PageHeader dither="kisi" eyebrow="Riset, Inovasi, dan Karya" title="Arsip Riset">
         Riset Departemen RINOYA dan konten Digital Digest HMTI UNTAD.
         {census && (
           <>

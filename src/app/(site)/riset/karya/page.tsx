@@ -17,7 +17,7 @@ export default async function WorksPage() {
   const works = await getWorks()
   return (
     <>
-      <PageHeader eyebrow="Riset, Inovasi, dan Karya" title="Karya">
+      <PageHeader dither="kisi" eyebrow="Riset, Inovasi, dan Karya" title="Karya">
         Produk digital yang dikembangkan Departemen RINOYA bersama mitra.{' '}
         <Link href="/riset" className="text-link hover:underline">
           Arsip riset →

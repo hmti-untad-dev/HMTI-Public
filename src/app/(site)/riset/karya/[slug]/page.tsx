@@ -35,7 +35,7 @@ export default async function WorkPage({ params }: Props) {
   return (
     <>
       <JsonLd data={workLd({ ...work, image: mediaOf(work.cover)?.url }, SITE_URL)} />
-      <PageHeader eyebrow="Karya RINOYA" title={work.name}>
+      <PageHeader dither="kisi" eyebrow="Karya RINOYA" title={work.name}>
         <p>{work.summary}</p>
         <p className="mt-3 text-base">
           <span className="font-semibold text-ink">{status}</span>

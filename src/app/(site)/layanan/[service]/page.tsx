@@ -43,7 +43,7 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   return (
     <>
       <JsonLd data={serviceLd({ ...service, priceFrom: info?.price?.from }, SITE_URL)} />
-      <PageHeader eyebrow={service.group === 'bisnis' ? 'Layanan bisnis' : 'Layanan organisasi'} title={service.name}>
+      <PageHeader dither="kisi" eyebrow={service.group === 'bisnis' ? 'Layanan bisnis' : 'Layanan organisasi'} title={service.name}>
         <p>{service.summary}</p>
         {info?.price && (
           <p className="mt-5 text-base">

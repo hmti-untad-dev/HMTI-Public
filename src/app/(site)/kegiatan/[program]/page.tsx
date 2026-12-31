@@ -30,7 +30,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
 
   return (
     <>
-      <PageHeader eyebrow={department?.name ?? 'Program kerja'} title={program.name}>
+      <PageHeader dither="ombak" eyebrow={department?.name ?? 'Program kerja'} title={program.name}>
         {program.summary}
       </PageHeader>
 
