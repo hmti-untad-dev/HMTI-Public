@@ -14,9 +14,10 @@ const PLACE = 'Kampung-Nelayan-Plw'
  * tema gelap. Duduk di belakang isi induknya (harus `relative isolate`) dan meredup di sekitar teks. Selama ada kursor,
  * gambarnya mengikuti laju layar supaya terasa langsung; tanpa kursor cukup pelan, dan berhenti saat tidak terlihat.
  * Label nama tempat mengikuti kursor (di layar sentuh muncul sebentar saat pemandangan diketuk).
+ * `moon` menggeser bulan/matahari (pecahan lebar).
  * Pengguna "gerak dikurangi" melihat satu bingkai diam, labelnya tetap ada.
  */
-export function PaluFooter({ className = '' }: { className?: string }) {
+export function PaluFooter({ className = '', moon }: { className?: string; moon?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
 
@@ -46,7 +47,7 @@ export function PaluFooter({ className = '' }: { className?: string }) {
       if (!w || !h) return
       fitCanvas(canvas, w, h)
       palette = readPalette()
-      scene = createPalu(w, h, isDark(), textBoxes(host, box))
+      scene = createPalu(w, h, isDark(), textBoxes(host, box), moon && moon * w)
       draw()
     }
     const loop = (now: number) => {
@@ -132,7 +133,7 @@ export function PaluFooter({ className = '' }: { className?: string }) {
       document.removeEventListener('visibilitychange', sync)
       reduced.removeEventListener('change', sync)
     }
-  }, [])
+  }, [moon])
 
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-0 -z-10 overflow-hidden ${className}`}>

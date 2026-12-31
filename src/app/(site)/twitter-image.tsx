@@ -1,6 +1,6 @@
 import { OG_ALT, OG_SIZE, renderOgCard } from '@/lib/og-card'
 
-// Versi desain: 2 (hero kolase foto, Desember 2026). Next menurunkan ?hash di URL gambar dari isi berkas ini, dan
+// Versi desain: 3 (Teluk Palu malam, Januari 2027). Next menurunkan ?hash di URL gambar dari isi berkas ini, dan
 // WhatsApp menyimpan pratinjau per URL: naikkan angkanya setiap desain kartu di lib/og-card.tsx diganti.
 
 // Sama dengan opengraph-image; X/Twitter membaca tag twitter:image tersendiri.

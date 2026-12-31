@@ -1,5 +1,11 @@
 # Catatan rilis
 
+## 1.2.0
+
+- Banner saat tautan situs dibagikan kini bergambar Teluk Palu di malam hari, dengan Teemo di atas Batu Gajah.
+- Ada kredit tersembunyi untuk pembuat dan kontributor situs. Petunjuk: sapa Teemo.
+- Perbaikan: huruf "e" pada "Make" di hero tidak lagi terpotong, dan cahaya serta ombak hero muncul bertahap saat halaman dimuat.
+
 ## 1.1.0
 
 **Tampilan**

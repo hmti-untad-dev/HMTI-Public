@@ -244,9 +244,10 @@ function breakwater(w: number, h: number, lightX: number, span: number): Float32
  * Terang = sore, puncak depan paling pekat. Gelap = malam, siluet depan paling gelap dan air memantulkan bulan.
  * `text` = kotak teks yang duduk di atas pemandangan: nada di sekitarnya diredam sampai paling banyak 2 (kontras teks
  * tetap di atas 4,5:1), jadi terlihat seperti kabut.
+ * `moon` = letak bulan/matahari dalam sel, bila bukan letak bakunya (dipakai banner tautan).
  * Bagian yang diam dihitung sekali; tiap bingkai hanya menghitung kabut, air, dan daerah kursor.
  */
-export function createPalu(w: number, h: number, dark: boolean, text: readonly Box[] = []): PaluScene {
+export function createPalu(w: number, h: number, dark: boolean, text: readonly Box[] = [], moon?: number): PaluScene {
   const horizon = Math.round(h * 0.59)
   // Layar sempit melihat sebagian pemandangan, bukan gambar yang digencet.
   const span = Math.max(w, 300)
@@ -254,7 +255,7 @@ export function createPalu(w: number, h: number, dark: boolean, text: readonly B
   const relief = Math.min(horizon, span * 0.23)
   const at = (x: number) => 0.46 + (x - w / 2) / span + (0.04 * (span - w)) / span
   // Di HP cahayanya digeser ke kanan, menjauh dari sakelar tema.
-  const lightX = w < 200 ? w * 0.7 : (LIGHT_X - at(0)) * span
+  const lightX = moon ?? (w < 200 ? w * 0.7 : (LIGHT_X - at(0)) * span)
   const cells = w * h
   const value = new Float32Array(cells)
   const mist = new Float32Array(cells)

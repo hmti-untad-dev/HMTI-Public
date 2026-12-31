@@ -3100,6 +3100,26 @@ html:has(dialog.lb[open]) {
   }
 }
 
+/* ---------- Kredit rahasia dari Teemo (components/mascot/SecretCredits) ---------- */
+.sc-window {
+  position: relative;
+  width: min(100%, 34rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  animation: cm-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lb[data-closing] .sc-window {
+  opacity: 0;
+  transition: opacity 0.15s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-window {
+    animation: lx-fade 0.12s ease-out both;
+  }
+}
+
 /* ---------- Halaman 404 dan galat: piksel yang lepas jatuh sekali saat halaman dibuka (components/status) ---------- */
 .px-loose {
   transform: translate(var(--dx), var(--dy));

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { CatSit } from './Cat'
 import { Duck } from './Duck'
+// Dimuat bersama halaman, bukan saat diklik: potongan kode lama hilang tiap situs diperbarui, dan tab yang masih terbuka gagal membukanya.
+import { SecretCredits } from './SecretCredits'
 
 const LINES = ['Meong!', 'Hah?! Kaget…', 'Teemo di sini.', 'Elus lagi dong.', 'Jangan lupa istirahat.', 'Sudah minum air?']
 const DUCK_LINES = [
@@ -13,6 +15,9 @@ const DUCK_LINES = [
   'Kwek… restart dulu, siapa tahu.',
   'Kwek! Commit dulu sebelum ubah besar.',
 ]
+/** Sapaan ke berapa yang membuka kredit rahasia, dan petunjuknya sebelum itu. */
+const SECRET_AT = 5
+const HINTS: Record<number, string> = { 3: 'Mau tahu rahasia?', 4: 'Sekali lagi…' }
 const PET_DISTANCE = 260 // px gerakan kursor di atas Teemo sampai ia merasa dielus
 
 type Heart = { id: number; x: number }
@@ -22,6 +27,7 @@ type Heart = { id: number; x: number }
  * - Mata Teemo mengikuti kursor di mana pun di halaman (hanya saat footer terlihat).
  * - Elus: gerakkan kursor bolak-balik di atasnya; ia memejam senang (^ ^) dan hati beterbangan.
  * - Klik/Enter: melompat, bulu meruncing, dan mengeong.
+ * - Disapa lima kali: kredit rahasia pembuat situs terbuka (SecretCredits).
  * - Bebek: diklik mencicit dan memberi tips debugging; Teemo menoleh ke bebek.
  * Semua bisa difokus dan dioperasikan dengan keyboard; gerak dimatikan bila pengguna memilih gerak dikurangi.
  */
@@ -32,6 +38,7 @@ export function Teemo({ className = '' }: { className?: string }) {
   const [happy, setHappy] = useState(false)
   const [hearts, setHearts] = useState<Heart[]>([])
   const [squeak, setSqueak] = useState(false)
+  const [secret, setSecret] = useState(false)
   const count = useRef(0)
   const duckCount = useRef(0)
   const timer = useRef<number | undefined>(undefined)
@@ -87,7 +94,13 @@ export function Teemo({ className = '' }: { className?: string }) {
 
   function poke() {
     count.current += 1
-    say(LINES[count.current % LINES.length], 1600)
+    if (count.current === SECRET_AT) {
+      count.current = 0
+      setLine(null)
+      setSecret(true)
+      return
+    }
+    say(HINTS[count.current] ?? LINES[count.current % LINES.length], 1600)
     setHop(false)
     requestAnimationFrame(() => setHop(true))
     setStartled(true)
@@ -125,6 +138,7 @@ export function Teemo({ className = '' }: { className?: string }) {
 
   return (
     <div ref={root} className={`teemo ${className}`} data-pause-offscreen>
+      {secret && <SecretCredits onClose={() => setSecret(false)} />}
       {line && (
         <p role="status" className="absolute bottom-[88%] left-[40%] z-10 w-max max-w-56 border border-line bg-surface-raised px-3 py-1.5 text-xs text-ink shadow-md">
           {line}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
+import { afterBoot } from '@/lib/boot'
 import { type FieldShape, clearAround, dimAround, fieldValues, quantize } from '@/lib/dither'
 import { CELL, fitCanvas, onThemeChange, paintTones, readPalette, textBoxes } from '@/lib/dither-canvas'
 
@@ -21,6 +22,7 @@ export function DitherField({ shape, className = 'inset-0', reveal = false, soli
     let values: Float32Array = new Float32Array(0)
     let palette = readPalette(solid)
     let raf = 0
+    let settle = 0
     let progress = reveal && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
 
     const draw = () => paintTones(canvas, quantize(values, canvas.width, progress), palette)
@@ -35,32 +37,37 @@ export function DitherField({ shape, className = 'inset-0', reveal = false, soli
     }
     build()
 
-    if (progress < 1) {
-      const start = performance.now()
+    // Menunggu layar boot, supaya tidak habis di balik tirai.
+    const cancelBoot = afterBoot(() => {
+      // Posisi teks berubah setelah animasi masuk selesai.
+      settle = window.setTimeout(build, 1400)
+      if (progress === 1) return
+      let last = 0
       let step = 0
       const grow = (now: number) => {
-        // 14 langkah selama 0,9 detik: terasa seperti cetakan yang muncul, bukan pudar biasa.
-        const next = Math.min(14, Math.floor(((now - start) / 900) * 14))
-        if (next !== step) {
-          step = next
-          progress = 1 - (1 - step / 14) ** 3
+        // 18 langkah selama sekitar 1 detik, seperti cetakan yang muncul. Selalu satu langkah per kali, jadi tidak
+        // melompat ke hampir penuh saat halaman masih sibuk memuat.
+        if (now - last >= 55) {
+          last = now
+          step++
+          const t = step / 18
+          progress = t * t * (3 - 2 * t)
           draw()
         }
-        if (step < 14) raf = requestAnimationFrame(grow)
+        if (step < 18) raf = requestAnimationFrame(grow)
       }
       raf = requestAnimationFrame(grow)
-    }
+    })
 
     const resize = new ResizeObserver(build)
     resize.observe(host)
-    // Posisi teks berubah setelah animasi masuk dan huruf selesai dimuat.
-    const settle = window.setTimeout(build, 1400)
     document.fonts.ready.then(() => canvas.isConnected && build())
     const stopTheme = onThemeChange(() => {
       palette = readPalette(solid)
       draw()
     })
     return () => {
+      cancelBoot()
       cancelAnimationFrame(raf)
       clearTimeout(settle)
       resize.disconnect()

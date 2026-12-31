@@ -66,7 +66,7 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
       cv.style.width = `${w}px`
       cv.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      cell = w < 420 ? 4 : w < 800 ? 5 : 6
+      cell = w < 420 ? 3 : w < 800 ? 5 : 6
 
       const off = document.createElement('canvas')
       off.width = w
@@ -77,9 +77,19 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
         const s = span.getBoundingClientRect()
         const cs = getComputedStyle(span)
         o.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-        const m = o.measureText(span.textContent || '')
+        const text = span.textContent || ''
+        const m = o.measureText(text)
         o.fillStyle = code[Math.max(0, TONES.indexOf((span.dataset.tone as Tone) || 'ink'))]
-        o.fillText(span.textContent || '', s.left - r.left, s.top - r.top + (m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.9))
+        const y = s.top - r.top + (m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.9)
+        // Per huruf di posisi DOM-nya: kanvas tidak mengenal letter-spacing CSS, jadi kata utuh lebih lebar dan terpotong.
+        const node = span.firstChild
+        if (!node) return
+        const range = document.createRange()
+        for (let i = 0; i < text.length; i++) {
+          range.setStart(node, i)
+          range.setEnd(node, i + 1)
+          o.fillText(text[i], range.getBoundingClientRect().left - r.left, y)
+        }
       })
       const data = o.getImageData(0, 0, w, h).data
       const next: Particle[] = []
@@ -92,6 +102,8 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
           next.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, tone, heat: 0, j: frac(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453), waved: false })
         }
       }
+      // Susunan sama (mis. dipanggil lagi setelah huruf dimuat): biarkan piksel yang sedang bergerak.
+      if (next.length === parts.length && next.every((p, i) => p.hx === parts[i].hx && p.hy === parts[i].hy && p.tone === parts[i].tone)) return
       parts = next
     }
 

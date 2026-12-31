@@ -40,9 +40,9 @@ export async function Hero() {
       {/* Desktop: cahaya yang lebih tinggi, lalu ombak berlapis yang bergerak beda kecepatan saat digulir dan larut ke
           Tentang Kami (CSS .hero-layer di globals.css). */}
       <DitherField shape="terbit" reveal className="inset-x-0 bottom-0 hidden h-[46rem] lg:block" />
-      <DitherField shape="lapis1" className="hero-layer hero-layer-1 inset-x-0 hidden lg:block" />
-      <DitherField shape="lapis2" className="hero-layer hero-layer-2 inset-x-0 hidden lg:block" />
-      <DitherField shape="lapis3" className="hero-layer hero-layer-3 inset-x-0 hidden lg:block" />
+      <DitherField shape="lapis1" reveal className="hero-layer hero-layer-1 inset-x-0 hidden lg:block" />
+      <DitherField shape="lapis2" reveal className="hero-layer hero-layer-2 inset-x-0 hidden lg:block" />
+      <DitherField shape="lapis3" reveal className="hero-layer hero-layer-3 inset-x-0 hidden lg:block" />
       <DitherField shape="tutup" solid className="inset-x-0 bottom-0 hidden h-28 lg:block" />
       <div className="relative">
         <PhotoRails photos={photos} label={settings.orgName || 'HMTI UNTAD'} />
