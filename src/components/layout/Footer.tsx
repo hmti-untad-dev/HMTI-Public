@@ -1,12 +1,13 @@
 import Link from '@/components/ui/AppLink'
 
-import { CREDIT, MOTTO } from '@/content/tentang'
+import { MOTTO } from '@/content/tentang'
 import type { SiteSetting } from '@/payload-types'
 import { JTI_URL, NAV_ITEMS } from '@/lib/nav'
 import { Teemo } from '../mascot/Teemo'
 import { Container } from '../ui/Container'
 import { SocialIcon } from '../ui/SocialIcon'
 import { AsciiWordmark } from './AsciiWordmark'
+import { CreditsButton } from './CreditsButton'
 import { PaluFooter } from './PaluFooter'
 import { ThemeSwitch } from './ThemeSwitch'
 import { version } from '../../../package.json'
@@ -140,7 +141,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
             </li>
           </ul>
           <div className="flex w-full flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-mono text-[0.68rem] tracking-[0.06em]">{CREDIT}</p>
+            <CreditsButton />
             <p className="flex items-center gap-2 text-[0.7rem]">
               Powered by
               {/* eslint-disable-next-line @next/next/no-img-element */}

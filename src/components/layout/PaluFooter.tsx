@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 import { type Cursor, type PaluScene, createPalu } from '@/lib/dither'
-import { CELL, fitCanvas, isDark, onThemeChange, paintTones, readPalette, textBoxes } from '@/lib/dither-canvas'
+import { CELL, fitCanvas, isDark, onThemeChange, paintGlow, paintTones, readPalette, textBoxes } from '@/lib/dither-canvas'
 
 /** Jeda antarbingkai saat kursor tidak ada: air dan kabut pelan, jadi 15 bingkai per detik sudah cukup. */
 const IDLE_MS = 1000 / 15
@@ -13,18 +13,21 @@ const PLACE = 'Kampung-Nelayan-Plw'
  * Teluk Palu ber-dither dari Batu Gajah, Kampung Nelayan, sebagai latar footer: sore di tema terang, malam berbulan di
  * tema gelap. Duduk di belakang isi induknya (harus `relative isolate`) dan meredup di sekitar teks. Selama ada kursor,
  * gambarnya mengikuti laju layar supaya terasa langsung; tanpa kursor cukup pelan, dan berhenti saat tidak terlihat.
+ * Satu pita cahaya samar turun pelan (bandAt).
  * Label nama tempat mengikuti kursor (di layar sentuh muncul sebentar saat pemandangan diketuk).
  * `moon` menggeser bulan/matahari (pecahan lebar).
  * Pengguna "gerak dikurangi" melihat satu bingkai diam, labelnya tetap ada.
  */
 export function PaluFooter({ className = '', moon }: { className?: string; moon?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const glowRef = useRef<HTMLCanvasElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const canvas = ref.current
     const label = labelRef.current
-    const frame = canvas?.parentElement
+    const frame = frameRef.current
     const host = frame?.parentElement
     if (!canvas || !label || !frame || !host) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -38,7 +41,12 @@ export function PaluFooter({ className = '', moon }: { className?: string; moon?
     let t = 0
     let hide = 0
 
-    const draw = () => scene && paintTones(canvas, scene.frame(t, cursor), palette)
+    const draw = () => {
+      if (!scene) return
+      const tones = scene.frame(t, cursor)
+      paintTones(canvas, tones, palette)
+      paintGlow(glowRef.current, tones, canvas.width, palette)
+    }
     // Pemandangan baru disusun saat footer mendekati layar, jadi halaman yang tidak digulir tidak menanggungnya.
     const build = () => {
       const box = frame.getBoundingClientRect()
@@ -136,8 +144,11 @@ export function PaluFooter({ className = '', moon }: { className?: string; moon?
   }, [moon])
 
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-0 -z-10 overflow-hidden ${className}`}>
-      <canvas ref={ref} width={1} height={1} className="absolute left-0 top-0 max-w-none [image-rendering:pixelated]" />
+    <div ref={frameRef} aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-0 -z-10 overflow-hidden ${className}`}>
+      <div className="crt absolute inset-0">
+        <canvas ref={ref} width={1} height={1} className="absolute left-0 top-0 max-w-none [image-rendering:pixelated]" />
+      </div>
+      <canvas ref={glowRef} width={1} height={1} className="crt-glow" />
       <span
         ref={labelRef}
         data-place

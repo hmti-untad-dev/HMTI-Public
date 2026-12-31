@@ -22,7 +22,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 /**
  * Beranda bercerita: siapa kami → apa yang kami kerjakan → bagaimana terlibat. Tiap bagian versi ringkas dengan
  * tautan "Lihat semua"; versi lengkapnya ada di halaman tujuan (Denyut dan Prestasi di /kegiatan, FAQ di /layanan).
- * Latar berbeda hanya pada Kegiatan, Layanan, Jejak, dan FAQ agar ritmenya tidak monoton.
+ * Latar berbeda hanya pada Jejak, Layanan, Kegiatan, dan FAQ agar ritmenya tidak monoton.
  */
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   const [period, { periode }, jsonLd] = await Promise.all([getActivePeriod(), searchParams, buildHomeJsonLd()])
@@ -33,6 +33,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <Hero />
       <AboutPreview />
       <TeamPreview periode={periode} />
+      {/* Pengurus sekarang, lalu para pendahulunya. */}
+      <LegacySection tone="alt" dither />
       <ProgramsPreview />
       {/* Karya lalu Layanan: bukti dulu, baru ajakan memesan. */}
       <WorksPreview />
@@ -40,7 +42,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <ActivityPreview period={period} />
       <ProofSection tone="default" compact />
       <NewsPreview />
-      <LegacySection tone="alt" dither />
       <GalleryPreview />
       <PartnersSection />
       <FaqSection limit={3} />

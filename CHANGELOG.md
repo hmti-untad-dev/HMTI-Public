@@ -1,5 +1,13 @@
 # Catatan rilis
 
+## 1.3.1
+
+- Gradasi dither dan Teluk Palu kini bertekstur layar CRT: garis pindai, kisi fosfor, dan pendar di titik paling terang pada tema gelap. Teks dan foto tetap bersih.
+- Motto di hero berpendar tipis di tema gelap, dan jejak kursor mendapat garis pindai yang sama.
+- Gradasi hero dan kepala halaman menyala sekali dari garis tengah saat halaman dibuka, dan satu pita cahaya turun pelan di footer.
+- Jejak Kepemimpinan di beranda pindah ke bawah Kenali Tim Kami.
+- Kredit pembuat situs kini dibuka lewat tombol Kredit situs di footer.
+
 ## 1.2.1
 
 - Tautan `/pengurus-lama` untuk pengurus terdahulu: punya banner sendiri saat dibagikan, lalu membuka form pendataan nama dan foto.

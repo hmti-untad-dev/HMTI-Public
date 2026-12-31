@@ -18,11 +18,13 @@ const frac = (n: number) => n - Math.floor(n)
  * berkedip di akhir. Hurufnya tersusun dari ribuan piksel persegi (kanvas) yang menempati posisi huruf DOM persis.
  * - Kursor/jari mendorong piksel, piksel kembali dengan pegas dan menyala biru; klik/ketuk meledakkannya.
  * - Saat masuk, gelombang piksel menyapu dari kiri; sesekali garis pindai lewat atau kata biru ber-glitch.
+ * Di tema gelap hurufnya berpendar tipis seperti layar CRT, tanpa garis supaya tetap terbaca.
  * Teks asli tetap ada untuk pembaca layar dan tanpa JS / gerak dikurangi. rAF hanya jalan saat ada gerak.
  */
 export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const glow = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const el = wrap.current
@@ -32,6 +34,10 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = cv.getContext('2d')
     if (!ctx) return
+
+    const halo = glow.current?.getContext('2d') ?? null
+    let dark = false
+    let pad = 0
 
     let parts: Particle[] = []
     let cell = 6
@@ -53,6 +59,7 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
       const cs = getComputedStyle(document.documentElement)
       colors = [cs.getPropertyValue('--ink-muted').trim() || '#888', cs.getPropertyValue('--ink').trim() || '#121212', cs.getPropertyValue('--link').trim() || '#3e4094']
       bg = cs.getPropertyValue('--bg').trim() || '#121212'
+      dark = document.documentElement.dataset.theme === 'dark'
     }
 
     const build = () => {
@@ -67,6 +74,15 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
       cv.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       cell = w < 420 ? 3 : w < 800 ? 5 : 6
+      if (halo) {
+        // Lebih luas dari hurufnya, supaya cahaya di tepi tidak terpotong.
+        pad = cell * 4
+        const f = cell * 2
+        halo.canvas.width = Math.ceil((w + pad * 2) / f)
+        halo.canvas.height = Math.ceil((h + pad * 2) / f)
+        halo.canvas.style.cssText = `left:${-pad}px;top:${-pad}px;width:${halo.canvas.width * f}px;height:${halo.canvas.height * f}px`
+        halo.setTransform(1 / f, 0, 0, 1 / f, pad / f, pad / f)
+      }
 
       const off = document.createElement('canvas')
       off.width = w
@@ -109,12 +125,20 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
 
     const draw = (now: number) => {
       ctx.clearRect(0, 0, w, h)
+      // Pendar: piksel yang sama di kanvas jauh lebih kecil, lalu CSS membesarkannya halus. Tanpa filter blur.
+      const shine = dark ? halo : null
+      shine?.clearRect(-pad, -pad, w + pad * 3, h + pad * 3)
       const size = cell - 1
       const glitching = now < glitch.until
       for (const p of parts) {
         let x = p.x
         if (glitching && p.tone === 2) {
           for (const b of glitch.bands) if (p.hy >= b.y0 && p.hy < b.y1) x += b.dx
+        }
+        // Kata pendamping (abu, berongga) tidak berpendar, jadi kata utamanya yang menonjol.
+        if (shine && p.tone !== 0) {
+          shine.fillStyle = colors[p.heat >= 0.35 ? 2 : p.tone]
+          shine.fillRect(x - size / 2, p.y - size / 2, size, size)
         }
         if (p.heat >= 0.35) {
           ctx.globalAlpha = 0.55 + Math.min(0.45, p.heat * 0.45)
@@ -357,6 +381,7 @@ export function PixelMotto({ lines, className = '' }: { lines: MottoLine[]; clas
             </span>
           ))}
         </p>
+        <canvas ref={glow} aria-hidden="true" className="motto-glow" />
         <canvas ref={canvas} aria-hidden="true" className="pixel-motto-canvas" />
       </div>
     </div>

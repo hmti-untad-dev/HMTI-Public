@@ -204,6 +204,44 @@
   }
 }
 
+/* ---------- Tekstur CRT pada titik dither (pasangan: DitherField, PaluFooter) ---------- */
+/*
+ * Garis pindai dan kisi fosfor berupa celah pada kanvasnya sendiri (mask), jadi latar, teks, dan foto tidak tersentuh.
+ * Satu celah per sel (CELL = 3 px). --crt-line/--crt-grille = sisa titik di dalam celah (1 = tanpa celah).
+ */
+:root { --crt-line: 0.65; --crt-grille: 0.9; --crt-glow: 0; --crt-ink: brightness(0.882) contrast(1.328); }
+[data-theme='dark'] { --crt-line: 0.18; --crt-grille: 0.55; --crt-glow: 0.65; --crt-ink: brightness(1.1); }
+.crt {
+  mask-image:
+    repeating-linear-gradient(to bottom, #000 0 2px, rgb(0 0 0 / var(--crt-line)) 2px 3px),
+    repeating-linear-gradient(to right, #000 0 2px, rgb(0 0 0 / var(--crt-grille)) 2px 3px);
+  mask-composite: intersect;
+  /*
+   * Warna rata-ratanya harus sama dengan dither tanpa CRT. Tema terang: latar yang hampir putih bocor lewat celah
+   * (15% luasnya), jadi titiknya dipekatkan tepat sebanyak itu. Bila --crt-line/--crt-grille diubah, hitung ulang:
+   * C = (2+line)/3 * (2+grille)/3, i = (1-C) * 0.96 / C, contrast = 1 + 2i, brightness = 1 / (C * contrast).
+   */
+  filter: var(--crt-ink);
+}
+.crt .crt { mask-image: none; filter: none; }
+.crt-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  opacity: var(--crt-glow);
+  mix-blend-mode: screen;
+}
+:root:not([data-theme='dark']) .crt-glow { display: none; }
+/* Menyala sekali saat halaman dibuka: gambar terbuka dari garis tengahnya (dipasang DitherField setelah layar boot). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-crt-on] { animation: crt-on 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes crt-on {
+  from { clip-path: inset(49.5% 0); }
+  to { clip-path: inset(0); }
+}
+
 /* Label yang menggulir naik saat hover: salinan kedua naik menggantikan yang pertama. */
 .roll {
   position: relative;
@@ -1143,6 +1181,15 @@ html.lenis {
   inset: 0;
   pointer-events: none;
 }
+/* Pendar CRT di belakang huruf piksel: salinan kecil yang dibesarkan, hanya tema gelap. */
+.motto-glow {
+  display: none;
+  position: absolute;
+  max-width: none;
+  opacity: 0.3;
+  pointer-events: none;
+}
+[data-theme='dark'] .motto-glow { display: block; }
 /* Saat kanvas aktif, teks asli tetap ada (pembaca layar, salin-tempel) tetapi tidak terlihat; kursor tetap tampil. */
 .pixel-motto[data-live='true'] .pixel-motto-text,
 .pixel-motto[data-live='true'] .pixel-motto-text * {

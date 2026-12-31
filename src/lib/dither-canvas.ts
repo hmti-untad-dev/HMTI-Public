@@ -1,4 +1,4 @@
-import { type Box, TONES } from './dither'
+import { type Box, GLOW, TONES, glowMap } from './dither'
 
 /** Sisi satu sel dither dalam px CSS. Kanvas digambar 1 sel = 1 piksel, lalu diperbesar CSS tanpa penghalusan. */
 export const CELL = 3
@@ -38,6 +38,27 @@ export function paintTones(canvas: HTMLCanvasElement, tones: Uint8Array, palette
   }
   const px = new Uint32Array(image.data.buffer)
   for (let i = 0; i < px.length; i++) px[i] = palette[tones[i]]
+  ctx.putImageData(image, 0, 0)
+}
+
+/** Pendar CRT di kanvas kecil (1 piksel = 1 blok) yang diperbesar halus oleh browser. Hanya di tema gelap. */
+export function paintGlow(canvas: HTMLCanvasElement | null, tones: Uint8Array, w: number, palette: Uint32Array) {
+  if (!canvas || !w || !isDark()) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const map = glowMap(tones, w)
+  const gw = Math.ceil(w / GLOW)
+  const gh = map.length / gw
+  if (canvas.width !== gw || canvas.height !== gh) {
+    canvas.width = gw
+    canvas.height = gh
+    canvas.style.width = `${gw * GLOW * CELL}px`
+    canvas.style.height = `${gh * GLOW * CELL}px`
+  }
+  const image = ctx.createImageData(gw, gh)
+  const px = new Uint32Array(image.data.buffer)
+  const color = palette[TONES - 1] & 0xffffff
+  for (let i = 0; i < px.length; i++) px[i] = color | (Math.round(map[i] * 255) << 24)
   ctx.putImageData(image, 0, 0)
 }
 

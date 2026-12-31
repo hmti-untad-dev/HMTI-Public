@@ -6,9 +6,6 @@
 /** Jargon HMTI. Dipakai bila pengaturan situs belum mengisi motto. */
 export const MOTTO = 'We Make A Better Future'
 
-/** Kredit pembuat situs, tampil di baris paling bawah footer. */
-export const CREDIT = 'Dibuat oleh Nakita Semesta & kepengurusan HMTI UNTAD Kabinet All Blue periode 2026.'
-
 export const INTRO =
   'Wadah mahasiswa program studi S1 Teknik Informatika, Fakultas Teknik, Universitas Tadulako untuk berkontribusi secara aktif, partisipatif, dan demokratis.'
 

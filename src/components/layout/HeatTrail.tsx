@@ -24,7 +24,7 @@ function thermal(t: number): string {
 /**
  * Jejak kursor "thermodynamic grid": sel-sel kecil di sekitar kursor memanas (makin cepat kursor, makin panas),
  * lalu mendingin dan sedikit menyebar ke tetangganya seperti kamera termal. Kanvas tetap di atas halaman tanpa
- * menangkap klik. Hemat: hanya kotak area yang aktif yang dihitung dan digambar, rAF berhenti saat semua dingin,
+ * menangkap klik. Tiap sel dibelah satu garis pindai CRT, dan sel yang panas berpendar tipis di tema gelap. Hemat: hanya kotak area yang aktif yang dihitung dan digambar, rAF berhenti saat semua dingin,
  * hanya untuk mouse, dan mati bila pengguna memilih gerak dikurangi.
  */
 export function HeatTrail() {
@@ -88,15 +88,22 @@ export function HeatTrail() {
         }
       }
       ctx.clearRect(x0 * CELL, y0 * CELL, (x1 - x0 + 1) * CELL, (y1 - y0 + 1) * CELL)
+      const dark = document.documentElement.dataset.theme === 'dark'
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
           const i = y * cols + x
           heat[i] = next[i]
           const v = heat[i]
           if (v <= 0) continue
-          ctx.globalAlpha = Math.min(0.6, v * 0.6)
           ctx.fillStyle = thermal(v)
-          ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2)
+          if (dark && v > 0.4) {
+            // Melebar kurang dari satu sel, jadi tetap di dalam area yang dibersihkan bingkai berikutnya.
+            ctx.globalAlpha = (v - 0.4) * 0.1
+            ctx.fillRect(x * CELL - 5, y * CELL - 5, CELL + 10, CELL + 10)
+          }
+          ctx.globalAlpha = Math.min(0.6, v * 0.6)
+          ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, 2)
+          ctx.fillRect(x * CELL + 1, y * CELL + 4, CELL - 2, 3)
         }
       }
       ctx.globalAlpha = 1

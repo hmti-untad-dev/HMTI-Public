@@ -9,10 +9,10 @@ import { PaluFooter } from '../layout/PaluFooter'
 const CLOSE_MS = 150
 
 /**
- * Kredit rahasia: pembuat dan kontributor situs di atas pemandangan Teluk Palu, seperti penutup film. Dibuka dari Teemo.
- * Cangkangnya `dialog.lb` yang sama dengan galeri: Esc, tombol tutup, atau klik di luar untuk menutup; fokus kembali ke Teemo.
+ * Kredit: pembuat dan kontributor situs di atas pemandangan Teluk Palu, seperti penutup film. Dibuka dari Teemo atau tombol footer.
+ * Cangkangnya `dialog.lb` yang sama dengan galeri: Esc, tombol tutup, atau klik di luar untuk menutup; fokus kembali ke pembukanya.
  */
-export function SecretCredits({ onClose }: { onClose: () => void }) {
+export function SecretCredits({ onClose, closing = KREDIT_PENUTUP }: { onClose: () => void; closing?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const timer = useRef(0)
 
@@ -72,7 +72,7 @@ export function SecretCredits({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           </dl>
-          <p className="mt-7 text-sm">{KREDIT_PENUTUP}</p>
+          <p className="mt-7 text-sm">{closing}</p>
         </div>
         <button type="button" onClick={close} aria-label="Tutup kredit" className="cm-close" autoFocus>
           <span aria-hidden="true">✕</span>

@@ -54,6 +54,45 @@ export function quantize(values: Float32Array, w: number, progress = 1, out = ne
   return out
 }
 
+/** Sisi satu blok pendar, dalam sel. */
+export const GLOW = 6
+
+/**
+ * Pendar CRT: seberapa banyak titik terang (nada 5 dan 6) di tiap blok GLOW x GLOW sel, 0..1, dihaluskan supaya
+ * cahayanya merambat ke luar sumbernya. Kanvasnya kecil dan diperbesar browser, jadi tidak perlu filter blur.
+ */
+export function glowMap(tones: Uint8Array, w: number): Float32Array {
+  const h = tones.length / w
+  const gw = Math.ceil(w / GLOW)
+  const gh = Math.ceil(h / GLOW)
+  let map = new Float32Array(gw * gh)
+  for (let y = 0, i = 0; y < h; y++)
+    for (let x = 0; x < w; x++, i++) if (tones[i] > 4) map[((y / GLOW) | 0) * gw + ((x / GLOW) | 0)] += tones[i] === 6 ? 1 : 0.5
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) map[y * gw + x] /= Math.min(GLOW, w - x * GLOW) * Math.min(GLOW, h - y * GLOW)
+  // Sekali mendatar, sekali tegak (bobot 1-2-1); tepi memakai blok terluar.
+  for (const [dx, dy] of [[1, 0], [0, 1]]) {
+    const next = new Float32Array(map.length)
+    for (let y = 0; y < gh; y++)
+      for (let x = 0; x < gw; x++) {
+        const a = map[Math.max(0, y - dy) * gw + Math.max(0, x - dx)]
+        const b = map[Math.min(gh - 1, y + dy) * gw + Math.min(gw - 1, x + dx)]
+        next[y * gw + x] = (a + 2 * map[y * gw + x] + b) / 4
+      }
+    map = next
+  }
+  return map
+}
+
+/** Lama satu putaran pita cahaya di footer. */
+export const BAND_SECONDS = 8
+
+/** Pita cahaya CRT: kuatnya 0..1 di baris y pada detik t. Turun dari atas ke bawah; awal dan akhir putarannya di luar layar. */
+export function bandAt(y: number, t: number, h: number): number {
+  const half = h * 0.16
+  const center = ((t % BAND_SECONDS) / BAND_SECONDS) * (h + 2 * half) - half
+  return smooth(clamp(1 - Math.abs(y - center) / half))
+}
+
 export type FieldShape = 'punggung' | 'ombak' | 'kisi' | 'cahaya' | 'naik' | 'larut' | 'kabut' | 'terbit' | 'lapis1' | 'lapis2' | 'lapis3' | 'tutup'
 
 /**
@@ -326,9 +365,13 @@ export function createPalu(w: number, h: number, dark: boolean, text: readonly B
     }
   }
 
-  const rockTone = (i: number, lit: number) => {
+  // Pita cahaya: baris yang dilewati lebih terang. Pengali, jadi langit yang kosong tetap kosong.
+  const beamAt = (y: number, t: number) => 1 + (dark ? 0.24 : -0.08) * bandAt(y, t, h)
+  // Di malam hari pita berhenti di bawah nada yang berpendar, supaya lewatnya samar dan bukan seperti lampu sorot.
+  const sweep = (v: number, beam: number) => Math.min(beam > 1 ? Math.max(v, Math.min(v * beam, 4.1)) : v * beam, 6)
+  const rockTone = (i: number, lit: number, beam = 1) => {
     const bright = rock[i] * (1 + lit * 0.45)
-    return ((dark ? 0.1 + bright * 4.4 : 6 - bright * 4.9) * calm[i] + limit[i]) | 0
+    return (sweep(dark ? 0.1 + bright * 4.4 : 6 - bright * 4.9, beam) * calm[i] + limit[i]) | 0
   }
   // Langit dan batu tidak bergerak: disimpan sebagai dasar, tinggal disalin tiap bingkai.
   const still = new Uint8Array(cells)
@@ -358,12 +401,22 @@ export function createPalu(w: number, h: number, dark: boolean, text: readonly B
   const frame = (t: number, cursor?: Cursor) => {
     shine(cursor)
     tones.set(still)
+    // Langit dan batu diam, jadi hanya baris yang sedang dilewati pita yang dihitung ulang.
+    for (let y = 0; y < h; y++) {
+      const beam = beamAt(y, t)
+      if (beam === 1) continue
+      for (let i = y * w; i < (y + 1) * w; i++) {
+        if (rock[i] >= 0) tones[i] = Math.min(TONES - 1, rockTone(i, 0, beam))
+        else if (y < horizon && mist[i] === 0) tones[i] = Math.min(TONES - 1, (sweep(value[i], beam) * calm[i] + limit[i]) | 0)
+      }
+    }
     const haze = dark ? 2.1 : 0.25
     const lift = dark ? 1.3 : 1
     for (let y = 0; y < horizon; y++) {
       const row = drift[(y >> 3) & 3]
       const next = drift[((y >> 3) + 1) & 3]
       const blend = (y & 7) / 8
+      const beam = beamAt(y, t)
       const shift = Math.floor(t * 2.2) + y * 3
       for (let x = 0, i = y * w; x < w; x++, i++) {
         if (mist[i] === 0) continue
@@ -372,11 +425,12 @@ export function createPalu(w: number, h: number, dark: boolean, text: readonly B
         const m = mist[i] * clamp((n - 0.3) * 2.2) * (1 - lit) * 0.8
         // Punggungan di dekat kursor tersibak: lebih terang di malam hari, lebih pekat di sore hari.
         const v = value[i] + (haze - value[i]) * m + lit * lift
-        tones[i] = Math.min(TONES - 1, (Math.min(v, 6) * calm[i] + limit[i]) | 0)
+        tones[i] = Math.min(TONES - 1, (sweep(v, beam) * calm[i] + limit[i]) | 0)
       }
     }
     for (let y = horizon; y < h; y++) {
       const d = (y - horizon) / sea
+      const beam = beamAt(y, t)
       const row = waves[(y * 5) % 7]
       const shift = Math.floor(t * (1.4 + d * 3.2) * (y % 2 ? 1 : -1)) + y * 97
       for (let x = 0, i = y * w; x < w; x++, i++) {
@@ -390,11 +444,11 @@ export function createPalu(w: number, h: number, dark: boolean, text: readonly B
           const base = value[i] + (n - 0.5) * 3
           v = dark ? clamp(3.3 - base * 0.62 + glint * 3.6, 0.15, 6) : clamp(base - glint * 2.7, 0.1, 5.7)
         }
-        tones[i] = Math.min(TONES - 1, (v * calm[i] + limit[i]) | 0)
+        tones[i] = Math.min(TONES - 1, (sweep(v, beam) * calm[i] + limit[i]) | 0)
       }
     }
     for (let y = Math.max(area.y0, horizon); y < area.y1; y++)
-      for (let i = y * w + area.x0; i < y * w + area.x1; i++) if (rock[i] >= 0 && light[i] > 0) tones[i] = Math.min(TONES - 1, rockTone(i, light[i]))
+      for (let i = y * w + area.x0; i < y * w + area.x1; i++) if (rock[i] >= 0 && light[i] > 0) tones[i] = Math.min(TONES - 1, rockTone(i, light[i], beamAt(y, t)))
     return tones
   }
   return { frame }
