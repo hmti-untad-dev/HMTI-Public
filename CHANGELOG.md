@@ -1,5 +1,9 @@
 # Catatan rilis
 
+## 1.3.2
+
+- Pembaruan keamanan: Next.js 16.5.3, Payload 3.97.0, nodemailer 10.6.11, undici 7.30.5, dan js-yaml 4.3.3. Skema database tidak berubah.
+
 ## 1.3.1
 
 - Gradasi dither dan Teluk Palu kini bertekstur layar CRT: garis pindai, kisi fosfor, dan pendar di titik paling terang pada tema gelap. Teks dan foto tetap bersih.
