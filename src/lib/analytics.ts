@@ -10,7 +10,7 @@ export const UMAMI_SCRIPT = 'https://cloud.umami.is/script.js'
 export const UMAMI_DOMAINS = 'hmti-untad.com,www.hmti-untad.com'
 
 /** Bagian situs yang boleh tercatat alamatnya. Harus sama dengan folder di src/app/(site), dijaga analytics.test.ts. */
-export const PUBLIC_SECTIONS = ['aspirasi', 'berita', 'galeri', 'kegiatan', 'kepengurusan', 'kontak', 'layanan', 'riset', 'tentang']
+export const PUBLIC_SECTIONS = ['aspirasi', 'berita', 'galeri', 'kegiatan', 'kepengurusan', 'kontak', 'layanan', 'pengurus-lama', 'riset', 'tentang']
 
 /**
  * Saringan sebelum data dikirim (data-before-send). Alamat di luar daftar publik, misalnya alamat rahasia admin yang salah

@@ -16,23 +16,27 @@ export const OG_ALT = 'HMTI UNTAD: We Make A Better Future. Teluk Palu di malam 
 
 const C = { bg: '#121212', ink: '#eceef7', soft: '#8d9fdc', link: '#b4d6fe', brand: '#5253ad' }
 
-// Glyph 5x7 untuk huruf yang dipakai jargon.
+// Glyph 5x7 untuk huruf yang dipakai kartu.
 const G: Record<string, string[]> = {
   W: ['1...1', '1...1', '1...1', '1.1.1', '1.1.1', '11.11', '1...1'],
   M: ['1...1', '11.11', '1.1.1', '1.1.1', '1...1', '1...1', '1...1'],
   A: ['.111.', '1...1', '1...1', '11111', '1...1', '1...1', '1...1'],
   B: ['1111.', '1...1', '1...1', '1111.', '1...1', '1...1', '1111.'],
   F: ['11111', '1....', '1....', '1111.', '1....', '1....', '1....'],
+  D: ['1111.', '1...1', '1...1', '1...1', '1...1', '1...1', '1111.'],
   e: ['.....', '.....', '.111.', '1...1', '11111', '1....', '.111.'],
   a: ['.....', '.....', '.111.', '....1', '.1111', '1...1', '.1111'],
   k: ['1....', '1....', '1..1.', '1.1..', '11...', '1.1..', '1..1.'],
   t: ['.1...', '.1...', '1111.', '.1...', '.1...', '.1..1', '..11.'],
   r: ['.....', '.....', '1.11.', '11..1', '1....', '1....', '1....'],
+  i: ['..1..', '.....', '.11..', '..1..', '..1..', '..1..', '.111.'],
+  s: ['.....', '.....', '.1111', '1....', '.111.', '....1', '1111.'],
   u: ['.....', '.....', '1...1', '1...1', '1...1', '1..11', '.11.1'],
 }
 
 type Tone = 'soft' | 'ink' | 'link'
-const LINES: { text: string; tone: Tone }[][] = [
+type Line = { text: string; tone: Tone }[]
+const LINES: Line[] = [
   [
     { text: 'We', tone: 'soft' },
     { text: 'Make', tone: 'ink' },
@@ -47,7 +51,7 @@ const LINES: { text: string; tone: Tone }[][] = [
 const CELL = 11
 const ROW_H = 7 * CELL
 
-function PixelLine({ words }: { words: { text: string; tone: Tone }[] }) {
+function PixelLine({ words }: { words: Line }) {
   const cells: { x: number; y: number; tone: Tone }[] = []
   let col = 0
   words.forEach((w, wi) => {
@@ -66,7 +70,22 @@ function PixelLine({ words }: { words: { text: string; tone: Tone }[] }) {
   )
 }
 
-export async function renderOgCard() {
+/** Kartu halaman form pengurus terdahulu (/pengurus-lama). */
+export const OG_PENGURUS = {
+  lines: [
+    [
+      { text: 'Dari', tone: 'soft' },
+      { text: 'Masa', tone: 'ink' },
+    ],
+    [
+      { text: 'ke', tone: 'soft' },
+      { text: 'Masa', tone: 'link' },
+    ],
+  ] satisfies Line[],
+  caption: 'Untuk pengurus HMTI terdahulu: kirim nama dan fotomu',
+}
+
+export async function renderOgCard({ lines, caption }: { lines: Line[]; caption: string } = { lines: LINES, caption: 'Himpunan Mahasiswa Teknik Informatika, Universitas Tadulako' }) {
   const toData = async (file: string) => `data:image/png;base64,${(await readFile(join(process.cwd(), 'src/assets', file))).toString('base64')}`
   const [logo, backdrop] = await Promise.all(['og-logo.png', OG_BACKDROP].map(toData))
 
@@ -85,12 +104,12 @@ export async function renderOgCard() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, marginTop: 24 }}>
-          {LINES.map((words, i) => (
+          {lines.map((words, i) => (
             <PixelLine key={i} words={words} />
           ))}
         </div>
 
-        <div style={{ fontSize: 28, marginTop: 24 }}>Himpunan Mahasiswa Teknik Informatika, Universitas Tadulako</div>
+        <div style={{ fontSize: 28, marginTop: 24 }}>{caption}</div>
       </div>
     ),
     { ...OG_SIZE },

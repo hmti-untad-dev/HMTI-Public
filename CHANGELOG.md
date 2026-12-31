@@ -1,5 +1,9 @@
 # Catatan rilis
 
+## 1.2.1
+
+- Tautan `/pengurus-lama` untuk pengurus terdahulu: punya banner sendiri saat dibagikan, lalu membuka form pendataan nama dan foto.
+
 ## 1.2.0
 
 - Banner saat tautan situs dibagikan kini bergambar Teluk Palu di malam hari, dengan Teemo di atas Batu Gajah.
