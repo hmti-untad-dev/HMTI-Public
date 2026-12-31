@@ -10,7 +10,7 @@ import { RichText } from '@/components/ui/RichText'
 import { formatDateRange, pad } from '@/lib/format'
 import { EditionLogo } from '@/components/ui/EditionLogo'
 import { PartnerGroups } from '@/components/ui/PartnerGroups'
-import { getEditionPartners, getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
+import { getEditionHrefs, getEditionPartners, getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
 import type { Edition } from '@/payload-types'
 
 type Props = { params: Promise<{ program: string; tahun: string }> }
@@ -22,10 +22,8 @@ async function findEdition({ params }: Props) {
   const program = await getProgram(slug)
   if (!program) return null
   const editions = await getEditions(program.id)
-  const edition = editions.find((e) => {
-    const year = e.startDate ? new Date(e.startDate).getFullYear() : typeof e.period === 'object' ? e.period.year : null
-    return String(year ?? e.id) === tahun
-  })
+  const hrefs = await getEditionHrefs()
+  const edition = editions.find((e) => hrefs.get(e.id) === `/kegiatan/${program.slug}/${tahun}`)
   return edition ? { program, edition } : null
 }
 

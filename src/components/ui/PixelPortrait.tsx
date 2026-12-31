@@ -20,6 +20,8 @@ type Props = {
   focus?: Focus | null
   /** Paksa mode ASCII (tombol di luar komponen, untuk layar sentuh/keyboard). */
   pinned?: boolean
+  /** Foto diam saat kursor lewat: tanpa pemindai ASCII. Efek "resolve" saat pertama muncul tetap ada. */
+  still?: boolean
   className?: string
 }
 
@@ -124,7 +126,7 @@ async function buildSource(src: string | null, name: string, w: number, h: numbe
  * saat kursor/fokus berada di atasnya, pemindai menyapu dan mengubahnya menjadi ASCII. Semua digambar di canvas
  * (aria-hidden); nama tetap tersedia lewat atribut `aria-label` pada pembungkus. Gerak dikurangi: langsung tajam.
  */
-export function PixelPortrait({ src, sources, size, name, tag, replayKey, focus, pinned = false, className = '' }: Props) {
+export function PixelPortrait({ src, sources, size, name, tag, replayKey, focus, pinned = false, still = false, className = '' }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const source = useRef<Source | null>(null)
@@ -132,7 +134,7 @@ export function PixelPortrait({ src, sources, size, name, tag, replayKey, focus,
   const [visible, setVisible] = useState(false)
   const [hover, setHover] = useState(false)
   const [mode, setMode] = useState<'bitmap' | 'ascii'>('bitmap')
-  const want = hover || pinned
+  const want = (hover && !still) || pinned
 
   const draw = () => {
     const c = canvasRef.current

@@ -98,6 +98,7 @@ export interface Config {
     departments: Department;
     memberships: Membership;
     'member-records': MemberRecord;
+    'lpj-references': LpjReference;
     communities: Community;
     users: User;
     media: Media;
@@ -140,6 +141,7 @@ export interface Config {
     departments: DepartmentsSelect<false> | DepartmentsSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
     'member-records': MemberRecordsSelect<false> | MemberRecordsSelect<true>;
+    'lpj-references': LpjReferencesSelect<false> | LpjReferencesSelect<true>;
     communities: CommunitiesSelect<false> | CommunitiesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -346,7 +348,7 @@ export interface Achievement {
   team?: string | null;
   year: number;
   /**
-   * Tampil di Galeri > Prestasi. Jangan unggah sertifikat yang memuat NIM atau nomor pribadi.
+   * Tampil di Galeri > Prestasi. Foto tampil utuh. Jangan unggah yang memuat nomor HP.
    */
   proof?: (number | null) | Media;
   featured?: boolean | null;
@@ -376,7 +378,7 @@ export interface Testimonial {
    * Opsional. Bila diisi, kutipan juga tampil di halaman edisi dan program kegiatan itu.
    */
   edition?: (number | null) | Edition;
-  kind?: ('testimoni' | 'tokoh' | 'dosen') | null;
+  kind?: ('testimoni' | 'tokoh' | 'ketua' | 'dosen') | null;
   /**
    * Urutan tampil: angka kecil tampil lebih dulu. Boleh dikosongkan.
    */
@@ -1498,7 +1500,8 @@ export interface Membership {
    */
   person: number | Person;
   period: number | Period;
-  position: 'ketua' | 'ketua1' | 'ketua2' | 'sekum' | 'wasekum' | 'bendum' | 'koordinator' | 'anggota' | 'pembina' | 'pengawas';
+  position:
+    'ketua' | 'ketua1' | 'ketua2' | 'sekum' | 'wasekum' | 'bendum' | 'koordinator' | 'anggota' | 'pembina' | 'pengawas';
   /**
    * Kosongkan untuk BPH, BPO, dan Pembina.
    */
@@ -1563,6 +1566,49 @@ export interface MemberRecord {
    * Mis. alasan keluar: Pindah, SP 3, atau Berhenti.
    */
   note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Hasil, kendala, dan saran dari LPJ lama, supaya pengurus baru tidak mulai dari nol. Tidak tampil di situs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lpj-references".
+ */
+export interface LpjReference {
+  id: number;
+  title: string;
+  /**
+   * LPJ Kepengurusan untuk laporan akhir satu periode, LPJ Kegiatan untuk laporan panitia satu kegiatan.
+   */
+  kind: 'kepengurusan' | 'kegiatan';
+  period: number | Period;
+  status: 'terlaksana' | 'sebagian' | 'tidak';
+  /**
+   * Kosongkan bila tidak ada padanannya.
+   */
+  program?: (number | null) | Program;
+  department?: (number | null) | Department;
+  /**
+   * Bentuk kegiatan, waktu, dan tempat secara singkat.
+   */
+  activity?: string | null;
+  /**
+   * Satu hal per baris.
+   */
+  result?: string | null;
+  /**
+   * Satu hal per baris.
+   */
+  obstacles?: string | null;
+  /**
+   * Satu hal per baris.
+   */
+  suggestions?: string | null;
+  /**
+   * Tautan LPJ di Drive. Hanya terlihat di admin.
+   */
+  sourceUrl?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1802,6 +1848,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'member-records';
         value: number | MemberRecord;
+      } | null)
+    | ({
+        relationTo: 'lpj-references';
+        value: number | LpjReference;
       } | null)
     | ({
         relationTo: 'communities';
@@ -2537,6 +2587,25 @@ export interface MemberRecordsSelect<T extends boolean = true> {
   status?: T;
   algomatik?: T;
   note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lpj-references_select".
+ */
+export interface LpjReferencesSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  period?: T;
+  status?: T;
+  program?: T;
+  department?: T;
+  activity?: T;
+  result?: T;
+  obstacles?: T;
+  suggestions?: T;
+  sourceUrl?: T;
   updatedAt?: T;
   createdAt?: T;
 }

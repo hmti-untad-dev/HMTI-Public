@@ -64,6 +64,18 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
       'Angka keanggotaan di beranda dan halaman Tentang tidak ikut berubah otomatis.',
     ],
   },
+  'lpj-references': {
+    summary: 'Hasil, kendala, dan saran dari LPJ lama, supaya pengurus baru tidak mulai dari nol. Tidak tampil di situs.',
+    steps: [
+      'Pilih folder. LPJ Kepengurusan berisi laporan akhir tiap periode, LPJ Kegiatan berisi laporan panitia satu kegiatan.',
+      'Di LPJ Kepengurusan, pilih tahunnya. Tekan nama kegiatan untuk membaca hasil, kendala, dan sarannya.',
+      'Mau menyusun proker? Pilih program kerjanya di atas untuk melihat catatan semua tahun sekaligus, dari kedua folder.',
+    ],
+    notes: [
+      'Hanya sekretaris yang bisa menambah dan mengubah. Isi lagi setiap akhir kepengurusan, satu catatan per kegiatan.',
+      'Jangan menulis stambuk, nominal dana, atau surat peringatan di sini.',
+    ],
+  },
   memberships: {
     summary: 'Siapa menjabat apa di periode mana. Satu baris = satu orang di satu periode dengan satu jabatan.',
     shownAt: [{ label: 'Kepengurusan', href: '/kepengurusan' }],
@@ -138,7 +150,7 @@ export const ADMIN_HELP: Record<string, AdminHelp> = {
       { label: 'Beranda: Kata mereka', href: '/' },
       { label: 'Halaman edisi kegiatan', href: '/kegiatan/i-fest/2025' },
     ],
-    notes: ['Jenis "Kutipan tokoh" tampil di bagian Jejak Kepemimpinan, bukan di Testimoni.', 'Jenis "Pesan dosen pendiri" tampil di bagian Sejarah halaman Tentang. Kutipan yang diawali "(menyusul)" tampil sebagai pesan yang belum diisi.', 'Isi tautan sumber bila kutipan diambil dari berita.'],
+    notes: ['Jenis "Kutipan tokoh" tampil di bagian Jejak Kepemimpinan, bukan di Testimoni.', 'Jenis "Pesan Ketua Umum" terbuka saat kartu Ketua Umum itu diketuk. Tulis namanya sama seperti di Kepengurusan. Foto di sini dipakai bila Ketua Umum itu belum punya foto.', 'Jenis "Pesan dosen pendiri" tampil di bagian Sejarah halaman Tentang. Kutipan yang diawali "(menyusul)" tampil sebagai pesan yang belum diisi.', 'Isi tautan sumber bila kutipan diambil dari berita.'],
   },
   researches: {
     summary: 'Arsip riset himpunan. Satu entri untuk satu riset; halamannya di situs dibuat otomatis.',

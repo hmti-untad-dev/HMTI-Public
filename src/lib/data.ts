@@ -6,6 +6,7 @@ import { cache } from 'react'
 import { CMS_TAG, CMS_TTL } from '@/lib/cms-cache'
 import { sortWorks } from '@/lib/works'
 import type { ReportData } from '@/lib/finance-report'
+import { editionHrefs } from '@/lib/edition-href'
 import { type Focus, hasFocus } from '@/lib/focus'
 import { programNames } from '@/lib/format'
 import type { ActiveLoan, PublicItem } from '@/lib/inventory'
@@ -202,11 +203,18 @@ export async function getEditions(programId: number) {
     collection: 'editions',
     where: { program: { equals: programId } },
     sort: '-startDate',
-    limit: 50,
+    limit: 100,
     depth: 1,
   })
   return docs
 }
+
+/** Alamat halaman tiap edisi kegiatan, dari id edisi (lihat editionHrefs). */
+export const getEditionHrefs = cache(async () => {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'editions', limit: 1000, depth: 1, pagination: false, select: { startDate: true, period: true, program: true } })
+  return editionHrefs(docs)
+})
 
 /**
  * Isian contoh/belum lengkap dari CMS tidak ditampilkan di situs publik (tetap ada di admin untuk dilengkapi):
@@ -233,7 +241,7 @@ export const getAchievements = cache(async (opts: { featured?: boolean } = {}) =
 
 export const getTestimonials = cache(async () => {
   const payload = await getCms()
-  const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { not_in: ['tokoh', 'dosen'] } }, sort: 'order', limit: 12, depth: 2 })
+  const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { not_in: ['tokoh', 'dosen', 'ketua'] } }, sort: 'order', limit: 12, depth: 2 })
   return docs.filter((t) => !isPendingQuote(t))
 })
 
@@ -241,6 +249,13 @@ export const getTestimonials = cache(async () => {
 export const getQuotes = cache(async () => {
   const payload = await getCms()
   const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'tokoh' } }, sort: 'order', limit: 10, depth: 1 })
+  return docs.filter((t) => !isPendingQuote(t))
+})
+
+/** Pesan para Ketua Umum (Testimoni berjenis "ketua"); menempel ke kartu Ketua Umum yang namanya sama. */
+export const getChairMessages = cache(async () => {
+  const payload = await getCms()
+  const { docs } = await payload.find({ collection: 'testimonials', where: { kind: { equals: 'ketua' } }, sort: 'order', limit: 100, depth: 1 })
   return docs.filter((t) => !isPendingQuote(t))
 })
 
@@ -427,11 +442,6 @@ export const getDocumentedEditions = cache(async () => {
   })
   return docs
 })
-
-/** Tahun edisi untuk URL /kegiatan/[program]/[tahun]: tahun mulai, atau tahun periode bila tanggal belum diisi. */
-export function editionYear(e: { id: number; startDate?: string | null; period?: number | { year?: number | null } | null }) {
-  return e.startDate ? new Date(e.startDate).getFullYear() : typeof e.period === 'object' && e.period?.year ? e.period.year : e.id
-}
 
 export const getPartners = cache(async () => {
   const payload = await getCms()

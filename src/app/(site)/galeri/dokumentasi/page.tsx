@@ -6,14 +6,14 @@ import { Empty } from '@/components/ui/Empty'
 import { GalleryTabs } from '@/components/ui/GalleryTabs'
 import { Img } from '@/components/ui/Img'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { editionYear, getDocumentedEditions, mediaOf } from '@/lib/data'
+import { getDocumentedEditions, getEditionHrefs, mediaOf } from '@/lib/data'
 import { formatDateRange } from '@/lib/format'
 
 export const metadata: Metadata = { title: 'Dokumentasi kegiatan', description: 'Dokumentasi foto program kerja HMTI UNTAD per kegiatan.', alternates: { canonical: '/galeri/dokumentasi' } }
 
 /** Dokumentasi per edisi kegiatan: sampul, tanggal, lalu tautan ke halaman kegiatan dan album fotonya. */
 export default async function DocumentationPage() {
-  const editions = await getDocumentedEditions()
+  const [editions, hrefs] = await Promise.all([getDocumentedEditions(), getEditionHrefs()])
 
   return (
     <>
@@ -30,7 +30,7 @@ export default async function DocumentationPage() {
               const program = typeof e.program === 'object' ? e.program : null
               const album = typeof e.album === 'object' ? e.album : null
               const cover = mediaOf(e.cover) ?? mediaOf(album?.cover)
-              const href = program ? `/kegiatan/${program.slug}/${editionYear(e)}` : null
+              const href = hrefs.get(e.id) ?? null
               const date = formatDateRange(e.startDate, e.endDate)
               const photos = album?.photos?.length ?? 0
               return (

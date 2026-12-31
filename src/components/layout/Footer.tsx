@@ -8,6 +8,7 @@ import { Container } from '../ui/Container'
 import { SocialIcon } from '../ui/SocialIcon'
 import { AsciiWordmark } from './AsciiWordmark'
 import { ThemeSwitch } from './ThemeSwitch'
+import { version } from '../../../package.json'
 
 const colTitle = 'mb-4 text-xs font-semibold text-ink-muted'
 const link = 'link-slide inline-block py-1.5 text-sm text-ink transition-colors hover:text-link'
@@ -119,7 +120,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
         <Container className="relative flex flex-col gap-3 py-5 text-xs text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Teemo className="absolute bottom-full left-4 sm:left-6" />
           <p>
-            © {new Date().getFullYear()} {settings.orgName}. Seluruh hak cipta dilindungi.
+            © {new Date().getFullYear()} {settings.orgName}. Seluruh hak cipta dilindungi. <span className="whitespace-nowrap font-mono text-[0.68rem]">v{version}</span>
           </p>
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             <li>

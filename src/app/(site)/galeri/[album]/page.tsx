@@ -6,7 +6,7 @@ import Link from '@/components/ui/AppLink'
 import { Container } from '@/components/ui/Container'
 import { Empty } from '@/components/ui/Empty'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { getAlbum, getAlbumEdition, mediaOf } from '@/lib/data'
+import { getAlbum, getAlbumEdition, getEditionHrefs, mediaOf } from '@/lib/data'
 import { toGalleryPhoto } from '@/lib/gallery'
 
 export async function generateMetadata({ params }: { params: Promise<{ album: string }> }): Promise<Metadata> {
@@ -32,13 +32,12 @@ export default async function AlbumPage({ params }: { params: Promise<{ album: s
     return photo ? [{ ...photo, thumb: media?.sizes?.thumbnail?.url }] : []
   })
   const edition = await getAlbumEdition(album.id)
-  const program = edition && typeof edition.program === 'object' ? edition.program : null
-  const editionYear = edition?.startDate ? new Date(edition.startDate).getFullYear() : null
+  const href = edition && (await getEditionHrefs()).get(edition.id)
   return (
     <>
       <PageHeader eyebrow={`Galeri ${album.year}`} title={album.title}>
-        {program && editionYear && (
-          <Link href={`/kegiatan/${program.slug}/${editionYear}`} className="font-medium text-link hover:underline">
+        {href && (
+          <Link href={href} className="font-medium text-link hover:underline">
             Baca cerita kegiatannya →
           </Link>
         )}

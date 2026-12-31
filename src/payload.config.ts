@@ -31,6 +31,7 @@ import { Inventory } from './collections/Inventory'
 import { Loans } from './collections/Loans'
 import { Media } from './collections/Media'
 import { MemberRecords } from './collections/MemberRecords'
+import { LpjReferences } from './collections/LpjReferences'
 import { Memberships } from './collections/Memberships'
 import { Partners } from './collections/Partners'
 import { People } from './collections/People'
@@ -188,6 +189,7 @@ export default buildConfig({
     Departments,
     Memberships,
     MemberRecords,
+    LpjReferences,
     Communities,
     // Sistem
     Users,

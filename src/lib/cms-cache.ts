@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 
+import { isPrivateSlug } from './private-slugs'
+
 /**
  * Tag cache untuk semua data CMS yang dibaca halaman publik (lihat getCms di lib/data.ts).
  * Satu tag saja: konten situs saling terkait (foto di beranda, kegiatan, galeri), jadi tiap perubahan
@@ -28,14 +30,11 @@ export function refreshSiteCache() {
   }
 }
 
-/** Koleksi yang tidak pernah tampil di situs publik: perubahannya tidak perlu membuang cache. */
-const PRIVATE_SLUGS = new Set(['admin-logs', 'chat-messages', 'users', 'finance-transactions', 'cash-accounts', 'finance-files', 'budgets', 'member-records'])
-
 type Hooked = { slug: string; hooks?: { afterChange?: unknown[]; afterDelete?: unknown[] } }
 
 /** Pasang refreshSiteCache pada afterChange/afterDelete sebuah koleksi Payload. */
 export function withRevalidate<C extends Hooked>(c: C): C {
-  if (PRIVATE_SLUGS.has(c.slug)) return c
+  if (isPrivateSlug(c.slug)) return c
   const hooks = c.hooks ?? {}
   return {
     ...c,

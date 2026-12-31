@@ -1,7 +1,6 @@
 import { cache } from 'react'
-import type { Program } from '@/payload-types'
 import { dayKey } from './activity-core'
-import { getCms } from './data'
+import { getCms, getEditionHrefs } from './data'
 
 /** Satu baris papan kabar di hero: tanggal pendek, judul, dan status (H-7, BERJALAN, BERITA, ...). */
 export type BoardRow = { date: string; title: string; status: string; href: string; label: string }
@@ -32,7 +31,8 @@ function countdown(diff: number) {
 export const getBoardRows = cache(async (): Promise<BoardRow[]> => {
   const payload = await getCms()
   const today = dayKey(new Date())
-  const [editions, days, articles] = await Promise.all([
+  const [hrefs, editions, days, articles] = await Promise.all([
+    getEditionHrefs(),
     payload.find({
       collection: 'editions',
       where: { status: { in: ['rencana', 'berjalan'] } },
@@ -51,14 +51,13 @@ export const getBoardRows = cache(async (): Promise<BoardRow[]> => {
     const start = dayKey(e.startDate)
     const end = e.endDate ? dayKey(e.endDate) : start
     if (end < today) continue
-    const program = typeof e.program === 'object' ? (e.program as Program) : null
     const running = start <= today
     events.push({
       sort: running ? today : start,
       date: short(running ? today : start),
       title: clean(e.title),
       status: running ? 'BERJALAN' : countdown(daysBetween(today, start)),
-      href: program ? `/kegiatan/${program.slug}/${start.slice(0, 4)}` : '/kegiatan',
+      href: hrefs.get(e.id) ?? '/kegiatan',
       label: 'Kegiatan',
     })
   }

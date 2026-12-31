@@ -7,7 +7,7 @@ import { Empty } from '@/components/ui/Empty'
 import { Img } from '@/components/ui/Img'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { formatDateRange } from '@/lib/format'
-import { getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
+import { getEditionHrefs, getEditionQuotes, getEditions, getProgram, mediaOf } from '@/lib/data'
 
 export async function generateMetadata({ params }: { params: Promise<{ program: string }> }) {
   const program = await getProgram((await params).program)
@@ -19,7 +19,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
   const program = await getProgram(slug)
   if (!program) notFound()
 
-  const editions = await getEditions(program.id)
+  const [editions, hrefs] = await Promise.all([getEditions(program.id), getEditionHrefs()])
   const quotes = await getEditionQuotes(editions.map((e) => e.id))
   const department = typeof program.department === 'object' ? program.department : null
   const paragraphs = (program.about ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
@@ -140,10 +140,9 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {editions.map((e) => {
-              const year = e.startDate ? new Date(e.startDate).getFullYear() : typeof e.period === 'object' ? e.period.year : null
               return (
                 <li key={e.id}>
-                  <Link href={`/kegiatan/${program.slug}/${year ?? e.id}`} className="lift block rounded-card border border-line p-4 hover:border-brand">
+                  <Link href={hrefs.get(e.id) ?? '/kegiatan'} className="lift block rounded-card border border-line p-4 hover:border-brand">
                     <p className="font-display font-semibold">{e.title}</p>
                     <p className="text-sm text-ink-muted">{[formatDateRange(e.startDate, e.endDate), e.location].filter(Boolean).join(' · ')}</p>
                   </Link>

@@ -37,6 +37,7 @@ import { FocusPicker as FocusPicker_a22353778c211aa415ab251a83b8d69e } from '../
 import { PersonMemberships as PersonMemberships_53262c408e3adab2690d6ba70f06ab14 } from '../../../components/admin/PersonMemberships'
 import { PeriodTabs as PeriodTabs_77b36cb1adae025bfd6a11f0310cd5ec } from '../../../components/admin/PeriodTabs'
 import { RegistryListView as RegistryListView_03a274ae5a1cda5e9866966838cced71 } from '../../../components/admin/RegistryListView'
+import { LpjListView as LpjListView_456cbcc54ab620f77e6778504c5ad64e } from '../../../components/admin/LpjListView'
 import { CursorPicker as CursorPicker_503feddcf1d388ef63cb525978bdc048 } from '../../../components/admin/CursorPicker'
 import { AdminNav as AdminNav_231477f0faa4368be46fd47ffb9da4d9 } from '../../../components/admin/AdminNav'
 import { TrainingBanner as TrainingBanner_9972d86af85bb96ec470a440f82380a9 } from '../../../components/admin/TrainingBanner'
@@ -87,6 +88,7 @@ export const importMap = {
   "/components/admin/PersonMemberships#PersonMemberships": PersonMemberships_53262c408e3adab2690d6ba70f06ab14,
   "/components/admin/PeriodTabs#PeriodTabs": PeriodTabs_77b36cb1adae025bfd6a11f0310cd5ec,
   "/components/admin/RegistryListView#RegistryListView": RegistryListView_03a274ae5a1cda5e9866966838cced71,
+  "/components/admin/LpjListView#LpjListView": LpjListView_456cbcc54ab620f77e6778504c5ad64e,
   "/components/admin/CursorPicker#CursorPicker": CursorPicker_503feddcf1d388ef63cb525978bdc048,
   "/components/admin/AdminNav#AdminNav": AdminNav_231477f0faa4368be46fd47ffb9da4d9,
   "/components/admin/TrainingBanner#TrainingBanner": TrainingBanner_9972d86af85bb96ec470a440f82380a9,
