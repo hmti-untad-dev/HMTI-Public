@@ -1,6 +1,7 @@
 import { getFaqs } from '@/lib/data'
 import { groupFaqs } from '@/lib/faq'
 import { faqLd } from '@/lib/schema'
+import { TeemoEyes } from '../mascot/TeemoEyes'
 import { Empty } from '../ui/Empty'
 import { JsonLd } from '../ui/JsonLd'
 import { Section } from '../ui/Section'
@@ -11,7 +12,7 @@ export async function FaqSection({ limit, tone = 'alt', id = 'faq' }: { limit?: 
   const all = await getFaqs()
   const faqs = limit ? all.slice(0, limit) : all
   return (
-    <Section id={id} tone={tone} title="Pertanyaan yang sering diajukan" action={limit && all.length > limit ? { href: '/layanan#faq', label: 'Semua pertanyaan' } : undefined}>
+    <Section id={id} tone={tone} backdrop={limit ? <TeemoEyes /> : undefined} title="Pertanyaan yang sering diajukan" action={limit && all.length > limit ? { href: '/layanan#faq', label: 'Semua pertanyaan' } : undefined}>
       {/* Schema FAQ hanya di daftar lengkap (/layanan), supaya isinya tidak dobel dengan beranda. */}
       {!limit && <JsonLd data={faqLd(faqs)} />}
       {faqs.length === 0 ? <Empty>Belum ada pertanyaan.</Empty> : (

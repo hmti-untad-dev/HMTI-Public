@@ -51,8 +51,6 @@
 
   /* Bendera hari penting (heatmap) dan maskot Teemo */
   --landmark: #f2b01e;
-  --cat: #000;
-  --cat-rim: rgb(0 0 0 / 0);
 
   /* Galat form (kontras >= 4.5:1 terhadap latar) */
   --danger: #b42318;
@@ -108,8 +106,6 @@
 
   --landmark: #f2b01e;
   /* Kucing tetap hitam pekat; di latar gelap siluetnya diberi cahaya tepi abu netral (bukan biru) agar terbaca. */
-  --cat: #000;
-  --cat-rim: rgb(215 215 215 / 0.55);
 
   --danger: #ff8a80;
 }

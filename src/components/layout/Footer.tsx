@@ -124,7 +124,7 @@ export function Footer({ settings }: { settings: SiteSetting }) {
 
       <div className="relative border-t border-line">
         <Container className="relative flex flex-col gap-3 py-5 text-xs text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <Teemo className="absolute bottom-full left-4 sm:left-6" />
+          <Teemo className="absolute inset-x-4 bottom-full sm:inset-x-6" />
           <p>
             © {new Date().getFullYear()} {settings.orgName}. Seluruh hak cipta dilindungi. <span className="whitespace-nowrap font-mono text-[0.68rem]">v{version}</span>
           </p>

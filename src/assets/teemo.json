@@ -1,0 +1,123 @@
+{
+ "lebar": 76,
+ "tinggi": 64,
+ "kolom": 6,
+ "baris": 19,
+ "intip": {
+  "lebar": 73,
+  "tinggi": 58,
+  "frame": 5
+ },
+ "anim": {
+  "duduk": {
+   "baris": 0,
+   "frame": 4,
+   "fps": 2
+  },
+  "lirik-kiri": {
+   "baris": 1,
+   "frame": 4,
+   "fps": 2
+  },
+  "lirik-kanan": {
+   "baris": 2,
+   "frame": 4,
+   "fps": 2
+  },
+  "kedip": {
+   "baris": 3,
+   "frame": 3,
+   "fps": 9
+  },
+  "menoleh": {
+   "baris": 4,
+   "frame": 2,
+   "fps": 1
+  },
+  "jalan": {
+   "baris": 5,
+   "frame": 6,
+   "fps": 9
+  },
+  "lari": {
+   "baris": 6,
+   "frame": 5,
+   "fps": 12,
+   "angkat": [
+    3,
+    1,
+    1,
+    2,
+    2
+   ]
+  },
+  "lompat": {
+   "baris": 7,
+   "frame": 6,
+   "fps": 8,
+   "angkat": [
+    0,
+    6,
+    15,
+    15,
+    6,
+    0
+   ]
+  },
+  "gantung": {
+   "baris": 8,
+   "frame": 4,
+   "fps": 4
+  },
+  "dielus": {
+   "baris": 9,
+   "frame": 4,
+   "fps": 4
+  },
+  "main": {
+   "baris": 10,
+   "frame": 5,
+   "fps": 5
+  },
+  "regang": {
+   "baris": 11,
+   "frame": 4,
+   "fps": 3
+  },
+  "menguap": {
+   "baris": 12,
+   "frame": 5,
+   "fps": 3
+  },
+  "tidur": {
+   "baris": 13,
+   "frame": 2,
+   "fps": 1
+  },
+  "mandi": {
+   "baris": 14,
+   "frame": 6,
+   "fps": 5
+  },
+  "mandi-kembang": {
+   "baris": 15,
+   "frame": 6,
+   "fps": 5
+  },
+  "gantung-kembang": {
+   "baris": 16,
+   "frame": 4,
+   "fps": 9
+  },
+  "jatuh-kembang": {
+   "baris": 17,
+   "frame": 3,
+   "fps": 8
+  },
+  "jalan-kembang": {
+   "baris": 18,
+   "frame": 6,
+   "fps": 9
+  }
+ }
+}

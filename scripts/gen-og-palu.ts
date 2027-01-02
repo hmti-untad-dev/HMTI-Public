@@ -4,14 +4,11 @@
  * Teemo, atau tata letak teks kartunya berubah:  npx tsx scripts/gen-og-palu.ts
  */
 import { readFileSync } from 'node:fs'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
 
-import { CatSit } from '../src/components/mascot/Cat'
-import { Duck } from '../src/components/mascot/Duck'
 import { createPalu } from '../src/lib/dither'
 import { OG_BACKDROP, OG_SIZE, OG_TEXT } from '../src/lib/og-layout'
+import { SPRITE } from '../src/lib/teemo'
 
 const CELL = 4
 const w = Math.ceil(OG_SIZE.width / CELL)
@@ -32,26 +29,16 @@ const tones = createPalu(w, h, true, boxes, w * 0.9).frame(6)
 const raw = Buffer.alloc(w * h * 3)
 tones.forEach((t, i) => raw.set(palette[t], i * 3))
 
-/** Maskot dirender dari komponennya sendiri; bagian yang di situs disembunyikan CSS (kelopak, mulut, bulu) dibuang. */
-const mascot = (node: React.ReactElement, width: number) => {
-  const svg = renderToStaticMarkup(node)
-    .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
-    .replace(/<(rect|ellipse|polygon)[^>]*class="cat-(lid|yawn|fluff)[^>]*><\/\1>/g, '')
-    .replaceAll('var(--cat)', '#000')
-    .replaceAll('var(--ink)', '#000')
-  return sharp(Buffer.from(svg), { density: 400 }).resize({ width }).png().toBuffer()
-}
-
-/** Tepi abu tipis di sekeliling Teemo, seperti --cat-rim di tema gelap, supaya siluet hitamnya terbaca. */
-const rim = async (png: Buffer) => {
-  const { width, height } = await sharp(png).metadata()
-  const edge = await sharp(png).extractChannel('alpha').blur(1.2).linear(3, 0).toBuffer()
-  const base = sharp({ create: { width, height, channels: 3, background: '#8d9fdc' } }).joinChannel(edge)
-  return sharp(await base.png().toBuffer()).composite([{ input: png }]).png().toBuffer()
-}
+/** Maskot dari sprite situs (scripts/teemo/gen.py), dibesarkan tanpa dihaluskan. */
+const ZOOM = 3
+const mascot = async (file: string, width: number, height: number) =>
+  sharp(await sharp(`public/teemo/${file}`).extract({ left: 0, top: 0, width, height }).toBuffer())
+    .resize(width * ZOOM, height * ZOOM, { kernel: 'nearest' })
+    .png()
+    .toBuffer()
 
 async function main() {
-  const [cat, duck] = await Promise.all([mascot(createElement(CatSit, { still: true }), 128), mascot(createElement(Duck), 60)])
+  const [cat, duck] = await Promise.all([mascot('teemo-gelap.png', SPRITE.lebar, SPRITE.tinggi), mascot('bebek.png', 18, 15)])
   const big = await sharp(raw, { raw: { width: w, height: h, channels: 3 } })
     .resize(w * CELL, h * CELL, { kernel: 'nearest' })
     .png()
@@ -59,8 +46,8 @@ async function main() {
   const info = await sharp(big)
     .extract({ left: 0, top: 0, ...OG_SIZE })
     .composite([
-      { input: await rim(cat), left: 92, top: 418 },
-      { input: duck, left: 226, top: 486 },
+      { input: cat, left: 42, top: 346 },
+      { input: duck, left: 222, top: 493 },
     ])
     .png({ palette: true, colours: 64, dither: 0, effort: 10 })
     .toFile(`src/assets/${OG_BACKDROP}`)

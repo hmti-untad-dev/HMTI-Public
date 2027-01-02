@@ -1,5 +1,13 @@
 # Catatan rilis
 
+## 1.4.0
+
+- Teemo tampil baru sebagai kucing piksel. Di footer ia duduk, berkedip, berjalan, bermain benang, meregang, menguap, dan tidur.
+- Teemo melirik ke arah kursor dan berhenti berjalan saat didekati. Elus untuk mendengar dengkurannya, tekan untuk membuatnya melompat, atau tekan bebeknya supaya ia berlari menghampiri.
+- Seret Teemo untuk mengangkatnya. Saat dilepas ia jatuh, mendarat, berjalan pulang ke posnya, lalu mandi menjilat bulu. Goyangkan saat diseret supaya bulunya mengembang.
+- Bebek karet, bantal, dan hatinya ikut digambar ulang dalam piksel, begitu juga Teemo di banner tautan yang dibagikan.
+- Ada satu kejutan baru di tema gelap.
+
 ## 1.3.2
 
 - Pembaruan keamanan: Next.js 16.5.3, Payload 3.97.0, nodemailer 10.6.11, undici 7.30.5, dan js-yaml 4.3.3. Skema database tidak berubah.

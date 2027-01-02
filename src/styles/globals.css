@@ -346,83 +346,98 @@
 }
 
 /* ---------- Maskot Teemo (components/mascot) ---------- */
-.cat-svg {
-  overflow: visible;
-  filter: drop-shadow(0 0 0.7px var(--cat-rim));
+/* Sprite piksel dari scripts/teemo/gen.py: sel 76x64, 6 kolom. --c = px layar per piksel gambar, --row = baris gerakan,
+   --n = jumlah frame. Di footer, posisi frame diatur JavaScript; di tempat lain .teemo-play memutarnya. */
+.teemo-sprite {
+  display: block;
+  width: calc(76 * var(--c));
+  height: calc(64 * var(--c));
+  background: url('/teemo/teemo-terang.png') 0 calc(var(--row, 0) * -64 * var(--c)) / calc(456 * var(--c)) auto no-repeat;
+  image-rendering: pixelated;
 }
-.cat-tail,
-.cat-tail-base,
-.cat-lid,
-.cat-breathe,
-.cat-fluff,
-.cat-eye,
-.cat-ear,
-.cat-yawn {
-  transform-box: fill-box;
+[data-theme='dark'] .teemo-sprite {
+  background-image: url('/teemo/teemo-gelap.png');
 }
-.cat-tail,
-.cat-tail-base {
-  transform-origin: 100% 100%;
+.teemo {
+  height: 128px;
+  pointer-events: none;
 }
-.cat-lid {
-  transform-origin: 50% 0;
-  transform: scaleY(var(--lid, 0));
-  transition: transform 0.55s ease;
+.teemo-mover {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  will-change: transform;
 }
-.cat-eye {
-  transform-origin: 50% 50%;
-  transform: scale(calc(1 + var(--wide, 0) * 0.14));
-  transition: transform 0.15s ease-out;
+.teemo-hit,
+.teemo-duck {
+  position: absolute;
+  bottom: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
-.cat-pupil {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  transform: translate(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px)) scale(calc(1 - var(--wide, 0) * 0.4));
-  transition: transform 0.15s ease-out;
+.teemo-hit {
+  left: 32px;
+  width: 88px;
+  height: 100px;
+  cursor: grab;
+  touch-action: none; /* jari di atas Teemo mengangkatnya, bukan menggulir halaman */
+  user-select: none;
+  -webkit-user-select: none;
 }
-.cat-yawn {
-  transform-origin: 50% 0;
-  transform: scaleY(var(--yawn, 0));
-  opacity: var(--yawn, 0);
-  transition:
-    transform 0.6s ease,
-    opacity 0.4s ease;
+.teemo-hit:active {
+  cursor: grabbing;
 }
-.cat-breathe {
-  transform-origin: 50% 100%;
+.teemo-duck {
+  width: 44px;
+  height: 44px;
+  margin-left: -4px;
 }
-/* Bulu meruncing: gerigi di tepi siluet muncul saat kaget atau di-hover. */
-.cat-fluff {
-  transform-origin: 50% 50%;
-  opacity: var(--fluff, 0);
-  transform: scale(calc(0.9 + var(--fluff, 0) * 0.1));
-  transition:
-    opacity 0.12s ease-out,
-    transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+.teemo-duck-art {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  width: 36px;
+  height: 30px;
+  background: url('/teemo/bebek.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
 }
-.teemo:hover .cat-svg,
-.teemo:focus-within .cat-svg {
-  --fluff: 1;
+.teemo-cushion {
+  width: 324px;
+  height: 42px;
+  background: url('/teemo/bantal.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+/* Teemo sedang di tempat lain (data-teemo di <html>: 'intip' = TeemoEyes, 'jalan' = SleepyOverlay): hanya ada satu Teemo. */
+[data-teemo] .teemo-mover {
+  visibility: hidden;
+}
+.teemo-eyes {
+  --c: 1px;
+  position: absolute;
+  z-index: -1; /* di belakang isi section, supaya tidak pernah menghalangi pertanyaan */
+  right: max(1rem, calc((100% - 72rem) / 2));
+  bottom: 0;
+  width: calc(var(--w) * var(--c));
+  height: calc(var(--h) * var(--c));
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .teemo-eyes {
+    --c: 2px;
+  }
+}
+.teemo-eyes-art {
+  position: absolute;
+  inset: 0;
+  background: url('/teemo/intip.png') calc(var(--i) * var(--w) * -1 * var(--c)) 0 / calc(var(--w) * var(--n) * var(--c)) 100% no-repeat;
+  image-rendering: pixelated;
+  cursor: default;
+  pointer-events: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cat-tail {
-    animation: cat-sway 3.2s ease-in-out infinite;
-  }
-  .teemo:hover .cat-tail {
-    animation-duration: 0.55s;
-  }
-  .cat-blink {
-    animation: cat-blink 5s infinite;
-  }
-  .cat-ear {
-    transform-origin: 50% 100%;
-    animation: cat-twitch 7s infinite;
-  }
-  .teemo:hover .cat-ear {
-    animation: cat-twitch-fast 0.35s 2;
-  }
-  .cat-breathe {
-    animation: cat-breathe 3.4s ease-in-out infinite;
+  .teemo-play {
+    animation: teemo-play 1s steps(var(--n), jump-none) infinite both;
   }
   .cat-z {
     opacity: 0;
@@ -436,55 +451,9 @@
     animation: lx-fade 0.5s ease-out both;
   }
 }
-@keyframes cat-sway {
-  0%,
-  100% {
-    transform: rotate(-7deg);
-  }
-  50% {
-    transform: rotate(9deg);
-  }
-}
-@keyframes cat-blink {
-  0%,
-  91%,
-  100% {
-    transform: scaleY(var(--lid, 0));
-  }
-  95% {
-    transform: scaleY(1);
-  }
-}
-@keyframes cat-twitch {
-  0%,
-  92%,
-  100% {
-    transform: rotate(0);
-  }
-  95% {
-    transform: rotate(-7deg);
-  }
-  97% {
-    transform: rotate(3deg);
-  }
-}
-@keyframes cat-twitch-fast {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(-9deg);
-  }
-}
-@keyframes cat-breathe {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(1.045);
-  }
+@keyframes teemo-play {
+  from { background-position-x: 0; }
+  to { background-position-x: calc((1 - var(--n)) * 76 * var(--c)); }
 }
 @keyframes cat-z {
   0% {
@@ -1237,47 +1206,32 @@ html.lenis {
   to { opacity: 1; transform: none; filter: none; }
 }
 
-/* ---------- Teemo: hati saat dielus, lonceng, dan bebek karet (components/mascot) ---------- */
+/* ---------- Teemo: hati saat dielus dan bebek karet (components/mascot) ---------- */
 .teemo-heart {
   position: absolute;
-  top: 8%;
+  top: 0;
   z-index: 5;
-  color: #ff7f9f;
-  font-size: 0.95rem;
-  line-height: 1;
+  width: 14px;
+  height: 14px;
+  background: url('/teemo/hati.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
   pointer-events: none;
   opacity: 0;
-}
-.cat-bell {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .teemo-heart {
     animation: heart-up 1.2s ease-out forwards;
   }
-  .teemo:hover .cat-bell {
-    animation: bell-ring 0.5s ease-in-out 2;
-  }
   .duck-squeak {
     transform-origin: 50% 100%;
     animation: duck-squeak 0.45s cubic-bezier(0.3, 0, 0.3, 1);
   }
-  /* Teemo sesekali memiringkan kepala (seluruh badan, halus). */
-  .teemo .cat-svg {
-    transform-origin: 50% 100%;
-    animation: cat-tilt 9s ease-in-out infinite;
-  }
 }
 @keyframes heart-up {
-  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  0% { opacity: 0; transform: translateY(18px); }
   20% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-46px) scale(1.15) rotate(-12deg); }
-}
-@keyframes bell-ring {
-  0%, 100% { transform: rotate(0); }
-  30% { transform: rotate(18deg); }
-  70% { transform: rotate(-18deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-28px); }
 }
 @keyframes duck-squeak {
   0% { transform: scale(1, 1); }
@@ -1285,11 +1239,6 @@ html.lenis {
   60% { transform: scale(0.9, 1.12) translateY(-6px); }
   100% { transform: scale(1, 1); }
 }
-@keyframes cat-tilt {
-  0%, 82%, 100% { transform: rotate(0); }
-  86%, 92% { transform: rotate(-6deg); }
-}
-
 /* ---------- Konstelasi bidang IT di hero (components/hero/TechOrbit.tsx, TechArt.tsx) ---------- */
 /* Layar sempit: deretan ubin yang bisa digeser. Layar lebar (lg): dua cincin ubin di sekitar chip inti.
    Hemat: tidak ada animasi yang berjalan terus; ilustrasi dan aliran data hanya bergerak saat ubin ditunjuk. */
@@ -2016,50 +1965,21 @@ html.lenis {
   50% { opacity: 1; transform: translateY(-3px); }
 }
 
-/* ---------- Teemo jalan-jalan sebelum tidur (pasangan: mascot/SleepyOverlay.tsx, CatWalk di Cat.tsx) ---------- */
+/* ---------- Teemo jalan-jalan sebelum tidur (pasangan: mascot/SleepyOverlay.tsx) ---------- */
 /* Satu animasi 8 detik untuk seluruh jalan-jalan; detiknya sama dengan WANDER di SleepyOverlay. */
-.cat-walker {
-  will-change: transform;
-}
 @media (prefers-reduced-motion: no-preference) {
   .cat-wander { animation: cat-wander 8s linear both; }
-  .cat-walking .cat-leg-a { animation: cat-step 0.44s ease-in-out infinite alternate; }
-  .cat-walking .cat-leg-b { animation: cat-step 0.44s ease-in-out -0.44s infinite alternate-reverse; }
-  .cat-walking .cat-bob { animation: cat-bob 0.22s ease-in-out infinite alternate; }
-  .cat-walking .cat-tail-walk { animation: cat-sway 0.9s ease-in-out infinite; }
-  .cat-sniffing .cat-head { animation: cat-sniff 0.26s ease-in-out infinite alternate; }
-  .cat-sniffing .cat-tail-walk,
-  .cat-standing .cat-tail-walk { animation: cat-sway 1.6s ease-in-out infinite; }
-  .cat-standing .cat-head { animation: cat-look 0.6s ease-out both; }
-  .cat-say { animation: cat-say 0.28s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
-  .cat-alert { animation: cat-alert 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-  .cat-leave { transform-origin: 50% 100%; animation: cat-leave 0.5s cubic-bezier(0.5, 0, 0.8, 0.4) both; }
+  .cat-say { animation: cat-say 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .cat-alert { animation: cat-alert 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .cat-leave { animation: cat-leave 0.5s linear both; }
 }
 @keyframes cat-wander {
-  0% { transform: translateX(-150%) scaleX(1); }
-  37.5% { transform: translateX(4%) scaleX(1); }      /* 3,0 dtk: berhenti */
-  52.5% { transform: translateX(4%) scaleX(1); }      /* 4,2 dtk: selesai mengendus */
-  55.6% { transform: translateX(4%) scaleX(-1); }     /* berbalik */
-  77.5% { transform: translateX(-26%) scaleX(-1); }   /* 6,2 dtk: melihat bantal */
-  85% { transform: translateX(-26%) scaleX(-1); }
-  88.1% { transform: translateX(-26%) scaleX(1); }    /* berbalik lagi */
-  100% { transform: translateX(0) scaleX(1); }        /* 8,0 dtk: tiba di bantal */
-}
-@keyframes cat-step {
-  from { transform: rotate(-22deg); }
-  to { transform: rotate(22deg); }
-}
-@keyframes cat-bob {
-  to { transform: translateY(-2px); }
-}
-@keyframes cat-sniff {
-  from { transform: rotate(0); }
-  to { transform: rotate(7deg) translateY(2px); }
-}
-@keyframes cat-look {
-  0% { transform: rotate(0); }
-  45% { transform: rotate(-8deg) translateY(-2px); }
-  100% { transform: rotate(-4deg) translateY(-1px); }
+  0% { transform: translateX(-85%) scaleX(1); }
+  37.5%, 52.5% { transform: translateX(4%) scaleX(1); }       /* 3,0 dtk berhenti dan menoleh, 4,2 dtk lanjut */
+  52.6% { transform: translateX(4%) scaleX(-1); }             /* berbalik */
+  77.5%, 85% { transform: translateX(-26%) scaleX(-1); }      /* 6,2 dtk: melihat bantal */
+  85.1% { transform: translateX(-26%) scaleX(1); }            /* berbalik lagi */
+  100% { transform: translateX(0) scaleX(1); }                /* 8,0 dtk: tiba di bantal */
 }
 @keyframes cat-say {
   /* Pergeseran -50% horizontal sudah dari utilitas translate Tailwind (properti terpisah). */
@@ -2067,14 +1987,11 @@ html.lenis {
   to { opacity: 1; transform: none; }
 }
 @keyframes cat-alert {
-  0% { opacity: 0; transform: translateY(8px) scale(0.4); }
-  40% { opacity: 1; transform: translateY(-6px) scale(1.25) rotate(8deg); }
-  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes cat-leave {
-  0% { transform: none; }
-  30% { transform: translateY(4px) scale(1.06, 0.9); }
-  100% { transform: translate(40%, -30px) scale(0.6); opacity: 0; }
+  to { transform: translateX(110px); }
 }
 
 /* ---------- Transisi halaman piksel (pasangan: components/layout/PixelTransition.tsx) ---------- */

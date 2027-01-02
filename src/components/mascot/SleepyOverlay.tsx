@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { CatSit, CatSleep, CatWalk, Cushion } from './Cat'
+import type { Anim } from '@/lib/teemo'
+import { TeemoSprite } from './TeemoSprite'
 
 type Phase = 'off' | 'arrive' | 'sniff' | 'roam' | 'look' | 'back' | 'drowsy' | 'sleepy' | 'asleep' | 'wake' | 'greet' | 'leaving'
 
@@ -26,9 +27,24 @@ const WAKE: [number, Phase | 'off'][] = [
   [2000, 'off'],
 ]
 
+/** Gerakan sprite di tiap babak; `once` diputar sekali lalu diam di frame akhir. */
+const POSE: Record<Exclude<Phase, 'off'>, { anim: Anim; once?: boolean }> = {
+  arrive: { anim: 'jalan' },
+  sniff: { anim: 'menoleh' },
+  roam: { anim: 'jalan' },
+  look: { anim: 'menoleh' },
+  back: { anim: 'jalan' },
+  drowsy: { anim: 'menguap', once: true },
+  sleepy: { anim: 'dielus' },
+  asleep: { anim: 'tidur' },
+  wake: { anim: 'lompat', once: true },
+  greet: { anim: 'dielus' },
+  leaving: { anim: 'lari' },
+}
+
 const MESSAGE: Partial<Record<Phase, string>> = {
   arrive: 'Hm? Sepi sekali… jalan-jalan dulu ah',
-  sniff: '*endus endus*',
+  sniff: 'Ada orang?',
   roam: 'Cari tempat empuk…',
   look: 'Nah, itu dia!',
   back: 'Nah, itu dia!',
@@ -38,8 +54,8 @@ const MESSAGE: Partial<Record<Phase, string>> = {
 }
 
 /**
- * Easter egg: diam 45 detik, Teemo muncul di tepi bawah layar (halaman tidak diredupkan) dan berjalan-jalan sekitar 8 detik (masuk, mengendus, berbalik
- * mencari tempat, melihat bantal, kembali), lalu naik ke bantal, menguap, dan tidur berbaring menyamping (zZz).
+ * Easter egg: diam 45 detik, Teemo muncul di tepi bawah layar (halaman tidak diredupkan) dan berjalan-jalan sekitar 8 detik (masuk, menoleh, berbalik
+ * mencari tempat, melihat bantal, kembali), lalu naik ke bantal, menguap, dan tidur (zZz).
  * Aktivitas apa pun membangunkannya: kaget melompat (!), menyapa dengan mata senang, lalu pergi.
  * Tidak muncul saat tab tersembunyi atau ada audio (mis. Mars) yang diputar.
  * Dengan gerak dikurangi, ia langsung muncul dalam keadaan tidur tanpa animasi dan hilang seketika saat bangun.
@@ -56,6 +72,9 @@ export function SleepyOverlay() {
 
     const go = (p: Phase) => {
       phaseRef.current = p
+      // Selama ia di sini, Teemo di footer disembunyikan.
+      if (p === 'off') delete document.documentElement.dataset.teemo
+      else document.documentElement.dataset.teemo = 'jalan'
       setPhase(p)
     }
     const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
@@ -105,28 +124,26 @@ export function SleepyOverlay() {
       document.removeEventListener('play', onActivity, true)
       window.clearTimeout(idle)
       clearAll()
+      if (phaseRef.current !== 'off') delete document.documentElement.dataset.teemo
     }
   }, [])
 
   if (phase === 'off') return null
 
-  const asleep = phase === 'asleep'
-  const walking = phase === 'arrive' || phase === 'sniff' || phase === 'roam' || phase === 'look' || phase === 'back'
-  const moving = phase === 'arrive' || phase === 'roam' || phase === 'back'
-  const sitting = phase === 'drowsy' || phase === 'sleepy' || phase === 'wake' || phase === 'greet' || phase === 'leaving'
+  const walking = ['arrive', 'sniff', 'roam', 'look', 'back'].includes(phase)
   const waking = phase === 'wake' || phase === 'greet' || phase === 'leaving'
   const cushion = !(phase === 'arrive' || phase === 'sniff' || phase === 'roam')
-  const lid = phase === 'drowsy' ? 0.5 : phase === 'sleepy' ? 0.88 : 0
   const message = MESSAGE[phase]
+  const { anim, once } = POSE[phase]
 
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex items-end justify-center transition-opacity duration-500 ${
         phase === 'leaving' ? 'opacity-0' : 'cat-overlay-in opacity-100'
-      } ${waking ? 'pointer-events-none' : ''}`}
+      }`}
     >
-      <div className="relative h-64 w-[min(30rem,92vw)] sm:h-76">
+      <div className="relative h-64 w-[min(30rem,92vw)]">
         {message && (
           <p
             key={message}
@@ -137,52 +154,21 @@ export function SleepyOverlay() {
         )}
 
         {/* Bantal: muncul saat Teemo melihatnya, tetap ada sampai ia pergi. */}
-        <Cushion
-          className={`absolute inset-x-0 bottom-0 mx-auto w-80 transition-all duration-500 sm:w-96 ${
-            cushion ? 'opacity-100' : 'translate-y-2 scale-95 opacity-0'
-          } ${phase === 'leaving' ? 'scale-95 opacity-0' : ''}`}
-        />
-
-        {/* Jalan-jalan 8 detik: satu animasi cat-wander di pembungkus, kaki bergerak hanya saat berpindah. */}
-        <div
-          className={`cat-walker absolute inset-x-0 bottom-1 mx-auto h-[58%] w-64 transition-opacity duration-300 ${
-            walking ? 'cat-wander opacity-100' : 'opacity-0'
-          } ${moving ? 'cat-walking' : phase === 'sniff' ? 'cat-sniffing' : phase === 'look' ? 'cat-standing' : ''}`}
-        >
-          <CatWalk className="size-full" />
+        <div className="absolute inset-x-0 bottom-0 flex justify-center">
+          <div className={`teemo-cushion shrink-0 transition-opacity duration-500 ${cushion && phase !== 'leaving' ? 'opacity-100' : 'opacity-0'}`} />
         </div>
 
-        <div className="absolute inset-x-0 bottom-6 top-12 mx-auto w-72 sm:bottom-7 sm:w-80">
-          {/* Duduk: melompat naik ke bantal saat mulai mengantuk, melompat kaget saat dibangunkan. */}
-          <div
-            key={phase === 'wake' ? 'wake' : phase === 'drowsy' ? 'drowsy' : 'sit'}
-            className={`absolute inset-0 ${phase === 'drowsy' || phase === 'wake' ? 'cat-hop' : ''} ${phase === 'leaving' ? 'cat-leave' : ''}`}
-          >
-            <CatSit
-              still={!waking || phase === 'wake'}
-              lid={lid}
-              fluff={phase === 'wake'}
-              wide={phase === 'wake'}
-              happy={phase === 'greet' || phase === 'leaving'}
-              yawn={phase === 'drowsy' ? 1 : 0}
-              className={`absolute inset-0 size-full transition-all ${phase === 'wake' ? 'duration-100' : 'duration-500'} ${
-                sitting ? 'opacity-100' : asleep ? 'translate-y-3 scale-90 opacity-0' : 'translate-y-2 opacity-0'
-              }`}
-            />
-            {phase === 'wake' && (
-              <span className="cat-alert absolute -top-2 left-[62%] font-display text-4xl font-bold text-landmark">!</span>
-            )}
+        {/* Satu sprite untuk semua babak: pembungkusnya berjalan (cat-wander), lalu melompat naik ke bantal. */}
+        <div className={`absolute inset-x-0 flex justify-center ${walking ? 'bottom-0' : 'bottom-5'}`}>
+          <div key={walking ? 'walk' : waking ? (phase === 'leaving' ? 'leave' : 'wake') : 'bed'} className={walking ? 'cat-wander' : phase === 'leaving' ? 'cat-leave' : 'cat-hop'}>
+            <TeemoSprite anim={anim} once={once} cell={3} />
           </div>
-          <CatSleep
-            className={`absolute inset-x-0 -bottom-1 h-[64%] w-full ${waking ? 'transition-none' : 'transition-all duration-700'} ${
-              asleep ? 'opacity-100' : 'translate-y-2 opacity-0'
-            }`}
-          />
+          {phase === 'wake' && <span className="cat-alert absolute left-[72%] top-0 font-display text-4xl font-bold text-landmark">!</span>}
         </div>
 
-        {asleep && (
-          <div className="absolute left-[64%] top-[18%] font-display font-bold text-ink-muted" aria-hidden="true">
-            <span className="cat-z absolute left-0 top-0 text-2xl" style={{ animationDelay: '0s' }}>z</span>
+        {phase === 'asleep' && (
+          <div className="absolute left-[64%] top-[38%] font-display font-bold text-ink-muted">
+            <span className="cat-z absolute left-0 top-0 text-2xl">z</span>
             <span className="cat-z absolute left-5 top-0 text-3xl" style={{ animationDelay: '0.9s' }}>Z</span>
             <span className="cat-z absolute left-11 top-0 text-4xl" style={{ animationDelay: '1.8s' }}>Z</span>
           </div>
